@@ -1,0 +1,20 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+dist-examples/
+
+# Test output
+test-results/
+playwright-report/
+blob-report/
+.vitest/
+
+# Local tooling caches
+.DS_Store
+*.tsbuildinfo
+.vite/
+
+# Scratch space used while investigating; never committed
+.probe/

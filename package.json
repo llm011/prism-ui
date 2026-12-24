@@ -1,0 +1,179 @@
+{
+  "name": "@llm011/prism-ui",
+  "version": "0.1.0",
+  "description": "Prism-themed Base UI components for React and prebundled browser ESM.",
+  "type": "module",
+  "license": "MIT",
+  "private": true,
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md",
+    "COVERAGE.md"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/react/index.d.ts",
+      "import": "./dist/react/index.js"
+    },
+    "./react": {
+      "types": "./dist/react/index.d.ts",
+      "import": "./dist/react/index.js"
+    },
+    "./elements": {
+      "types": "./dist/elements/index.d.ts",
+      "import": "./dist/elements/index.js"
+    },
+    "./styles.css": "./dist/styles.css",
+    "./tokens.css": "./dist/tokens.css",
+    "./package.json": "./package.json",
+    "./react/select": {
+      "types": "./dist/react/select.d.ts",
+      "import": "./dist/react/select.js"
+    },
+    "./react/button": {
+      "types": "./dist/react/button.d.ts",
+      "import": "./dist/react/button.js"
+    },
+    "./react/dialog": {
+      "types": "./dist/react/dialog.d.ts",
+      "import": "./dist/react/dialog.js"
+    },
+    "./elements/button": {
+      "types": "./dist/elements/button.d.ts",
+      "import": "./dist/elements/button.js"
+    },
+    "./elements/dialog": {
+      "types": "./dist/elements/dialog.d.ts",
+      "import": "./dist/elements/dialog.js"
+    },
+    "./browser/button": "./dist/browser/button.js",
+    "./browser/dialog": "./dist/browser/dialog.js",
+    "./react/checkbox": {
+      "types": "./dist/react/checkbox.d.ts",
+      "import": "./dist/react/checkbox.js"
+    },
+    "./react/tabs": {
+      "types": "./dist/react/tabs.d.ts",
+      "import": "./dist/react/tabs.js"
+    },
+    "./react/accordion": {
+      "types": "./dist/react/accordion.d.ts",
+      "import": "./dist/react/accordion.js"
+    },
+    "./react/avatar": {
+      "types": "./dist/react/avatar.d.ts",
+      "import": "./dist/react/avatar.js"
+    },
+    "./react/progress": {
+      "types": "./dist/react/progress.d.ts",
+      "import": "./dist/react/progress.js"
+    },
+    "./react/input": {
+      "types": "./dist/react/input.d.ts",
+      "import": "./dist/react/input.js"
+    },
+    "./react/textarea": {
+      "types": "./dist/react/textarea.d.ts",
+      "import": "./dist/react/textarea.js"
+    },
+    "./react/switch": {
+      "types": "./dist/react/switch.d.ts",
+      "import": "./dist/react/switch.js"
+    },
+    "./react/text-field": {
+      "types": "./dist/react/text-field.d.ts",
+      "import": "./dist/react/text-field.js"
+    },
+    "./react/tooltip": {
+      "types": "./dist/react/tooltip.d.ts",
+      "import": "./dist/react/tooltip.js"
+    },
+    "./react/dropdown-menu": {
+      "types": "./dist/react/dropdown-menu.d.ts",
+      "import": "./dist/react/dropdown-menu.js"
+    }
+  },
+  "main": "./dist/react/index.js",
+  "module": "./dist/react/index.js",
+  "types": "./dist/react/index.d.ts",
+  "keywords": [
+    "react",
+    "custom-elements",
+    "web-components",
+    "design-system",
+    "component-library",
+    "ui-kit",
+    "dark-mode",
+    "accessible"
+  ],
+  "scripts": {
+    "build": "npm run build:tokens && npm run build:lib && npm run build:styles && npm run build:examples",
+    "build:tokens": "node scripts/build-tokens.mjs",
+    "build:lib": "tsdown && node scripts/build-browser.mjs",
+    "build:styles": "node scripts/build-styles.mjs",
+    "build:examples": "node scripts/build-examples.mjs",
+    "dev": "node scripts/dev.mjs",
+    "playground": "npm run build && npm run preview",
+    "preview": "npx --yes http-server dist-examples -p 4173 -c-1",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "check": "npm run typecheck && npm run build && npm run test && npm run check:pack && npm run check:sizes && npm run test:e2e",
+    "check:pack": "node scripts/check-pack.mjs",
+    "check:sizes": "node scripts/check-sizes.mjs"
+  },
+  "peerDependencies": {
+    "react": "^18 || ^19",
+    "react-dom": "^18 || ^19"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    },
+    "react-dom": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.15",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "esbuild": "0.28.2",
+    "jsdom": "^31.3.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tsdown": "^0.23.11",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/llm011/prism-ui.git"
+  },
+  "homepage": "https://github.com/llm011/prism-ui#readme",
+  "bugs": {
+    "url": "https://github.com/llm011/prism-ui/issues"
+  },
+  "dependencies": {
+    "@base-ui/react": "1.10.0"
+  }
+}

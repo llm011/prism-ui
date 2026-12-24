@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Prism UI — no-framework example</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%238fb8d8'/%3E%3Cstop offset='1' stop-color='%23d8b48f'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='16' height='16' rx='3' fill='%23f6f8fa'/%3E%3Cpath d='M8 3 14 13H2Z' fill='url(%23g)'/%3E%3C/svg%3E">
+    <!-- One stylesheet carries tokens and component styles. -->
+    <link rel="stylesheet" href="./prism/styles.css">
+    <style>
+      body {
+        background: var(--prism-surface-app);
+        margin: 0;
+        min-height: 100vh;
+        transition: background-color 180ms;
+      }
+      main {
+        box-sizing: border-box;
+        margin: 0 auto;
+        max-width: 720px;
+        padding: 48px 24px;
+      }
+      h1 {
+        font-size: 20px;
+        font-weight: 600;
+        margin: 0 0 4px;
+      }
+      .lede {
+        color: var(--prism-text-2);
+        margin: 0 0 32px;
+      }
+      .card {
+        background: var(--prism-surface-1);
+        border: 1px solid var(--prism-border-1);
+        border-radius: var(--prism-radius-lg);
+        padding: 20px;
+      }
+      .row {
+        align-items: center;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+      .toolbar {
+        justify-content: space-between;
+        margin-bottom: 24px;
+      }
+      fieldset {
+        border: 0;
+        margin: 0;
+        padding: 0;
+      }
+      legend {
+        color: var(--prism-text-2);
+        font-size: 13px;
+        margin-bottom: 8px;
+      }
+      label {
+        color: var(--prism-text-2);
+        display: block;
+        font-size: 13px;
+        margin-bottom: 4px;
+      }
+      input[type='text'] {
+        background: var(--prism-surface-1);
+        border: 1px solid var(--prism-border-2);
+        border-radius: var(--prism-radius-md);
+        color: var(--prism-text-1);
+        font: inherit;
+        height: 32px;
+        padding: 0 10px;
+        width: 100%;
+      }
+      input[type='text']:focus-visible {
+        border-color: var(--prism-accent);
+        outline: 2px solid var(--prism-accent-ring);
+        outline-offset: 1px;
+      }
+      .stack > * + * {
+        margin-top: 16px;
+      }
+      .hint {
+        color: var(--prism-text-3);
+        font-size: 12px;
+        margin: 8px 0 0;
+      }
+      /* Hide custom elements until their class is defined, so no unstyled
+         content flashes before the module loads. */
+      prism-button:not(:defined),
+      prism-dialog:not(:defined) {
+        visibility: hidden;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="prism-root">
+      <div class="toolbar row">
+        <div>
+          <h1>Prism UI</h1>
+          <p class="lede">No framework. No bundler. One stylesheet and one module.</p>
+        </div>
+        <fieldset class="row" style="gap: 6px">
+          <legend>Theme</legend>
+          <prism-button data-theme="light" size="sm">Light</prism-button>
+          <prism-button data-theme="dark" size="sm">Dark</prism-button>
+          <prism-button data-theme="system" size="sm">System</prism-button>
+        </fieldset>
+      </div>
+
+      <div class="card prism-edge stack">
+        <div class="row">
+          <prism-button>Secondary</prism-button>
+          <prism-button variant="primary">Primary</prism-button>
+          <prism-button variant="danger">Danger</prism-button>
+          <prism-button disabled>Disabled</prism-button>
+        </div>
+        <div class="row">
+          <prism-button size="sm">Small</prism-button>
+          <prism-button size="lg">Large</prism-button>
+        </div>
+        <div class="row">
+          <prism-button data-dialog-open>Open dialog</prism-button>
+        </div>
+        <p class="hint">
+          Tab moves focus. The dialog keeps focus inside and returns it to the button that opened it.
+        </p>
+      </div>
+
+      <prism-dialog label="Rename workspace">
+        <div slot="title">Rename workspace</div>
+        <div slot="description">This name is shown to everyone in the workspace.</div>
+        <label for="name">Workspace name</label>
+        <input id="name" type="text" value="Aurora">
+        <div slot="footer">
+          <prism-button data-dialog-close>Cancel</prism-button>
+          <prism-button variant="primary" data-dialog-close>Rename</prism-button>
+        </div>
+      </prism-dialog>
+    </main>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>

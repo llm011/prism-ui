@@ -1,0 +1,249 @@
+/* Styles for the catalog app itself. These are demo-only and are not part of
+   the library. They consume Prism tokens so the catalog shares one theme. */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+}
+
+.catalog {
+  background: var(--prism-surface-app);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  block-size: 100dvh;
+}
+
+/* --- Top bar --------------------------------------------------------------- */
+
+.catalog__bar {
+  align-items: center;
+  background: var(--prism-surface-1);
+  border-bottom: 1px solid var(--prism-border-1);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: space-between;
+  padding: 10px 20px;
+}
+
+.catalog__themes { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.catalog__brand {
+  align-items: center;
+  display: flex;
+  font-weight: 600;
+  gap: 10px;
+}
+
+.catalog__mark {
+  background: linear-gradient(135deg, var(--prism-edge-cool), var(--prism-edge-warm));
+  border-radius: 3px;
+  height: 18px;
+  width: 18px;
+}
+
+.catalog__version {
+  color: var(--prism-text-3);
+  font-size: var(--prism-type-size-xs);
+  font-weight: 400;
+}
+
+/* --- Layout ---------------------------------------------------------------- */
+
+.catalog__body {
+  display: grid;
+  gap: 0;
+  grid-template-columns: 220px minmax(0, 1fr);
+  min-height: 0;
+}
+
+.catalog__nav {
+  background: var(--prism-surface-1);
+  border-right: 1px solid var(--prism-border-1);
+  min-block-size: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 16px 12px;
+  scroll-padding: 8px;
+}
+
+.catalog__nav h2 {
+  color: var(--prism-text-3);
+  font-size: var(--prism-type-size-xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  margin: 16px 8px 6px;
+  text-transform: uppercase;
+}
+
+/* Each group is its own block, so every heading but the very first needs
+   space above it to separate it from the previous group's links. */
+.catalog__nav > div:first-child > h2 {
+  margin-top: 0;
+}
+
+.catalog__link {
+  border-radius: var(--prism-radius-md);
+  color: var(--prism-text-2);
+  display: block;
+  padding: 6px 10px;
+  text-decoration: none;
+}
+
+.catalog__link:hover {
+  background: var(--prism-surface-2);
+  color: var(--prism-text-1);
+}
+
+.catalog__link[aria-current='location'] {
+  background: var(--prism-accent-soft);
+  color: var(--prism-text-1);
+}
+
+.catalog__link:focus-visible {
+  outline: 2px solid var(--prism-focus-ring);
+  outline-offset: -2px;
+}
+
+.catalog__main {
+  min-block-size: 0;
+  min-inline-size: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scroll-padding-block: 12px;
+}
+
+.catalog__main:focus-visible, .catalog__nav:focus-visible, .demo:focus-visible {
+  outline: 2px solid var(--prism-focus-ring);
+  outline-offset: -2px;
+}
+
+.catalog__content {
+  margin: 0 auto;
+  max-width: 880px;
+  padding: 28px 32px 64px;
+  width: 100%;
+}
+
+/* --- Sections -------------------------------------------------------------- */
+
+.catalog__title {
+  color: var(--prism-text-1);
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  margin: 0 0 4px;
+}
+
+.catalog__lede {
+  color: var(--prism-text-2);
+  margin: 0 0 28px;
+}
+
+.demo {
+  background: var(--prism-surface-1);
+  border: 1px solid var(--prism-border-1);
+  border-radius: var(--prism-radius-lg);
+  margin-bottom: 40px;
+  overflow: hidden;
+}
+
+.demo__head {
+  align-items: baseline;
+  border-bottom: 1px solid var(--prism-border-1);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: space-between;
+  padding: 12px 16px;
+}
+
+.demo__name {
+  color: var(--prism-text-1);
+  font-size: var(--prism-type-size-md);
+  font-weight: 600;
+  margin: 0;
+}
+
+.demo__meta {
+  color: var(--prism-text-3);
+  font-family: var(--prism-font-mono);
+  font-size: var(--prism-type-size-xs);
+}
+
+.demo__stage {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 24px 16px;
+}
+
+.demo__stage--column {
+  align-items: flex-start;
+  flex-direction: column;
+}
+
+.demo__note {
+  color: var(--prism-text-3);
+  font-size: var(--prism-type-size-xs);
+  margin: 8px 0 0;
+  width: 100%;
+}
+
+.demo__status {
+  color: var(--prism-text-2);
+  font-size: var(--prism-type-size-sm);
+  margin: 0;
+}
+
+/* --- Responsive ------------------------------------------------------------ */
+
+@media (max-width: 720px) {
+  .catalog__body {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .catalog__nav {
+    border-bottom: 1px solid var(--prism-border-1);
+    border-right: 0;
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 4px;
+    overflow-x: auto;
+    white-space: nowrap;
+    padding: 6px 8px;
+  }
+
+  .catalog__nav > div { display: flex; gap: 4px; flex: none; }
+
+  .catalog__nav h2 {
+    display: none;
+  }
+
+  .catalog__content {
+    padding: 20px 16px 48px;
+  }
+}
+
+.workspace-sample { width: 100%; display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 1rem; --sample-pad: 1rem; }
+.workspace-sample[data-compact='true'] { --sample-pad: .55rem; gap: .5rem; }
+.workspace-sample section { border: 1px solid var(--prism-border-2); border-radius: var(--prism-radius-lg); padding: var(--sample-pad); background: var(--prism-surface-2); overflow-wrap: anywhere; }
+.workspace-sample h3 { margin-block-start: 0; }
+.workspace-sample form { display: grid; gap: .5rem; justify-items: start; }
+.workspace-sample dd { margin: 0 0 .5rem; font-weight: 600; }
+@media (max-width: 640px) { .workspace-sample { grid-template-columns: minmax(0, 1fr); } }
+
+.catalog__nav { min-inline-size: 0; }
+.catalog__control { display: grid; gap: .25rem; width: min(100%, 24rem); }

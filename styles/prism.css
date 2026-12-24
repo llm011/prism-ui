@@ -1,0 +1,555 @@
+/* Prism UI component styles. Consumes semantic tokens only. */
+
+/* -------------------------------------------------------------------------- */
+/* Base                                                                       */
+/* -------------------------------------------------------------------------- */
+
+.prism-root,
+.prism-root *,
+.prism-root *::before,
+.prism-root *::after {
+  box-sizing: border-box;
+}
+
+.prism-root {
+  color-scheme: light;
+  color: var(--prism-text-1);
+  font-family: var(--prism-font-sans);
+  font-size: var(--prism-type-size-md);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+[data-prism-theme='dark'] .prism-root,
+[data-prism-theme='charcoal-gold'] .prism-root,
+.prism-root[data-prism-theme='dark'],
+.prism-root[data-prism-theme='charcoal-gold'] {
+  color-scheme: dark;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Prism edge                                                                 */
+/* -------------------------------------------------------------------------- */
+/*
+ * The signature detail: a single hairline along the top edge of a raised
+ * surface, shading from cool to warm. It is drawn with a gradient on a
+ * pseudo-element so it costs no extra markup and disappears entirely under
+ * reduced-transparency and forced-colors modes.
+ */
+
+.prism-edge {
+  position: relative;
+  isolation: isolate;
+}
+
+.prism-edge::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 1px;
+  border-radius: inherit;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--prism-edge-cool) 28%,
+    var(--prism-edge-warm) 72%,
+    transparent 100%
+  );
+  opacity: 0.55;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Button                                                                     */
+/* -------------------------------------------------------------------------- */
+
+.prism-button {
+  --_bg: var(--prism-surface-1);
+  --_fg: var(--prism-text-1);
+  --_bd: var(--prism-border-2);
+
+  align-items: center;
+  appearance: none;
+  background: var(--_bg);
+  border: 1px solid var(--_bd);
+  border-radius: var(--prism-radius-md);
+  color: var(--_fg);
+  cursor: pointer;
+  display: inline-flex;
+  font: inherit;
+  font-weight: 500;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  position: relative;
+  transition:
+    background-color var(--prism-motion-fast) var(--prism-motion-ease),
+    border-color var(--prism-motion-fast) var(--prism-motion-ease),
+    color var(--prism-motion-fast) var(--prism-motion-ease);
+  user-select: none;
+  white-space: nowrap;
+}
+
+.prism-button:hover:not(:disabled) {
+  --_bg: var(--prism-surface-3);
+}
+
+.prism-button:active:not(:disabled) {
+  --_bg: var(--prism-surface-2);
+}
+
+.prism-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+/* Variants */
+
+.prism-button[data-variant='primary'] {
+  --_bg: var(--prism-accent);
+  --_fg: var(--prism-accent-contrast);
+  --_bd: var(--prism-accent);
+}
+
+.prism-button[data-variant='primary']:hover:not(:disabled) {
+  --_bg: var(--prism-accent-hover);
+  --_bd: var(--prism-accent-hover);
+}
+
+.prism-button[data-variant='primary']:active:not(:disabled) {
+  --_bg: var(--prism-accent-active);
+  --_bd: var(--prism-accent-active);
+}
+
+.prism-button[data-variant='danger'] {
+  --_fg: var(--prism-danger);
+}
+
+.prism-button[data-variant='danger']:hover:not(:disabled) {
+  --_bg: var(--prism-danger-soft);
+  --_bd: var(--prism-danger);
+}
+
+/* Sizes */
+
+.prism-button[data-size='sm'] {
+  font-size: var(--prism-type-size-sm);
+  height: 26px;
+  padding: 0 10px;
+}
+
+.prism-button[data-size='lg'] {
+  font-size: var(--prism-type-size-lg);
+  height: 40px;
+  padding: 0 16px;
+}
+
+/* Focus: a two-tone ring that stays visible on both surfaces. */
+
+.prism-button:focus-visible {
+  outline: 2px solid var(--prism-focus-ring);
+  outline-offset: 2px;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Dialog                                                                     */
+/* -------------------------------------------------------------------------- */
+
+.prism-dialog {
+  background: transparent;
+  border: none;
+  padding: 0;
+  max-width: min(92vw, 480px);
+  width: 100%;
+}
+
+.prism-dialog::backdrop {
+  background: rgb(15 20 28 / 0.45);
+}
+
+.prism-dialog__panel {
+  background: var(--prism-surface-1);
+  border: 1px solid var(--prism-border-1);
+  border-radius: var(--prism-radius-lg);
+  box-shadow: var(--prism-shadow-lg);
+  color: var(--prism-text-1);
+  display: flex;
+  flex-direction: column;
+  max-height: min(86vh, 640px);
+  overflow: hidden;
+}
+
+.prism-dialog__header {
+  align-items: flex-start;
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  padding: 16px 16px 0 20px;
+}
+
+.prism-dialog__title {
+  color: var(--prism-text-1);
+  font-size: var(--prism-type-size-lg);
+  font-weight: 600;
+  line-height: 1.35;
+  margin: 0;
+}
+
+.prism-dialog__description {
+  color: var(--prism-text-2);
+  font-size: var(--prism-type-size-md);
+  margin: 4px 0 0;
+}
+
+.prism-dialog__close {
+  flex: none;
+  margin: -4px -4px 0 0;
+}
+
+.prism-dialog__body {
+  color: var(--prism-text-2);
+  overflow: auto;
+  padding: 12px 20px;
+}
+
+.prism-dialog__footer {
+  border-top: 1px solid var(--prism-border-1);
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  padding: 12px 16px 12px 20px;
+}
+
+/* Open / close motion. Kept short and to opacity + a small vertical shift. */
+
+.prism-dialog[open] .prism-dialog__panel {
+  animation: prism-dialog-in var(--prism-motion-slow) var(--prism-motion-ease);
+}
+
+@keyframes prism-dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/* Fallbacks                                                                  */
+/* -------------------------------------------------------------------------- */
+
+/* Reduced motion: no animation, no transition. Hover/active still change colour. */
+
+@media (prefers-reduced-motion: reduce) {
+  .prism-button {
+    transition: none;
+  }
+
+  .prism-dialog[open] .prism-dialog__panel {
+    animation: none;
+  }
+}
+
+/*
+ * Reduced transparency and high contrast.
+ *
+ * The kit's content layers are opaque by design, so there is little to
+ * remove: the decorative edge goes, and the backdrop becomes nearly solid so
+ * the dialog separates from the page without relying on a see-through veil.
+ *
+ * `prefers-reduced-transparency` is answered by Safari today; Chromium and
+ * Firefox expose `prefers-contrast` instead. Both are honoured so the
+ * fallback holds on either.
+ */
+
+@media (prefers-reduced-transparency: reduce) {
+  .prism-edge::before {
+    display: none;
+  }
+
+  .prism-dialog::backdrop {
+    background: rgb(15 20 28 / 0.92);
+  }
+}
+
+@media (prefers-contrast: more) {
+  .prism-edge::before {
+    display: none;
+  }
+
+  .prism-dialog::backdrop {
+    background: rgb(10 13 18 / 0.92);
+  }
+
+  /* Strengthen the boundaries that carry meaning. */
+  .prism-button,
+  .prism-dialog__panel,
+  .prism-field__input {
+    border-color: var(--prism-text-1);
+  }
+
+  .prism-dialog__footer {
+    border-top-color: var(--prism-text-2);
+  }
+
+  .prism-button:focus-visible,
+  .prism-switch__input:focus-visible + .prism-switch__track,
+  .prism-field__input:focus-visible {
+    outline-width: 3px;
+  }
+}
+
+/* Forced colors: hand control to the OS. Keep layout, lose custom colours. */
+
+@media (forced-colors: active) {
+  .prism-button,
+  .prism-dialog__panel {
+    background: Canvas;
+    border-color: ButtonText;
+    color: CanvasText;
+    forced-color-adjust: none;
+  }
+
+  .prism-button[data-variant='primary'] {
+    background: Highlight;
+    color: HighlightText;
+  }
+
+  .prism-edge::before {
+    display: none;
+  }
+
+  .prism-button:focus-visible {
+    outline-color: Highlight;
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/* Switch                                                                     */
+/* -------------------------------------------------------------------------- */
+
+.prism-switch {
+  align-items: center;
+  color: var(--prism-text-1);
+  cursor: pointer;
+  display: inline-flex;
+  gap: 8px;
+  position: relative;
+  user-select: none;
+}
+
+.prism-switch[data-disabled] {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+/* The native input stays in the layout (so it is focusable and announced)
+   but is visually replaced by the track. */
+.prism-switch__input {
+  height: 100%;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  position: absolute;
+  width: 100%;
+}
+
+.prism-switch__track {
+  background: var(--prism-border-2);
+  border-radius: var(--prism-radius-full);
+  display: inline-block;
+  height: 20px;
+  position: relative;
+  transition: background-color var(--prism-motion-fast) var(--prism-motion-ease);
+  width: 34px;
+}
+
+.prism-switch__thumb {
+  background: var(--prism-surface-1);
+  border-radius: var(--prism-radius-full);
+  box-shadow: var(--prism-shadow-sm);
+  height: 16px;
+  left: 2px;
+  position: absolute;
+  top: 2px;
+  transition: transform var(--prism-motion-fast) var(--prism-motion-ease);
+  width: 16px;
+}
+
+.prism-switch__input:checked + .prism-switch__track {
+  background: var(--prism-accent);
+}
+
+.prism-switch__input:checked + .prism-switch__track .prism-switch__thumb {
+  transform: translateX(14px);
+}
+
+.prism-switch__input:focus-visible + .prism-switch__track {
+  outline: 2px solid var(--prism-focus-ring);
+  outline-offset: 2px;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Text field                                                                 */
+/* -------------------------------------------------------------------------- */
+
+.prism-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-width: 320px;
+}
+
+.prism-field__label {
+  color: var(--prism-text-1);
+  font-size: var(--prism-type-size-sm);
+  font-weight: 500;
+}
+
+.prism-field__input {
+  background: var(--prism-surface-1);
+  border: 1px solid var(--prism-border-2);
+  border-radius: var(--prism-radius-md);
+  color: var(--prism-text-1);
+  font: inherit;
+  height: 32px;
+  padding: 0 10px;
+  transition:
+    border-color var(--prism-motion-fast) var(--prism-motion-ease),
+    box-shadow var(--prism-motion-fast) var(--prism-motion-ease);
+  width: 100%;
+}
+
+.prism-field__input::placeholder {
+  color: var(--prism-text-3);
+  opacity: 1;
+}
+
+.prism-field__input:hover:not(:disabled) {
+  border-color: var(--prism-text-3);
+}
+
+.prism-field__input:focus-visible {
+  border-color: var(--prism-accent);
+  outline: 2px solid var(--prism-accent-ring);
+  outline-offset: 1px;
+}
+
+.prism-field__input[aria-invalid='true'] {
+  border-color: var(--prism-danger);
+}
+
+.prism-field__description {
+  color: var(--prism-text-2);
+  font-size: var(--prism-type-size-xs);
+  margin: 0;
+}
+
+.prism-field__input[aria-invalid='true'] ~ .prism-field__description {
+  color: var(--prism-danger);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .prism-switch__track,
+  .prism-switch__thumb,
+  .prism-field__input {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .prism-switch__track,
+  .prism-field__input {
+    background: Canvas;
+    border-color: ButtonText;
+  }
+
+  .prism-switch__input:checked + .prism-switch__track {
+    background: Highlight;
+  }
+
+  .prism-switch__thumb {
+    background: ButtonText;
+  }
+}
+
+/* Base UI owns interaction and the portal; Prism styles its visual layers. */
+.prism-dialog-backdrop { position: fixed; inset: 0; z-index: 100; background: rgb(15 20 28 / .45); }
+.prism-dialog-popup { position: fixed; z-index: 101; inset: 50% auto auto 50%; width: min(92vw, 30rem); transform: translate(-50%, -50%); transition: opacity var(--prism-motion-fast) var(--prism-motion-ease); }
+.prism-dialog-popup[data-starting-style], .prism-dialog-popup[data-ending-style] { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .prism-dialog-popup { transition: none; } }
+@media (prefers-contrast: more), (prefers-reduced-transparency: reduce) { .prism-dialog-backdrop { background: rgb(15 20 28 / .92); } }
+
+/* Select: positioning, navigation and selection are owned by Base UI. */
+.prism-select-trigger {
+  display: flex; align-items: center; justify-content: space-between; gap: .75rem;
+  width: min(100%, 20rem); min-width: 0; min-height: 36px; padding: .375rem .625rem;
+  border: 1px solid var(--prism-text-3); border-radius: var(--prism-radius-md);
+  background: var(--prism-surface-1); color: var(--prism-text-1); font: inherit; text-align: start;
+}
+.prism-select-value {
+  min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.prism-select-icon, .prism-select-indicator { flex: none; }
+.prism-select-icon { display: grid; place-items: center; margin-inline-start: auto; }
+.prism-select-icon svg { display: block; inline-size: 1rem; block-size: 1rem; }
+.prism-select-trigger:hover:not([data-disabled]):not(:disabled) { background: var(--prism-surface-2); }
+.prism-select-trigger:focus-visible { outline: 2px solid var(--prism-focus-ring); outline-offset: 2px; }
+.prism-select-positioner { z-index: 110; width: var(--anchor-width); max-width: min(var(--available-width, 100vw), calc(100vw - 16px)); }
+.prism-select-popup {
+  box-sizing: border-box; width: 100%; padding: .25rem;
+  border: 1px solid var(--prism-text-3); border-radius: var(--prism-radius-md);
+  background: var(--prism-surface-1); box-shadow: var(--prism-shadow-lg);
+}
+.prism-select-list { max-height: min(16rem, max(0px, calc(var(--available-height, 100vh) - 10px))); overflow: auto; overscroll-behavior: contain; }
+.prism-select-item {
+  display: flex; align-items: center; justify-content: space-between; gap: .5rem;
+  min-height: 32px; padding: .25rem .5rem; border-radius: var(--prism-radius-sm);
+}
+.prism-select-item-text { min-width: 0; overflow-wrap: anywhere; }
+[data-prism-theme="dark"] .prism-select-item[data-selected],
+[data-prism-theme="charcoal-gold"] .prism-select-item[data-selected],
+.prism-select-item[data-highlighted] { background: var(--prism-accent-soft); }
+.prism-select-item[data-disabled], .prism-select-trigger:disabled { opacity: .55; }
+@media (forced-colors: active) {
+  .prism-select-item[data-highlighted] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+}
+
+/* Appearance only: state, keyboard interaction and ARIA come from Base UI. */
+.prism-inline, .prism-tabs-list { display: flex; align-items: center; gap: .5rem; }
+.prism-checkbox-root { display: inline-grid; place-items: center; width: 1.25rem; height: 1.25rem; padding: 0; border: 1px solid var(--prism-text-3); border-radius: 4px; color: var(--prism-accent-contrast); background: var(--prism-surface-1); }
+.prism-checkbox-root[data-checked] { background: var(--prism-accent); }
+.prism-tabs-tab, .prism-accordion-trigger { font: inherit; color: var(--prism-text-1); background: var(--prism-surface-2); border: 1px solid var(--prism-border-2); border-radius: var(--prism-radius-md); padding: .4rem .7rem; }
+.prism-tabs-tab[data-active] { background: var(--prism-accent-soft); border-color: var(--prism-accent); font-weight: 600; }
+.prism-tabs-panel, .prism-accordion-panel { padding: .65rem 0; }
+.prism-accordion-header { margin: 0; }
+.prism-avatar-root { display: inline-grid; place-items: center; inline-size: 2.25rem; block-size: 2.25rem; border-radius: 50%; overflow: hidden; background: var(--prism-accent-soft); color: var(--prism-text-1); }
+.prism-avatar-image { width: 100%; height: 100%; object-fit: cover; }
+.prism-progress-root { width: min(15rem, 100%); display: grid; grid-template-columns: 1fr auto; gap: .375rem; }
+.prism-progress-track { grid-column: 1 / -1; height: .5rem; overflow: hidden; border-radius: 999px; border: 1px solid var(--prism-border-2); background: var(--prism-surface-2); }
+.prism-progress-indicator { height: 100%; background: var(--prism-accent); }
+:is(.prism-checkbox-root, .prism-tabs-tab, .prism-tabs-panel, .prism-accordion-trigger):focus-visible { outline: 2px solid var(--prism-focus-ring); outline-offset: 2px; }
+@media (forced-colors: active) { .prism-progress-indicator, .prism-checkbox-root[data-checked] { forced-color-adjust: none; background: Highlight; color: HighlightText; } }
+
+/* Floating surfaces use the upstream positioning and collision measurements. */
+.prism-textarea { height: auto; min-height: 4.5rem; resize: vertical; padding-block: .375rem; }
+.prism-field__input:disabled { opacity: .65; }
+.prism-float-positioner { z-index: 110; }
+.prism-float {
+  max-width: min(18rem, calc(100vw - 16px), var(--available-width, 100vw));
+  border: 1px solid var(--prism-border-2); border-radius: var(--prism-radius-md);
+  background: var(--prism-surface-1); box-shadow: var(--prism-shadow-lg);
+  overflow-wrap: anywhere;
+}
+.prism-tooltip { padding: .375rem .625rem; font-size: var(--prism-type-size-sm); }
+.prism-menu { padding: .25rem; width: max-content; max-height: var(--available-height, 100vh); overflow: auto; }
+.prism-menu-item { padding: .375rem .625rem; border-radius: var(--prism-radius-sm); cursor: default; }
+.prism-menu-item[data-highlighted] { background: var(--prism-accent-soft); }
+.prism-menu-item[data-disabled] { opacity: .55; }
+@media (forced-colors: active) {
+  .prism-menu-item[data-highlighted] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+}
