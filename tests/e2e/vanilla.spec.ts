@@ -76,6 +76,23 @@ test('system dark in plain HTML uses the shared charcoal palette', async ({ page
   await expect(primary).toHaveCSS('background-color', 'rgb(211, 170, 97)');
 });
 
+test('an explicit choice survives later OS changes after switching themes repeatedly', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.goto('/vanilla-html/');
+  const html = page.locator('html');
+  // Each click calls setTheme(); an earlier "system" watcher must not linger.
+  await page.locator('[data-theme="system"]').click();
+  await page.locator('[data-theme="dark"]').click();
+  await page.locator('[data-theme="system"]').click();
+  await page.locator('[data-theme="light"]').click();
+  await expect(html).toHaveAttribute('data-prism-theme', 'light');
+
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await expect(html).toHaveAttribute('data-prism-theme', 'light');
+  const primary = page.locator('.card prism-button[variant="primary"] button').first();
+  await expect(primary).toHaveCSS('background-color', 'rgb(85, 107, 192)');
+});
+
 test('dialog opens, traps focus, and returns focus to its opener', async ({ page }) => {
   await page.goto('/vanilla-html/');
   const opener = page.locator('[data-dialog-open]');

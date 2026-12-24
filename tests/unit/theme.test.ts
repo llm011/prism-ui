@@ -1,9 +1,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
+  THEME_ATTRIBUTE,
   THEME_STORAGE_KEY,
   normalizeThemePreference,
   readStoredTheme,
   resolveTheme,
+  setDocumentTheme,
   storeTheme,
   systemTheme,
   watchSystemTheme,
@@ -102,5 +104,23 @@ describe('theme', () => {
     expect(media.handlerCount()).toBe(0);
     media.flip();
     expect(seen).toEqual(['dark']);
+  });
+
+  it('replaces the document watcher instead of stacking stale preference callbacks', () => {
+    const media = installMatchMedia(false);
+    setDocumentTheme('system');
+    setDocumentTheme('light');
+    // Only the latest subscription survives.
+    expect(media.handlerCount()).toBe(1);
+    expect(document.documentElement.getAttribute(THEME_ATTRIBUTE)).toBe('light');
+
+    media.flip(); // OS flips to dark; the stale "system" callback must be gone.
+    expect(document.documentElement.getAttribute(THEME_ATTRIBUTE)).toBe('light');
+
+    setDocumentTheme('system');
+    expect(media.handlerCount()).toBe(1);
+    expect(document.documentElement.hasAttribute(THEME_ATTRIBUTE)).toBe(false);
+    media.flip();
+    expect(document.documentElement.hasAttribute(THEME_ATTRIBUTE)).toBe(false);
   });
 });

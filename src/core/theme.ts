@@ -129,12 +129,27 @@ export function applyDocumentTheme(preference: ThemePreferenceInput): () => void
 }
 
 /**
+ * The single OS watcher owned by the imperative document-theme helpers.
+ * Re-selecting a preference must replace the previous subscription; otherwise
+ * earlier callbacks (for example one captured while the preference was
+ * "system") keep firing and can undo a later explicit choice.
+ */
+let activeDocumentUnsubscribe: (() => void) | null = null;
+
+function replaceDocumentTheme(preference: ThemePreferenceInput): () => void {
+  activeDocumentUnsubscribe?.();
+  activeDocumentUnsubscribe = applyDocumentTheme(preference);
+  return activeDocumentUnsubscribe;
+}
+
+/**
  * Convenience for non-React hosts: stores the preference and applies it to
- * `<html>`. Returns an unsubscribe function for the OS watcher.
+ * `<html>`. Returns an unsubscribe function for the OS watcher. Repeated
+ * calls replace the previous document watcher.
  */
 export function setDocumentTheme(preference: ThemePreferenceInput): () => void {
   storeTheme(preference);
-  return applyDocumentTheme(preference);
+  return replaceDocumentTheme(preference);
 }
 
 /**
@@ -143,5 +158,5 @@ export function setDocumentTheme(preference: ThemePreferenceInput): () => void {
  * page view survives navigation.
  */
 export function initDocumentTheme(): () => void {
-  return applyDocumentTheme(readStoredTheme());
+  return replaceDocumentTheme(readStoredTheme());
 }
