@@ -1,0 +1,97 @@
+name: Verify private Prism UI 0.0.1 on GitHub Packages
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  verify:
+    if: >-
+      github.repository == 'llm011/prism-ui' &&
+      github.event.repository.private == true &&
+      github.ref_type == 'branch' &&
+      github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      packages: read
+    steps:
+      - name: Verify package visibility and repository association
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if ! gh api --method GET orgs/llm011/packages/npm/prism-ui \
+            --jq '{visibility, repository_present: has("repository"), repository_null: (.repository == null), repository_name: .repository.full_name}' \
+            > "$RUNNER_TEMP/prism-package.json" 2>/dev/null; then
+            echo '::error::Package REST lookup failed with the workflow read token; check the package UI.'
+            exit 1
+          fi
+          status=0
+          if jq -e '.visibility == "private"' "$RUNNER_TEMP/prism-package.json" >/dev/null; then
+            echo 'Package visibility: private.'
+          else
+            echo '::error::Package REST visibility is not private.'
+            status=1
+          fi
+          if jq -e '.repository_name == "llm011/prism-ui"' "$RUNNER_TEMP/prism-package.json" >/dev/null; then
+            echo 'Package repository association: llm011/prism-ui.'
+          else
+            jq -r 'if .repository_present == false then "REST repository field: absent."
+                   elif .repository_null then "REST repository field: null."
+                   else "REST repository object does not identify the expected repository."
+                   end' "$RUNNER_TEMP/prism-package.json"
+            echo '::error::REST did not confirm the linked repository. In Package settings inspect Repository source; a source without an unlink control is not proof of linkage.'
+            status=1
+          fi
+          exit "$status"
+
+      - name: Verify registry integrity and clean authenticated install
+        if: ${{ !cancelled() }}
+        shell: bash
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cd "$(mktemp -d "$RUNNER_TEMP/prism-verify.XXXXXX")"
+          export NPM_CONFIG_USERCONFIG="$PWD/npmrc"
+          export NPM_CONFIG_GLOBALCONFIG="$PWD/global-npmrc"
+          export NPM_CONFIG_CACHE="$PWD/cache"
+          printf '%s\n' '@llm011:registry=https://npm.pkg.github.com' \
+            "//npm.pkg.github.com/:_authToken=\${NODE_AUTH_TOKEN}" > "$NPM_CONFIG_USERCONFIG"
+          touch "$NPM_CONFIG_GLOBALCONFIG"
+          npm_args=(--ignore-scripts --prefer-online)
+          spec='@llm011/prism-ui@0.0.1'
+          expected='sha512-v3bkM5M9pgN5jFy9BkalVV0LibxQqvjnMROz3Nlp1vxIGXh6+6DDuOjiJDJcFYzBfpxt1e0xvA7y19taCy6IGQ=='
+          github_url='^https://npm[.]pkg[.]github[.]com/'
+          if ! npm view "$spec" dist --json --registry=https://npm.pkg.github.com "${npm_args[@]}" > dist.json 2>/dev/null; then
+            echo '::error::Authenticated GitHub npm metadata lookup failed.'
+            exit 1
+          fi
+          if ! jq -e --arg url "$github_url" --arg expected "$expected" '
+            (.tarball | test($url)) and (.integrity == null or .integrity == $expected)
+          ' dist.json >/dev/null 2>&1; then
+            echo '::error::GitHub npm tarball host or advertised integrity does not match expectations.'
+            exit 1
+          fi
+          if ! npm pack "$spec" --json --registry=https://npm.pkg.github.com "${npm_args[@]}" > pack.json 2>/dev/null; then
+            echo '::error::Authenticated GitHub npm tarball download failed.'
+            exit 1
+          fi
+          printf '%s  %s\n' '9d22ef6d2870e22d9f779aa3904d198e60a2c9852c1b7e485c91eaaabcfb3037' \
+            llm011-prism-ui-0.0.1.tgz > checksums.txt
+          sha256sum -c checksums.txt
+          printf '%s\n' '{"name":"prism-verify","private":true}' > package.json
+          # Scoped Prism downloads use GitHub Packages; public dependencies use npmjs, without a token.
+          if ! npm install "$spec" --registry=https://registry.npmjs.org "${npm_args[@]}" \
+            --cache="$PWD/install-cache" --no-audit --no-fund --save-exact > /dev/null 2>&1; then
+            echo '::error::Clean authenticated install failed.'
+            exit 1
+          fi
+          jq -e --arg url "$github_url" --arg expected "$expected" '
+            .packages["node_modules/@llm011/prism-ui"] |
+            .version == "0.0.1" and (.resolved | test($url)) and .integrity == $expected
+          ' package-lock.json >/dev/null
+          jq -e '.name == "@llm011/prism-ui" and .version == "0.0.1"' \
+            node_modules/@llm011/prism-ui/package.json >/dev/null
+          echo 'GitHub tarball SHA-256 and authenticated install integrity verified.'
