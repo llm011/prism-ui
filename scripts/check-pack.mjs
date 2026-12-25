@@ -27,11 +27,17 @@ console.log(`pack: ${pkg.name}@${pkg.version}`);
 console.log(`  ${files.length} files, ${(pack.unpackedSize / 1024).toFixed(1)} kB unpacked, ${(pack.size / 1024).toFixed(1)} kB tarred`);
 for (const file of files) console.log(`    ${file}`);
 
+// Screenshots are published as README assets; only image files are allowed
+// under that directory so a stray .DS_Store or scratch file cannot slip in.
+const isScreenshot = (file) => /^assets\/screenshots\/[^/]+\.(png|jpe?g|gif|webp)$/i.test(file);
 const allowed = (file) =>
-  file === 'package.json' || file === 'README.md' || file === 'LICENSE' || file === 'CHANGELOG.md' || file === 'COVERAGE.md' || file.startsWith('dist/');
+  file === 'package.json' || file === 'README.md' || file === 'LICENSE' || file === 'CHANGELOG.md' || file === 'COVERAGE.md' || file.startsWith('dist/') || isScreenshot(file);
 for (const file of files) {
   if (!allowed(file)) fail(`unexpected file in pack: ${file}`);
 }
+
+// Binary assets are rendered by README, never scanned as text.
+const isBinary = (file) => /\.(png|jpe?g|gif|webp|ico|woff2?|ttf)$/i.test(file);
 for (const required of [
   'package.json',
   'README.md',
@@ -71,6 +77,7 @@ const patterns = {
 console.log('\ncontent scan:');
 let hits = 0;
 for (const file of files) {
+  if (isBinary(file)) continue;
   const text = readFileSync(resolve(root, file), 'utf8');
   const found = Object.entries(patterns).filter(([, pattern]) => pattern.test(text)).map(([label]) => label);
   if (found.length) {

@@ -1,6 +1,28 @@
 # Prism UI
 
-Prism UI styles mature Base UI primitives, following the composition used by shadcn Base Nova. Prism owns tokens, visual layers, and thin adapters; Base UI owns interactive state, focus, and keyboard behavior. This is a local trial, not a published npm release.
+Prism UI styles mature Base UI primitives, following the composition used by shadcn Base Nova. Prism owns tokens, visual layers, and thin adapters; Base UI owns interactive state, focus, and keyboard behavior.
+
+![Rename workspace dialog rendered over the component catalog in the charcoal-gold dark theme](assets/screenshots/dialog-dark.png)
+
+## Preview
+
+The interactive catalog lives in this repository; from a checkout, run `npm ci && npm run playground`. The dark theme is charcoal with a muted gold accent; light uses a cool indigo accent.
+
+| Dark — charcoal & gold | Light — cool indigo |
+| --- | --- |
+| ![Component catalog in dark theme](assets/screenshots/catalog-dark.png) | ![Component catalog in light theme](assets/screenshots/catalog-light.png) |
+
+Composed overlays keep the same token scope through portals and focus management; selects, fields and menus share the same surfaces and edge language.
+
+![Select dropdown with long option labels](assets/screenshots/select-dark.png)
+
+The same design language is available without React or a bundler via the prebundled browser ESM mounts.
+
+![Vanilla HTML entry with no framework](assets/screenshots/vanilla-html.png)
+
+The catalog adapts to narrow screens with a horizontally scrollable component rail.
+
+![Mobile layout of the catalog](assets/screenshots/mobile-dark.png)
 
 ## Local trial from a built package
 
@@ -88,7 +110,7 @@ npm run playground
 
 After `npm ci`, `npm run playground` builds and starts the existing catalog (no Storybook). If the preview server is already running, use `npm run build` to refresh its files. Open `/react-catalog/#select` to try Select. Choose **Dark** in the header for the charcoal-gold dark palette; **System** follows the OS light or dark preference (dark uses the same charcoal-gold palette). The Playground uses independently scrollable navigation and content on desktop, with a single horizontally scrollable row of component links on narrow screens. Tab to a link and press Enter to jump; URLs retain the section fragment. Open `/react-catalog/` for the interactive catalog, `/browser/?part=button` or `/browser/?part=dialog` for isolated browser loads, `/browser/` for both, and `/vanilla-html/` for the earlier draft. `npm run check:sizes` measures gzip transfer sizes. The React figures exclude host React/React DOM; browser figures include the shared runtime. CSS is reported separately.
 
-For a future release, use a versioned npm package if React consumers need dependency resolution and types, or versioned static assets if consumers only need same-origin browser ESM. Decide after the local trial. No public distribution is implied by this package's metadata.
+The versioned npm package (`@llm011/prism-ui`) is the recommended path for React consumers who need dependency resolution and types; the prebundled static assets (`dist/browser/`, `dist/styles.css`) suit consumers who only need same-origin browser ESM. Published versions and integrity hashes are listed on the registry page.
 
 ## License
 
