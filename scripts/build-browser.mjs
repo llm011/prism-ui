@@ -5,7 +5,7 @@ import { resolve } from 'node:path';
 const result = await build({
   entryPoints: { button: 'src/browser/button.tsx', dialog: 'src/browser/dialog.tsx' },
   bundle: true, format: 'esm', splitting: true, platform: 'browser', target: 'es2022',
-  minify: true, jsx: 'automatic', define: { 'process.env.NODE_ENV': '"production"' },
+  minify: true, sourcemap: true, jsx: 'automatic', define: { 'process.env.NODE_ENV': '"production"' },
   outdir: 'dist/browser', chunkNames: 'chunks/[name]-[hash]', legalComments: 'eof', metafile: true, write: false,
 });
 const packages = [...new Set(Object.keys(result.metafile.inputs).flatMap((path) => {
