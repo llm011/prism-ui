@@ -1,0 +1,110 @@
+name: Publish Prism UI 0.0.1 to GitHub Packages
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: publish-prism-ui-github-packages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: >-
+      github.repository == 'llm011/prism-ui' &&
+      github.event.repository.private == true &&
+      github.ref_type == 'branch' &&
+      github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      packages: write
+    env:
+      REGISTRY: https://npm.pkg.github.com
+      PACKAGE: '@llm011/prism-ui'
+      VERSION: '0.0.1'
+    steps:
+      - name: Download and verify the public npm tarball
+        shell: bash
+        run: |
+          TARBALL="$RUNNER_TEMP/prism-ui-0.0.1.tgz"
+          curl --fail --silent --show-error --proto '=https' --max-time 60 \
+            'https://registry.npmjs.org/@llm011/prism-ui/-/prism-ui-0.0.1.tgz' \
+            --output "$TARBALL"
+          printf '%s  %s\n' \
+            '9d22ef6d2870e22d9f779aa3904d198e60a2c9852c1b7e485c91eaaabcfb3037' \
+            "$TARBALL" | sha256sum --check
+          tar -xOzf "$TARBALL" package/package.json | jq -e \
+            --arg package "$PACKAGE" --arg version "$VERSION" '
+              .name == $package and .version == $version and
+              .repository.url == "git+https://github.com/llm011/prism-ui.git"
+            '
+
+      - name: Publish or verify the matching private package
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TARBALL="$RUNNER_TEMP/prism-ui-0.0.1.tgz"
+          cd "$(mktemp -d "$RUNNER_TEMP/prism-publish.XXXXXX")"
+          export NPM_CONFIG_USERCONFIG="$PWD/npmrc"
+          export NPM_CONFIG_GLOBALCONFIG="$PWD/global-npmrc"
+          export NODE_AUTH_TOKEN="$GH_TOKEN"
+          # npm expands the environment variable; the file never contains the token.
+          printf '%s\n' '@llm011:registry=https://npm.pkg.github.com' \
+            "//npm.pkg.github.com/:_authToken=\${NODE_AUTH_TOKEN}" > "$NPM_CONFIG_USERCONFIG"
+          touch "$NPM_CONFIG_GLOBALCONFIG"
+          npm_args=(--registry="$REGISTRY" --prefer-online --ignore-scripts)
+          spec="$PACKAGE@$VERSION"
+          integrity="sha512-$(openssl dgst -sha512 -binary "$TARBALL" | openssl base64 -A)"
+
+          check_private_link() {
+            jq -e '.visibility == "private" and .repository.full_name == "llm011/prism-ui"' \
+              package.json.response > /dev/null || {
+                printf '%s\n' 'Package must be private and linked to llm011/prism-ui; refusing to proceed.' >&2
+                exit 1
+              }
+          }
+
+          endpoint='orgs/llm011/packages/npm/prism-ui'
+          if gh api "$endpoint" > package.json.response 2> github.error; then
+            check_private_link
+            exists=true
+          elif grep -q '^gh: .* (HTTP 404)$' github.error; then
+            exists=false
+          else
+            printf '%s\n' 'GitHub package lookup failed; refusing to proceed.' >&2
+            exit 1
+          fi
+
+          if npm view "$spec" dist.integrity --json "${npm_args[@]}" > integrity.json 2> npm.error; then
+            if [[ "$exists" != true ]] || ! jq -e --arg integrity "$integrity" '. == $integrity' integrity.json > /dev/null; then
+              printf '%s\n' 'Existing version does not match the reviewed artifact or package metadata; refusing to publish.' >&2
+              exit 1
+            fi
+            printf '%s\n' 'Matching version already exists; nothing to publish.'
+            exit 0
+          fi
+          if ! jq -e '.error.code == "E404"' integrity.json > /dev/null; then
+            printf '%s\n' 'Could not confirm version absence; refusing to publish.' >&2
+            exit 1
+          fi
+          if [[ "$exists" == true ]]; then
+            printf '%s\n' 'Package already exists without the matching version; refusing to change existing tags.' >&2
+            exit 1
+          fi
+          # Both APIs must agree before first publication. A 404 can also hide an inaccessible package;
+          # in that case GitHub still enforces package ACLs and version uniqueness on the write.
+          if npm view "$PACKAGE" versions --json "${npm_args[@]}" > versions.json 2> npm.error ||
+             ! jq -e '.error.code == "E404"' versions.json > /dev/null; then
+            printf '%s\n' 'Package lookups disagree or failed; refusing to publish.' >&2
+            exit 1
+          fi
+
+          # CLI flags override the public npm tarball's publishConfig.access.
+          npm publish "$TARBALL" "${npm_args[@]}" --access=restricted --tag=latest
+          gh api "$endpoint" > package.json.response
+          check_private_link
+          npm view "$spec" dist.integrity --json "${npm_args[@]}" > integrity.json
+          jq -e --arg integrity "$integrity" '. == $integrity' integrity.json > /dev/null
