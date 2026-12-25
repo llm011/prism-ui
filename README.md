@@ -6,7 +6,7 @@ Prism UI styles mature Base UI primitives, following the composition used by sha
 
 ## Preview
 
-The interactive catalog ships with the package and runs locally with `npm run playground`. The dark theme is charcoal with a muted gold accent; light uses a cool indigo accent.
+The interactive catalog lives in this repository; from a checkout, run `npm ci && npm run playground`. The dark theme is charcoal with a muted gold accent; light uses a cool indigo accent.
 
 | Dark — charcoal & gold | Light — cool indigo |
 | --- | --- |
