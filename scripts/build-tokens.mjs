@@ -17,17 +17,19 @@ const js = ts.transpileModule(source, {
 
 const mod = { exports: {} };
 new Function('module', 'exports', js)(mod, mod.exports);
-const { semanticTokenNames, themes, primitives } = mod.exports;
+const { semanticTokenNames, themes, themeEffects, primitives } = mod.exports;
 
 const kebabToProp = (name) => `--prism-${name}`;
 
 /** One declaration per line, indented by `indent`. */
-function declarations(tokens, indent = '  ') {
-  return semanticTokenNames.map((n) => `${indent}${kebabToProp(n)}: ${tokens[n]};`).join('\n');
+function declarations(tokens, indent = '  ', extra = {}) {
+  const semantic = semanticTokenNames.map((n) => `${indent}${kebabToProp(n)}: ${tokens[n]};`);
+  const effects = Object.entries(extra).map(([n, value]) => `${indent}${kebabToProp(n)}: ${value};`);
+  return [...semantic, ...effects].join('\n');
 }
 
-function block(selector, tokens) {
-  return `${selector} {\n${declarations(tokens)}\n}`;
+function block(selector, tokens, effects = {}) {
+  return `${selector} {\n${declarations(tokens, '  ', effects)}\n}`;
 }
 
 function primitiveBlocks() {
@@ -47,15 +49,17 @@ const css = [
   primitiveBlocks(),
   '',
   '/* Light is the default so a host without a theme attribute still renders. */',
-  block(':root, [data-prism-theme="light"]', themes.light),
+  block(':root, [data-prism-theme="light"]', themes.light, themeEffects.light),
   // The charcoal-gold palette is the single dark theme; keep the old selector
   // as a compatibility alias for hosts that hard-code data-prism-theme.
-  block('[data-prism-theme="dark"], [data-prism-theme="charcoal-gold"]', themes.dark),
+  block('[data-prism-theme="dark"], [data-prism-theme="charcoal-gold"]', themes.dark, themeEffects.dark),
+  // The opt-in prism night-glass theme. It is never chosen by System.
+  block('[data-prism-theme="prism"]', themes.prism, themeEffects.prism),
   '',
   '/* Follow the OS when the host has not chosen a theme. */',
   '@media (prefers-color-scheme: dark) {',
   '  :root:not([data-prism-theme]) {',
-  declarations(themes.dark, '    '),
+  declarations(themes.dark, '    ', themeEffects.dark),
   '  }',
   '}',
   '',

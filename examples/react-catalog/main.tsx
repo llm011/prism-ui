@@ -44,7 +44,7 @@ function Catalog() {
           <span className="catalog__version">catalog</span>
         </div>
         <div role="group" aria-label="Theme" className="catalog__themes">
-          {([['light', 'Light'], ['dark', 'Dark'], ['system', 'System']] as const).map(([option, label]) => (
+          {([['light', 'Light'], ['dark', 'Dark'], ['prism', '棱镜'], ['system', 'System']] as const).map(([option, label]) => (
             <Button
               key={option}
               size="sm"

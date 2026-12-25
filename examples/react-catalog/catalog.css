@@ -18,7 +18,10 @@ body {
 }
 
 .catalog {
-  background: var(--prism-surface-app);
+  background-color: var(--prism-surface-app);
+  background-image: var(--prism-app-aurora, none);
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
   block-size: 100dvh;
@@ -28,8 +31,10 @@ body {
 
 .catalog__bar {
   align-items: center;
-  background: var(--prism-surface-1);
-  border-bottom: 1px solid var(--prism-border-1);
+  background: var(--prism-glass-surface-strong, var(--prism-surface-1));
+  -webkit-backdrop-filter: var(--prism-backdrop-filter, none);
+  backdrop-filter: var(--prism-backdrop-filter, none);
+  border-bottom: 1px solid var(--prism-glass-border, var(--prism-border-1));
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
@@ -69,8 +74,10 @@ body {
 }
 
 .catalog__nav {
-  background: var(--prism-surface-1);
-  border-right: 1px solid var(--prism-border-1);
+  background: var(--prism-glass-surface, var(--prism-surface-1));
+  -webkit-backdrop-filter: var(--prism-backdrop-filter, none);
+  backdrop-filter: var(--prism-backdrop-filter, none);
+  border-right: 1px solid var(--prism-glass-border, var(--prism-border-1));
   min-block-size: 0;
   overflow: auto;
   overscroll-behavior: contain;
@@ -152,8 +159,10 @@ body {
 }
 
 .demo {
-  background: var(--prism-surface-1);
-  border: 1px solid var(--prism-border-1);
+  background: var(--prism-glass-surface-strong, var(--prism-surface-1));
+  -webkit-backdrop-filter: var(--prism-backdrop-filter, none);
+  backdrop-filter: var(--prism-backdrop-filter, none);
+  border: 1px solid var(--prism-glass-border, var(--prism-border-1));
   border-radius: var(--prism-radius-lg);
   margin-bottom: 40px;
   overflow: hidden;
@@ -161,7 +170,7 @@ body {
 
 .demo__head {
   align-items: baseline;
-  border-bottom: 1px solid var(--prism-border-1);
+  border-bottom: 1px solid var(--prism-glass-border, var(--prism-border-1));
   display: flex;
   flex-wrap: wrap;
   gap: 8px;

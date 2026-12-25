@@ -9,10 +9,17 @@
     <link rel="stylesheet" href="./prism/styles.css">
     <style>
       body {
-        background: var(--prism-surface-app);
+        background-color: var(--prism-surface-app);
+        background-image: var(--prism-app-aurora, none);
+        background-repeat: no-repeat;
+        background-size: 100% 100%;
         margin: 0;
         min-height: 100vh;
         transition: background-color 180ms;
+      }
+      prism-button[data-active] button {
+        --_bg: var(--prism-accent-soft);
+        border-color: var(--prism-accent);
       }
       main {
         box-sizing: border-box;
@@ -30,8 +37,10 @@
         margin: 0 0 32px;
       }
       .card {
-        background: var(--prism-surface-1);
-        border: 1px solid var(--prism-border-1);
+        background: var(--prism-glass-surface-strong, var(--prism-surface-1));
+        -webkit-backdrop-filter: var(--prism-backdrop-filter, none);
+        backdrop-filter: var(--prism-backdrop-filter, none);
+        border: 1px solid var(--prism-glass-border, var(--prism-border-1));
         border-radius: var(--prism-radius-lg);
         padding: 20px;
       }
@@ -103,6 +112,7 @@
           <legend>Theme</legend>
           <prism-button data-theme="light" size="sm">Light</prism-button>
           <prism-button data-theme="dark" size="sm">Dark</prism-button>
+          <prism-button data-theme="prism" size="sm">棱镜</prism-button>
           <prism-button data-theme="system" size="sm">System</prism-button>
         </fieldset>
       </div>

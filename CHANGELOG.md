@@ -15,3 +15,6 @@
 ## 0.1.0 — local trial, unreleased
 
 - Local trial iteration of the same draft; never published to npm.
+- Add the opt-in `prism` (棱镜) night-glass theme (`data-prism-theme="prism"`, ThemeProvider preference `'prism'`). System never resolves to it. It layers translucent glass surfaces (`--prism-glass-*`, `--prism-control-surface*`), backdrop blur, an ambient aurora and a cyan→violet→amber spectral edge over an indigo palette; light and dark alias the glass tokens to their opaque surfaces.
+- Prism text/control colours are verified WCAG AA against the opaque semantic surfaces. `prefers-reduced-transparency` and `prefers-contrast: more` collapse prism glass to solid surfaces, including inside custom-element shadow roots via `:host-context`.
+- The React dialog backdrop receives the resolved theme attribute so its scrim token follows the portal theme.
