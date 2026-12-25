@@ -90,14 +90,16 @@ jobs:
             printf '%s\n' 'Could not confirm version absence; refusing to publish.' >&2
             exit 1
           fi
-          if [[ "$exists" == false ]]; then
-            # Both APIs must agree before first publication. A 404 can also hide an inaccessible package;
-            # in that case GitHub still enforces package ACLs and version uniqueness on the write.
-            if npm view "$PACKAGE" versions --json "${npm_args[@]}" > versions.json 2> npm.error ||
-               ! jq -e '.error.code == "E404"' versions.json > /dev/null; then
-              printf '%s\n' 'Package lookups disagree or failed; refusing to publish.' >&2
-              exit 1
-            fi
+          if [[ "$exists" == true ]]; then
+            printf '%s\n' 'Package already exists without the matching version; refusing to change existing tags.' >&2
+            exit 1
+          fi
+          # Both APIs must agree before first publication. A 404 can also hide an inaccessible package;
+          # in that case GitHub still enforces package ACLs and version uniqueness on the write.
+          if npm view "$PACKAGE" versions --json "${npm_args[@]}" > versions.json 2> npm.error ||
+             ! jq -e '.error.code == "E404"' versions.json > /dev/null; then
+            printf '%s\n' 'Package lookups disagree or failed; refusing to publish.' >&2
+            exit 1
           fi
 
           # CLI flags override the public npm tarball's publishConfig.access.
