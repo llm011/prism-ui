@@ -110,7 +110,7 @@ npm run playground
 
 After `npm ci`, `npm run playground` builds and starts the existing catalog (no Storybook). If the preview server is already running, use `npm run build` to refresh its files. Open `/react-catalog/#select` to try Select. Choose **Dark** in the header for the charcoal-gold dark palette; **System** follows the OS light or dark preference (dark uses the same charcoal-gold palette). The Playground uses independently scrollable navigation and content on desktop, with a single horizontally scrollable row of component links on narrow screens. Tab to a link and press Enter to jump; URLs retain the section fragment. Open `/react-catalog/` for the interactive catalog, `/browser/?part=button` or `/browser/?part=dialog` for isolated browser loads, `/browser/` for both, and `/vanilla-html/` for the earlier draft. `npm run check:sizes` measures gzip transfer sizes. The React figures exclude host React/React DOM; browser figures include the shared runtime. CSS is reported separately.
 
-For a future release, use a versioned npm package if React consumers need dependency resolution and types, or versioned static assets if consumers only need same-origin browser ESM. Decide after the local trial. No public distribution is implied by this package's metadata.
+The versioned npm package (`@llm011/prism-ui`) is the recommended path for React consumers who need dependency resolution and types; the prebundled static assets (`dist/browser/`, `dist/styles.css`) suit consumers who only need same-origin browser ESM. Published versions and integrity hashes are listed on the registry page.
 
 ## License
 
