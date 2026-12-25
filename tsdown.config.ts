@@ -10,6 +10,9 @@ const componentCss = readFileSync(resolve('styles/prism.css'), 'utf8');
 const shared = {
   format: 'esm' as const,
   platform: 'browser' as const,
+  // Ship source maps so published consumers can debug the bundled entries.
+  // Hidden maps keep the runtime clean while the .map files are still packed.
+  sourcemap: 'hidden' as const,
   dts: { tsc: { vue: false } },
   outExtensions: () => ({ js: '.js', dts: '.d.ts' }),
 };

@@ -13,7 +13,7 @@ mkdir -p .probe/local-pack
 npm pack --pack-destination .probe/local-pack
 ```
 
-Install `llm011-prism-ui-0.1.0.tgz` in a **separate local trial workspace** using your package manager (e.g. `npm install /path/to/llm011-prism-ui-0.1.0.tgz`). Use the tarball, not a source symlink. Do not commit a machine-specific file dependency or the temporary archive. `npm pack` does not publish. The React host supplies React and React DOM (18 or 19); Prism installs Base UI as a dependency.
+Install `llm011-prism-ui-0.0.1.tgz` in a **separate local trial workspace** using your package manager (e.g. `npm install /path/to/llm011-prism-ui-0.0.1.tgz`). Use the tarball, not a source symlink. Do not commit a machine-specific file dependency or the temporary archive. `npm pack` does not publish. The React host supplies React and React DOM (18 or 19); Prism installs Base UI as a dependency.
 
 ```tsx
 import { Button } from '@llm011/prism-ui/react/button';

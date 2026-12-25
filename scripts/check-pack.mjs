@@ -63,7 +63,9 @@ const patterns = {
   'private IP address': /\b(10\.\d{1,3}\.\d{1,3}\.\d{1,3}|172\.(1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3})\b/,
   'loopback address': /\b(localhost|127\.0\.0\.1)\b/,
   'machine name': /\b[A-Za-z0-9-]+\.local\b/,
-  'source map reference': /sourceMappingURL=/,
+  // Relative "foo.js.map" references are expected now that maps are shipped;
+  // only absolute URLs or filesystem paths would leak host details.
+  'source map reference': /sourceMappingURL=(?:https?:|file:|\/)/,
 };
 
 console.log('\ncontent scan:');
@@ -91,7 +93,10 @@ expectField('license is set', typeof pkg.license === 'string', 'missing license'
 expectField('description is set', typeof pkg.description === 'string' && pkg.description.length > 20, 'missing description');
 expectField('no author email', !/@/.test(JSON.stringify(pkg.author ?? '')), 'author contains an email');
 expectField('no email in repository, homepage or bugs', !/@/.test(JSON.stringify([pkg.repository, pkg.homepage, pkg.bugs])), 'a URL field contains an email');
-expectField('publish target is the public registry', pkg.publishConfig?.registry === 'https://registry.npmjs.org/', 'publishConfig.registry');
+// The package publishes to two registries (npmjs.org and GitHub Packages),
+// selected with the CLI --registry flag; do not pin a registry in package.json.
+expectField('publish access is public', pkg.publishConfig?.access === 'public', 'publishConfig.access');
+expectField('no registry pinned in publishConfig', pkg.publishConfig?.registry === undefined, 'publishConfig.registry must not be pinned');
 expectField('every export path exists in the pack', Object.keys(pkg.exports ?? {}).every((key) => {
   const target = pkg.exports[key];
   const paths = typeof target === 'string' ? [target] : Object.values(target);
