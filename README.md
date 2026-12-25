@@ -1,6 +1,28 @@
 # Prism UI
 
-Prism UI styles mature Base UI primitives, following the composition used by shadcn Base Nova. Prism owns tokens, visual layers, and thin adapters; Base UI owns interactive state, focus, and keyboard behavior. This is a local trial, not a published npm release.
+Prism UI styles mature Base UI primitives, following the composition used by shadcn Base Nova. Prism owns tokens, visual layers, and thin adapters; Base UI owns interactive state, focus, and keyboard behavior.
+
+![Rename workspace dialog rendered over the component catalog in the charcoal-gold dark theme](assets/screenshots/dialog-dark.png)
+
+## Preview
+
+The interactive catalog ships with the package and runs locally with `npm run playground`. The dark theme is charcoal with a muted gold accent; light uses a cool indigo accent.
+
+| Dark — charcoal & gold | Light — cool indigo |
+| --- | --- |
+| ![Component catalog in dark theme](assets/screenshots/catalog-dark.png) | ![Component catalog in light theme](assets/screenshots/catalog-light.png) |
+
+Composed overlays keep the same token scope through portals and focus management; selects, fields and menus share the same surfaces and edge language.
+
+![Select dropdown with long option labels](assets/screenshots/select-dark.png)
+
+The same design language is available without React or a bundler via the prebundled browser ESM mounts.
+
+![Vanilla HTML entry with no framework](assets/screenshots/vanilla-html.png)
+
+The catalog adapts to narrow screens with a horizontally scrollable component rail.
+
+![Mobile layout of the catalog](assets/screenshots/mobile-dark.png)
 
 ## Local trial from a built package
 
