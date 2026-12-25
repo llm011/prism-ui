@@ -295,7 +295,7 @@
   }
 
   .prism-dialog::backdrop {
-    background: rgb(15 20 28 / 0.92);
+    background: var(--prism-scrim-strong, rgb(15 20 28 / 0.92));
   }
 }
 
@@ -329,10 +329,6 @@
     --prism-control-surface-hover: var(--prism-surface-3);
     --prism-backdrop-filter: none;
     --prism-glass-sheen: none;
-  }
-
-  .prism-dialog-backdrop {
-    background: rgba(5, 8, 22, 0.92);
   }
 }
 
@@ -583,7 +579,7 @@
 }
 .prism-dialog-popup[data-starting-style], .prism-dialog-popup[data-ending-style] { opacity: 0; }
 @media (prefers-reduced-motion: reduce) { .prism-dialog-popup { transition: none; } }
-@media (prefers-contrast: more), (prefers-reduced-transparency: reduce) { .prism-dialog-backdrop { background: rgb(15 20 28 / .92); } }
+@media (prefers-contrast: more), (prefers-reduced-transparency: reduce) { .prism-dialog-backdrop { background: var(--prism-scrim-strong, rgb(15 20 28 / .92)); } }
 
 /* Select: positioning, navigation and selection are owned by Base UI. */
 .prism-select-trigger {

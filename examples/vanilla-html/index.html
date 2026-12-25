@@ -17,7 +17,9 @@
         min-height: 100vh;
         transition: background-color 180ms;
       }
-      prism-button[data-active] button {
+      /* Document styles cannot reach inside the element's shadow root; style
+         the exposed button part so the active theme is visibly pressed. */
+      prism-button[data-active]::part(button) {
         --_bg: var(--prism-accent-soft);
         border-color: var(--prism-accent);
       }

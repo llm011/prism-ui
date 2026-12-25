@@ -149,3 +149,73 @@ test('prism applies to the framework-agnostic custom elements via the themed roo
   const controlBg = await primary.evaluate((el) => getComputedStyle(el).backgroundColor);
   expect(controlBg).toBe(PRISM_ACCENT);
 });
+
+test('the active theme button is visibly pressed inside the vanilla shadow root', async ({ page }) => {
+  await page.goto('/vanilla-html/');
+  const prismHost = page.locator('prism-button[data-theme="prism"]');
+  await prismHost.click();
+  await expect(prismHost).toHaveAttribute('data-active', '');
+  // Move off the button: the shadow root's hover fill would otherwise win.
+  await page.mouse.move(8, 8);
+
+  // Document styles cannot reach the shadow button directly; the example
+  // styles the exposed ::part(button). The soft accent fill proves it applied.
+  const activeButton = prismHost.locator('button');
+  await expect(activeButton).toHaveCSS('background-color', 'rgb(38, 45, 97)');
+  await expect(activeButton).toHaveCSS('border-top-color', 'rgb(139, 140, 245)');
+
+  // Inactive theme buttons keep the normal translucent control fill.
+  const darkButton = page.locator('prism-button[data-theme="dark"] button');
+  await expect(darkButton).toHaveCSS('background-color', 'rgba(28, 34, 74, 0.66)');
+});
+
+test('reduced transparency scrim follows the prism theme in React and the vanilla dialog', async ({ page }) => {
+  // Chromium exposes prefers-reduced-transparency through CDP even though
+  // Playwright's emulateMedia does not list it.
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Emulation.setEmulatedMedia', {
+    features: [{ name: 'prefers-reduced-transparency', value: 'reduce' }],
+  });
+
+  // React Base UI backdrop.
+  await page.goto('/react-catalog/');
+  await page.getByRole('button', { name: '棱镜', exact: true }).click();
+  await page.getByRole('button', { name: 'Open dialog' }).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await expect(page.locator('.prism-dialog-backdrop')).toHaveCSS(
+    'background-color',
+    'rgba(5, 8, 22, 0.92)',
+  );
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).not.toBeVisible();
+
+  // Vanilla custom-element dialog: its native ::backdrop lives in shadow DOM.
+  await page.goto('/vanilla-html/');
+  await page.locator('[data-theme="prism"]').click();
+  await page.getByRole('button', { name: 'Open dialog' }).click();
+  await expect(page.locator('prism-dialog dialog')).toBeVisible();
+  const backdrop = await page
+    .locator('prism-dialog dialog')
+    .evaluate((el) => getComputedStyle(el, '::backdrop').backgroundColor);
+  expect(backdrop).toBe('rgba(5, 8, 22, 0.92)');
+});
+
+test('reduced transparency scrim keeps the original value for Light and Dark', async ({ page }) => {
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Emulation.setEmulatedMedia', {
+    features: [{ name: 'prefers-reduced-transparency', value: 'reduce' }],
+  });
+  await page.goto('/react-catalog/');
+
+  for (const [label, expected] of [
+    ['Light', 'rgba(15, 20, 28, 0.92)'],
+    ['Dark', 'rgba(15, 20, 28, 0.92)'],
+  ] as const) {
+    await page.getByRole('button', { name: label, exact: true }).click();
+    await page.getByRole('button', { name: 'Open dialog' }).click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await expect(page.locator('.prism-dialog-backdrop')).toHaveCSS('background-color', expected);
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog')).not.toBeVisible();
+  }
+});

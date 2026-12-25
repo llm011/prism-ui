@@ -263,6 +263,9 @@ export const themeEffects = {
     'edge-opacity': '0.55',
     'edge-gradient': defaultEdgeGradient,
     'shadow-lg': '0 12px 40px rgba(0, 0, 0, 0.22)',
+    // Reduced-transparency/contrast scrim. Kept identical to the historical
+    // hard-coded value so light renders unchanged.
+    'scrim-strong': 'rgb(15, 20, 28, 0.92)',
   },
   dark: {
     'glass-sheen': 'none',
@@ -271,6 +274,7 @@ export const themeEffects = {
     'edge-opacity': '0.55',
     'edge-gradient': defaultEdgeGradient,
     'shadow-lg': '0 12px 40px rgba(0, 0, 0, 0.22)',
+    'scrim-strong': 'rgb(15, 20, 28, 0.92)',
   },
   prism: {
     // `none` in the other themes so no backdrop filtering is created unless
@@ -290,6 +294,8 @@ export const themeEffects = {
     ].join(', '),
     // Deeper indigo elevation for glass layers.
     'shadow-lg': '0 18px 50px rgba(3, 6, 22, 0.55), 0 2px 10px rgba(3, 6, 22, 0.35)',
+    // Near-opaque night veil when transparency is reduced / contrast raised.
+    'scrim-strong': 'rgba(5, 8, 22, 0.92)',
     // The signature refraction edge: a restrained cyan → violet → amber
     // spectral line, slightly stronger than the other themes.
     'edge-opacity': '0.8',
