@@ -1,4 +1,4 @@
-name: Publish Prism UI 0.0.1 to GitHub Packages
+name: Publish Prism UI to GitHub Packages
 
 on:
   workflow_dispatch:
@@ -23,18 +23,31 @@ jobs:
     env:
       REGISTRY: https://npm.pkg.github.com
       PACKAGE: '@llm011/prism-ui'
-      VERSION: '0.0.1'
     steps:
+      # `package.json` is the single source of truth for the version. The
+      # workflow must run from a checkout, so the version is read there rather
+      # than pinned in this file.
+      - name: Check out the default branch
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
       - name: Download and verify the public npm tarball
         shell: bash
         run: |
-          TARBALL="$RUNNER_TEMP/prism-ui-0.0.1.tgz"
+          VERSION="$(node -p "require('./package.json').version")"
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          TARBALL="$RUNNER_TEMP/prism-ui-$VERSION.tgz"
           curl --fail --silent --show-error --proto '=https' --max-time 60 \
-            'https://registry.npmjs.org/@llm011/prism-ui/-/prism-ui-0.0.1.tgz' \
+            "https://registry.npmjs.org/@llm011/prism-ui/-/prism-ui-$VERSION.tgz" \
             --output "$TARBALL"
-          printf '%s  %s\n' \
-            '9d22ef6d2870e22d9f779aa3904d198e60a2c9852c1b7e485c91eaaabcfb3037' \
-            "$TARBALL" | sha256sum --check
+          # Download success is checked above; the digest of the downloaded
+          # bytes must equal what the public registry advertises.
+          sha256sum "$TARBALL" | tee "$RUNNER_TEMP/sha256.txt"
+          EXPECTED_INTEGRITY="$(npm view "$PACKAGE@$VERSION" dist.integrity --json --registry=https://registry.npmjs.org)"
+          ACTUAL_INTEGRITY="sha512-$(openssl dgst -sha512 -binary "$TARBALL" | openssl base64 -A)"
+          printf 'expected %s\nactual   %s\n' "$EXPECTED_INTEGRITY" "$ACTUAL_INTEGRITY"
+          test "$EXPECTED_INTEGRITY" = "$ACTUAL_INTEGRITY"
           tar -xOzf "$TARBALL" package/package.json | jq -e \
             --arg package "$PACKAGE" --arg version "$VERSION" '
               .name == $package and .version == $version and
@@ -46,7 +59,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          TARBALL="$RUNNER_TEMP/prism-ui-0.0.1.tgz"
+          TARBALL="$RUNNER_TEMP/prism-ui-$VERSION.tgz"
           cd "$(mktemp -d "$RUNNER_TEMP/prism-publish.XXXXXX")"
           export NPM_CONFIG_USERCONFIG="$PWD/npmrc"
           export NPM_CONFIG_GLOBALCONFIG="$PWD/global-npmrc"

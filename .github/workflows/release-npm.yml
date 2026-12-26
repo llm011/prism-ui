@@ -1,0 +1,110 @@
+name: Release Prism UI (npm + GitHub Release)
+
+# A pushed `vX.Y.Z` tag is the only way to publish. The tag must match
+# `package.json` `version` and the tagged commit must already be on `main`;
+# nothing is published from a branch or a dispatch.
+on:
+  push:
+    tags: ['v*']
+
+permissions: {}
+
+concurrency:
+  group: release-prism-ui-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.repository == 'llm011/prism-ui'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - name: Check out the tagged commit and main
+        uses: actions/checkout@v4
+        with:
+          # Full history so origin/main is resolved and the tag can be proven
+          # to be an ancestor of it.
+          fetch-depth: 0
+
+      - name: Run the release checks (tag, version, main ancestry, changelog)
+        shell: bash
+        run: node scripts/release.mjs check --tag "$GITHUB_REF_NAME"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          registry-url: 'https://registry.npmjs.org'
+
+      - name: Refuse to overwrite a published version
+        shell: bash
+        run: |
+          VERSION="$(node -p "require('./package.json').version")"
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          # The explicit registry keeps this check on npmjs regardless of the
+          # runner's npm config. `npm view` exits 1 with E404 when the version
+          # does not exist. Any other error is unexpected and must not be read
+          # as "absent".
+          set +e
+          existing="$(npm view "@llm011/prism-ui@$VERSION" version --registry=https://registry.npmjs.org 2> npm-view.err)"
+          status=$?
+          set -e
+          if [[ $status -eq 0 && -n "$existing" ]]; then
+            echo "::error::@llm011/prism-ui@$VERSION is already published; bump package.json version and push a new v<version> tag."
+            exit 1
+          fi
+          if [[ $status -ne 0 ]] && ! grep -q 'E404' npm-view.err; then
+            cat npm-view.err >&2
+            echo "::error::Could not confirm whether @llm011/prism-ui@$VERSION exists; refusing to publish."
+            exit 1
+          fi
+          echo "@llm011/prism-ui@$VERSION is not published yet."
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Build
+        run: npm run build
+
+      - name: Unit tests
+        run: npm run test
+
+      - name: Pack check
+        run: npm run check:pack
+
+      - name: Size check
+        run: npm run check:sizes
+
+      - name: Publish to npm
+        run: npm publish --access public --registry=https://registry.npmjs.org --tag latest
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+      - name: Verify the published version and tarball
+        shell: bash
+        run: |
+          npm view "@llm011/prism-ui@$VERSION" version --registry=https://registry.npmjs.org
+          npm view @llm011/prism-ui dist-tags --registry=https://registry.npmjs.org --json
+          mkdir -p "$RUNNER_TEMP/published"
+          cd "$RUNNER_TEMP/published"
+          npm pack "@llm011/prism-ui@$VERSION" --registry=https://registry.npmjs.org
+          tar -xzf prism-ui-*.tgz
+          jq -e --arg version "$VERSION" '.name == "@llm011/prism-ui" and .version == $version' package/package.json
+          grep -q 'data-prism-theme="prism"' package/dist/styles.css
+          grep -q -- '--prism-glass' package/dist/styles.css
+
+      - name: Create the GitHub Release from the changelog section
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          node scripts/release.mjs notes --version "$VERSION" --out "$RUNNER_TEMP/release-notes.md"
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
+            --title "@llm011/prism-ui $VERSION" \
+            --notes-file "$RUNNER_TEMP/release-notes.md" \
+            --verify-tag

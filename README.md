@@ -35,7 +35,7 @@ mkdir -p .probe/local-pack
 npm pack --pack-destination .probe/local-pack
 ```
 
-Install `llm011-prism-ui-0.0.1.tgz` in a **separate local trial workspace** using your package manager (e.g. `npm install /path/to/llm011-prism-ui-0.0.1.tgz`). Use the tarball, not a source symlink. Do not commit a machine-specific file dependency or the temporary archive. `npm pack` does not publish. The React host supplies React and React DOM (18 or 19); Prism installs Base UI as a dependency.
+Install `llm011-prism-ui-<version>.tgz` (the version is whatever `package.json` says; it is printed by `npm pack`) in a **separate local trial workspace** using your package manager (e.g. `npm install /path/to/llm011-prism-ui-<version>.tgz`). Use the tarball, not a source symlink. Do not commit a machine-specific file dependency or the temporary archive. `npm pack` does not publish. The React host supplies React and React DOM (18 or 19); Prism installs Base UI as a dependency.
 
 ```tsx
 import { Button } from '@llm011/prism-ui/react/button';
@@ -216,6 +216,19 @@ npm run playground
 After `npm ci`, `npm run playground` builds and starts the existing catalog (no Storybook). If the preview server is already running, use `npm run build` to refresh its files. Open `/react-catalog/#select` to try Select. Choose **Dark** in the header for the charcoal-gold dark palette; **System** follows the OS light or dark preference (dark uses the same charcoal-gold palette). The Playground uses independently scrollable navigation and content on desktop, with a single horizontally scrollable row of component links on narrow screens. Tab to a link and press Enter to jump; URLs retain the section fragment. Open `/react-catalog/` for the interactive catalog, `/browser/?part=button`, `/browser/?part=dialog`, `/browser/?part=select` or `/browser/?part=tabs` for isolated browser loads, `/browser/` for all mounts, `/prism-tags/` for the pure-static light tag shell page (no bundler), `/browser-parity/` for every browser mount on one static page, and `/vanilla-html/` for the frozen earlier draft. `npm run check:sizes` measures gzip transfer sizes. The React figures exclude host React/React DOM; browser figures include the shared runtime. CSS is reported separately.
 
 The versioned npm package (`@llm011/prism-ui`) is the recommended path for React consumers who need dependency resolution and types; the prebundled static assets (`dist/browser/`, `dist/styles.css`) suit consumers who only need same-origin browser ESM. Published versions and integrity hashes are listed on the registry page.
+
+## Releasing
+
+`package.json` `version` is the single source of truth. A release is a `v<version>` git tag on a commit that is already on `main`:
+
+```sh
+git checkout main && git pull --ff-only
+git tag v0.2.0 && git push origin v0.2.0   # tag name must equal package.json version
+```
+
+Pushing the tag runs `.github/workflows/release-npm.yml`, which refuses to publish unless the tag is `v<major>.<minor>.<patch>` matching `package.json`, the tagged commit is on `origin/main`, and `CHANGELOG.md` has a section for that version. It then typechecks, builds, runs the unit tests and pack/size checks, publishes `@llm011/prism-ui` to npm, verifies the published tarball, and creates the GitHub Release with the matching `CHANGELOG.md` section as its notes. An already-published version is never overwritten: bump `package.json` and tag the new version instead. Local `npm publish` is not part of the flow.
+
+The private GitHub Packages mirror uses the same `package.json` version: `publish-github-packages.yml` downloads that version's public tarball and re-publishes it, and `verify-github-packages.yml` verifies it against the registry's advertised integrity. Both workflows read the version from `package.json`, so there is no version number to keep in sync in those files.
 
 ## License
 
