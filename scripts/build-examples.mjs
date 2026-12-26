@@ -15,7 +15,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const out = resolve(root, 'dist-examples');
 const dist = resolve(root, 'dist');
 
-for (const name of ['vanilla-html', 'react-catalog', 'browser', 'prism-tags']) rmSync(resolve(out, name), { recursive: true, force: true });
+for (const name of ['vanilla-html', 'react-catalog', 'browser', 'prism-tags', 'browser-parity']) rmSync(resolve(out, name), { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
 
 // --- vanilla-html -----------------------------------------------------------
@@ -37,6 +37,12 @@ const tags = resolve(out, 'prism-tags');
 cpSync(resolve(root, 'examples/prism-tags'), tags, { recursive: true });
 cpSync(resolve(dist, 'browser'), resolve(tags, 'components'), { recursive: true });
 cpSync(resolve(dist, 'styles.css'), resolve(tags, 'styles.css'));
+
+// Browser mount parity page: every mount function from the flat browser ESM.
+const parity = resolve(out, 'browser-parity');
+cpSync(resolve(root, 'examples/browser-parity'), parity, { recursive: true });
+cpSync(resolve(dist, 'browser'), resolve(parity, 'components'), { recursive: true });
+cpSync(resolve(dist, 'styles.css'), resolve(parity, 'styles.css'));
 
 // --- react-catalog ----------------------------------------------------------
 // React is bundled into the catalog (not loaded from a CDN) so the page works
@@ -66,4 +72,4 @@ await build({
   },
 });
 
-console.log('examples built -> dist-examples/{react-catalog,browser,vanilla-html,prism-tags}');
+console.log('examples built -> dist-examples/{react-catalog,browser,vanilla-html,prism-tags,browser-parity}');
