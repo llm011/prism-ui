@@ -38,6 +38,30 @@ jobs:
           node-version: '22'
           registry-url: 'https://registry.npmjs.org'
 
+      - name: Refuse to overwrite a published version
+        shell: bash
+        run: |
+          VERSION="$(node -p "require('./package.json').version")"
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          # The explicit registry keeps this check on npmjs regardless of the
+          # runner's npm config. `npm view` exits 1 with E404 when the version
+          # does not exist. Any other error is unexpected and must not be read
+          # as "absent".
+          set +e
+          existing="$(npm view "@llm011/prism-ui@$VERSION" version --registry=https://registry.npmjs.org 2> npm-view.err)"
+          status=$?
+          set -e
+          if [[ $status -eq 0 && -n "$existing" ]]; then
+            echo "::error::@llm011/prism-ui@$VERSION is already published; bump package.json version and push a new v<version> tag."
+            exit 1
+          fi
+          if [[ $status -ne 0 ]] && ! grep -q 'E404' npm-view.err; then
+            cat npm-view.err >&2
+            echo "::error::Could not confirm whether @llm011/prism-ui@$VERSION exists; refusing to publish."
+            exit 1
+          fi
+          echo "@llm011/prism-ui@$VERSION is not published yet."
+
       - name: Install dependencies
         run: npm ci
 
@@ -55,28 +79,6 @@ jobs:
 
       - name: Size check
         run: npm run check:sizes
-
-      - name: Refuse to overwrite a published version
-        shell: bash
-        run: |
-          VERSION="$(node -p "require('./package.json').version")"
-          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
-          # `npm view` exits 1 with E404 when the version does not exist. Any
-          # other error is unexpected and must not be read as "absent".
-          set +e
-          existing="$(npm view "@llm011/prism-ui@$VERSION" version --registry=https://registry.npmjs.org 2> npm-view.err)"
-          status=$?
-          set -e
-          if [[ $status -eq 0 && -n "$existing" ]]; then
-            echo "::error::@llm011/prism-ui@$VERSION is already published; bump package.json version and push a new v<version> tag."
-            exit 1
-          fi
-          if [[ $status -ne 0 ]] && ! grep -q 'E404' npm-view.err; then
-            cat npm-view.err >&2
-            echo "::error::Could not confirm whether @llm011/prism-ui@$VERSION exists; refusing to publish."
-            exit 1
-          fi
-          echo "@llm011/prism-ui@$VERSION is not published yet."
 
       - name: Publish to npm
         run: npm publish --access public --registry=https://registry.npmjs.org --tag latest

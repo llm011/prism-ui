@@ -25,10 +25,11 @@ const flag = (name) => {
   return index === -1 ? undefined : args[index + 1];
 };
 
-// Release tags are `v` + a semver version, optionally with a prerelease suffix
-// (`v1.2.3-beta.1`). The version must be a stable `X.Y.Z` (see check:pack), so
-// only release tags are accepted by the workflow right now; the pattern is
-// written out here to be explicit about what a tag may look like.
+// Release tags are `v` + a semver version. A prerelease suffix
+// (`v1.2.3-beta.1`) is matched by the pattern but then rejected by the stable
+// `X.Y.Z` check below: this workflow publishes stable releases only, and
+// `check:pack` (`version is a stable semver`) would refuse a prerelease
+// package anyway.
 const TAG_PATTERN = /^v(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)$/;
 const VERSION_PATTERN = /^\d+\.\d+\.\d+$/;
 
