@@ -8,7 +8,7 @@ test('catalog renders every component section', async ({ page }) => {
 
   await expect(page.getByRole('heading', { name: 'Components', level: 1 })).toBeVisible();
   for (const name of ['Button', 'Dialog', 'Switch', 'Text field']) {
-    await expect(page.getByRole('heading', { name, level: 2 })).toBeVisible();
+    await expect(page.getByRole('heading', { name, level: 2, exact: true })).toBeVisible();
   }
   expect(errors).toEqual([]);
 });

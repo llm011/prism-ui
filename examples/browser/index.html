@@ -4,12 +4,12 @@
 <style>
   body { background-color: var(--prism-surface-app); background-image: var(--prism-app-aurora, none); background-repeat: no-repeat; background-size: 100% 100%; margin: 0; }
   main.prism-root { min-height: 100vh; }
-  #button, #dialog { margin: .75rem 0; }
+  #button, #dialog, #select, #tabs { margin: .75rem 0; }
 </style>
 </head>
 <body><main class="prism-root" style="max-width:44rem;margin:3rem auto;padding:1rem">
 <h1>Prism UI · Browser modules</h1><p>Same-origin modules, no host framework or bundler.</p>
 <label>Theme <select id="theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option><option value="prism">Prism (棱镜)</option></select></label>
-<p><a href="?part=button">Button only</a> · <a href="?part=dialog">Dialog only</a> · <a href="./">Both</a></p>
-<div id="button"></div><div id="dialog"></div><p id="result" role="status"></p>
+<p><a href="?part=button">Button only</a> · <a href="?part=dialog">Dialog only</a> · <a href="?part=select">Select only</a> · <a href="?part=tabs">Tabs only</a> · <a href="./">All</a></p>
+<div id="button"></div><div id="dialog"></div><div id="select"></div><div id="tabs"></div><p id="result" role="status"></p><p id="select-result" role="status"></p><p id="tabs-result" role="status"></p>
 </main><script type="module" src="./main.js"></script></body></html>

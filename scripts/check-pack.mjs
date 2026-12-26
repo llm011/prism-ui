@@ -50,6 +50,12 @@ for (const required of [
   'dist/tokens.css',
   'dist/browser/button.js',
   'dist/browser/dialog.js',
+  'dist/browser/select.js',
+  'dist/browser/tabs.js',
+  'dist/browser/elements.js',
+  'dist/react/popover.js',
+  'dist/react/alert-dialog.js',
+  'dist/react/preview-card.js',
   'dist/THIRD-PARTY-NOTICES.txt',
 ]) {
   if (!files.includes(required)) fail(`missing from pack: ${required}`);

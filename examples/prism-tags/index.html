@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prism UI · Light tag shell</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%238fb8d8'/%3E%3Cstop offset='1' stop-color='%23d8b48f'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='16' height='16' rx='3' fill='%23f6f8fa'/%3E%3Cpath d='M8 3 14 13H2Z' fill='url(%23g)'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./styles.css">
+<style>
+  body { background-color: var(--prism-surface-app); background-image: var(--prism-app-aurora, none); background-repeat: no-repeat; background-size: 100% 100%; margin: 0; }
+  main.prism-root { min-height: 100vh; }
+  .row { display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-start; margin: 1rem 0; }
+  .panel { border: 1px solid var(--prism-border-2); border-radius: var(--prism-radius-lg); padding: 1rem; min-width: 16rem; }
+  h2 { font-size: var(--prism-type-size-md); margin: 0 0 .5rem; }
+</style>
+</head>
+<body>
+<main class="prism-root" style="max-width:52rem;margin:3rem auto;padding:1rem">
+  <h1>Prism UI · Light tag shell</h1>
+  <p>Plain static HTML with <code>&lt;script type="module"&gt;</code>; no bundler and no Shadow DOM.</p>
+  <label>Theme <select id="theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option><option value="prism">Prism (棱镜)</option></select></label>
+
+  <div class="row">
+    <section class="panel">
+      <h2>&lt;prism-x-select&gt;</h2>
+      <prism-x-select id="select" name="format" label="Export format" placeholder="Choose a format"
+        items='[{"value":"csv","label":"CSV spreadsheet"},{"value":"json","label":"JSON archive"},{"value":"pdf","label":"Portable document"}]'
+        default-value="csv"></prism-x-select>
+      <p id="select-result" role="status"></p>
+    </section>
+    <section class="panel">
+      <h2>&lt;prism-x-tabs&gt;</h2>
+      <prism-x-tabs id="tabs" aria-label="Sample views" default-value="overview"
+        items='[{"value":"overview","label":"Overview","content":"Workspace summary"},{"value":"activity","label":"Activity","content":"No recent changes."}]'></prism-x-tabs>
+      <p id="tabs-result" role="status"></p>
+    </section>
+  </div>
+  <div class="row">
+    <section class="panel">
+      <h2>&lt;prism-x-toggle&gt; &amp; &lt;prism-x-slider&gt;</h2>
+      <prism-x-toggle id="toggle" label="Bold"></prism-x-toggle>
+      <prism-x-slider id="slider" label="Volume" min="0" max="100" step="5" default-value="40"></prism-x-slider>
+      <p id="controls-result" role="status"></p>
+    </section>
+    <section class="panel">
+      <h2>mountSelect (function API)</h2>
+      <div id="mount-select"></div>
+      <p id="mount-select-result" role="status"></p>
+    </section>
+  </div>
+</main>
+<script type="module">
+  import { definePrismMountElements } from './components/elements.js';
+  import { mountSelect } from './components/select.js';
+
+  // Registers every prism-x-* tag; idempotent.
+  definePrismMountElements();
+
+  const theme = document.querySelector('#theme');
+  theme.addEventListener('change', () => {
+    if (theme.value === 'system') delete document.documentElement.dataset.prismTheme;
+    else document.documentElement.dataset.prismTheme = theme.value;
+  });
+
+  // Events from the tag shell bubble and carry the value in `detail.value`.
+  const select = document.querySelector('#select');
+  select.addEventListener('prism-change', (event) => {
+    document.querySelector('#select-result').textContent = `Selected: ${event.detail.value}`;
+  });
+  document.querySelector('#tabs').addEventListener('prism-change', (event) => {
+    document.querySelector('#tabs-result').textContent = `Tab: ${event.detail.value}`;
+  });
+  const toggle = document.querySelector('#toggle');
+  toggle.addEventListener('prism-pressed-change', (event) => {
+    document.querySelector('#controls-result').textContent = `Toggle pressed: ${event.detail.value}`;
+  });
+  document.querySelector('#slider').addEventListener('prism-change', (event) => {
+    document.querySelector('#controls-result').textContent = `Slider: ${event.detail.value}`;
+  });
+
+  // The same mounts are usable directly from a module script.
+  mountSelect(document.querySelector('#mount-select'), {
+    label: 'Mount select',
+    items: [{ value: 'a', label: 'Alpha' }, { value: 'b', label: 'Beta' }],
+    defaultValue: 'a',
+    onValueChange: (value) => {
+      document.querySelector('#mount-select-result').textContent = `Mounted select: ${value}`;
+    },
+  });
+</script>
+</body>
+</html>

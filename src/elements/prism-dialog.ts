@@ -2,6 +2,10 @@ import { DialogController, type DialogTriggerSource } from '../core/dialog.js';
 import { applyComponentStyles } from '../core/styles.js';
 
 /**
+ * LEGACY DRAFT (frozen): kept for backward compatibility, not built on Base UI.
+ * Prefer `/react/*` or `/browser/*` (see `src/browser/custom-elements.ts` for the
+ * Shadow-DOM-free `prism-x-*` tags).
+ *
  * `<prism-dialog>` — a framework-agnostic modal dialog.
  *
  * A customized `<dialog>` cannot subclass `HTMLDialogElement` (the platform

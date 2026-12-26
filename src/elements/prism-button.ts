@@ -1,4 +1,8 @@
 /**
+ * LEGACY DRAFT (frozen): kept for backward compatibility, not built on Base UI.
+ * Prefer `/react/*` or `/browser/*` (see `src/browser/custom-elements.ts` for the
+ * Shadow-DOM-free `prism-x-*` tags).
+ *
  * `<prism-button>` — a framework-agnostic button.
  *
  * Attributes:
