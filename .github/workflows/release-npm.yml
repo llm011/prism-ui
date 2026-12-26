@@ -1,36 +1,71 @@
 name: Release Prism UI (npm + GitHub Release)
 
-# A pushed `vX.Y.Z` tag is the only way to publish. The tag must match
+# A pushed `vX.Y.Z` tag is the normal way to publish. The tag must match
 # `package.json` `version` and the tagged commit must already be on `main`;
-# nothing is published from a branch or a dispatch.
+# nothing is published from a branch.
+#
+# `workflow_dispatch` takes an existing tag and finishes a release that was
+# staged earlier: it skips the publish step and only re-runs the online tarball
+# verification plus the GitHub Release creation (both idempotent). This is how
+# a package that waited in npm's staged-publishing queue gets completed once a
+# maintainer approved it with 2FA.
 on:
   push:
     tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Existing tag to verify/release, e.g. v0.2.0 (skips the npm publish step)'
+        required: true
+        type: string
 
 permissions: {}
 
 concurrency:
-  group: release-prism-ui-${{ github.ref_name }}
+  group: release-prism-ui-${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
   cancel-in-progress: false
 
 jobs:
   release:
     if: github.repository == 'llm011/prism-ui'
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 60
     permissions:
       contents: write
+    env:
+      NPM_REGISTRY: https://registry.npmjs.org
     steps:
-      - name: Check out the tagged commit and main
+      - name: Check out the release commit and main
         uses: actions/checkout@v4
         with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
           # Full history so origin/main is resolved and the tag can be proven
           # to be an ancestor of it.
           fetch-depth: 0
 
+      - name: Resolve the release tag
+        shell: bash
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == 'workflow_dispatch' ]]; then
+            TAG="${{ inputs.tag }}"
+          else
+            TAG="$GITHUB_REF_NAME"
+          fi
+          if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Tag '$TAG' must look like v<major>.<minor>.<patch>."
+            exit 1
+          fi
+          # On workflow_dispatch the tag is a string input; reject anything that
+          # is not a tag of this repository before it reaches actions/checkout.
+          if [[ "$GITHUB_EVENT_NAME" == 'workflow_dispatch' ]] && ! git rev-parse --verify --quiet "refs/tags/$TAG" > /dev/null; then
+            echo "::error::Tag '$TAG' does not exist in this repository."
+            exit 1
+          fi
+          echo "TAG=$TAG" >> "$GITHUB_ENV"
+
       - name: Run the release checks (tag, version, main ancestry, changelog)
         shell: bash
-        run: node scripts/release.mjs check --tag "$GITHUB_REF_NAME"
+        run: node scripts/release.mjs check --tag "$TAG"
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -38,17 +73,26 @@ jobs:
           node-version: '22'
           registry-url: 'https://registry.npmjs.org'
 
-      - name: Refuse to overwrite a published version
+      - name: Resolve the package version
         shell: bash
         run: |
           VERSION="$(node -p "require('./package.json').version")"
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          printf 'Releasing @llm011/prism-ui@%s from tag %s (%s)\n' "$VERSION" "$TAG" "$GITHUB_EVENT_NAME"
+
+      - name: Refuse to overwrite a published version
+        if: github.event_name == 'push'
+        shell: bash
+        run: |
           # The explicit registry keeps this check on npmjs regardless of the
           # runner's npm config. `npm view` exits 1 with E404 when the version
           # does not exist. Any other error is unexpected and must not be read
           # as "absent".
+          # A version that is already staged is not published yet and is fine to
+          # re-stage only from a fresh push; a published one must never be
+          # overwritten.
           set +e
-          existing="$(npm view "@llm011/prism-ui@$VERSION" version --registry=https://registry.npmjs.org 2> npm-view.err)"
+          existing="$(npm view "@llm011/prism-ui@$VERSION" version --registry="$NPM_REGISTRY" 2> npm-view.err)"
           status=$?
           set -e
           if [[ $status -eq 0 && -n "$existing" ]]; then
@@ -81,30 +125,113 @@ jobs:
         run: npm run check:sizes
 
       - name: Publish to npm
-        run: npm publish --access public --registry=https://registry.npmjs.org --tag latest
+        if: github.event_name == 'push'
+        shell: bash
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          # `npm publish` is kept on purpose: when the account has staged
+          # publishing enabled npm accepts the upload and parks the version in
+          # the staging queue (exit 0, "being processed ... to become
+          # available"), while an account without it publishes straight to the
+          # registry. `npm stage publish` would always stage, even where that is
+          # not wanted.
+          set -o pipefail
+          npm publish --access public --registry="$NPM_REGISTRY" --tag latest 2>&1 | tee publish.log
+          # The message below is what npm prints when the version went to the
+          # stage queue instead of the live registry.
+          if grep -qi 'being processed' publish.log; then
+            echo "npm accepted the upload into the staged-publishing queue."
+          else
+            echo "npm published directly."
+          fi
 
-      - name: Verify the published version and tarball
+      - name: Wait for the version to become available on the registry
+        id: wait
         shell: bash
         run: |
-          npm view "@llm011/prism-ui@$VERSION" version --registry=https://registry.npmjs.org
-          npm view @llm011/prism-ui dist-tags --registry=https://registry.npmjs.org --json
+          # Staged publishing defers 2FA to a human maintainer: the version is
+          # accepted immediately but only becomes visible on the registry after
+          # an approver visits the npm "Staged Packages" page and confirms with
+          # 2FA. Poll for a short while (a dispatch re-run finishes the rest),
+          # never fail the build just because approval is still pending.
+          deadline=$(( $(date +%s) + 300 ))
+          state=missing
+          while :; do
+            set +e
+            visible="$(npm view "@llm011/prism-ui@$VERSION" version --registry="$NPM_REGISTRY" 2> view.err)"
+            status=$?
+            set -e
+            if [[ $status -eq 0 && "$visible" == "$VERSION" ]]; then
+              state=published
+              break
+            fi
+            if [[ $status -ne 0 ]] && ! grep -q 'E404' view.err; then
+              cat view.err >&2
+              echo "::warning::Registry lookup failed without E404; will retry until the deadline."
+            fi
+            if (( $(date +%s) >= deadline )); then
+              break
+            fi
+            sleep 10
+          done
+          echo "STATE=$state" >> "$GITHUB_ENV"
+          if [[ "$state" == 'published' ]]; then
+            echo "::notice::@llm011/prism-ui@$VERSION is live on the registry."
+          else
+            echo "::warning::@llm011/prism-ui@$VERSION is not on the registry yet. If the account uses staged publishing, open https://www.npmjs.com/ → Staged Packages and approve it with 2FA, then re-run this workflow with workflow_dispatch and input tag=v$TAG (or the tag that was released)."
+          fi
+
+      - name: Record the release status
+        shell: bash
+        run: |
+          if [[ "$STATE" == 'published' ]]; then
+            printf '## @llm011/prism-ui@%s — published\n\n- Tag: `%s`\n- Workflow: `%s`\n' "$VERSION" "$TAG" "$GITHUB_EVENT_NAME" >> "$GITHUB_STEP_SUMMARY"
+          else
+            {
+              printf '## @llm011/prism-ui@%s — pending approval\n\n' "$VERSION"
+              printf -- '- Tag: `%s`\n' "$TAG"
+              printf -- '- The version was accepted by npm but is not on the public registry yet.\n'
+              printf -- '- With staged publishing enabled, a maintainer must approve it with 2FA at https://www.npmjs.com/ → **Staged Packages**.\n'
+              printf -- '- After approval, re-run this workflow via **workflow_dispatch** with `tag: %s` to verify the tarball and create the GitHub Release.\n' "$TAG"
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Verify the published version and tarball
+        if: env.STATE == 'published'
+        shell: bash
+        run: |
+          npm view "@llm011/prism-ui@$VERSION" version --registry="$NPM_REGISTRY"
+          npm view @llm011/prism-ui dist-tags --registry="$NPM_REGISTRY" --json
+          rm -rf "$RUNNER_TEMP/published"
           mkdir -p "$RUNNER_TEMP/published"
           cd "$RUNNER_TEMP/published"
-          npm pack "@llm011/prism-ui@$VERSION" --registry=https://registry.npmjs.org
-          tar -xzf prism-ui-*.tgz
+          # A scoped package packs as `llm011-prism-ui-<version>.tgz`, not
+          # `prism-ui-*.tgz`; glob on the suffix so the scope prefix does not
+          # matter.
+          npm pack "@llm011/prism-ui@$VERSION" --registry="$NPM_REGISTRY"
+          tarball="$(ls -1 ./*.tgz | head -n 1)"
+          tar -xzf "$tarball"
           jq -e --arg version "$VERSION" '.name == "@llm011/prism-ui" and .version == $version' package/package.json
           grep -q 'data-prism-theme="prism"' package/dist/styles.css
           grep -q -- '--prism-glass' package/dist/styles.css
 
       - name: Create the GitHub Release from the changelog section
+        if: env.STATE == 'published'
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           node scripts/release.mjs notes --version "$VERSION" --out "$RUNNER_TEMP/release-notes.md"
-          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
-            --title "@llm011/prism-ui $VERSION" \
-            --notes-file "$RUNNER_TEMP/release-notes.md" \
-            --verify-tag
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" \
+              --title "@llm011/prism-ui $VERSION" \
+              --notes-file "$RUNNER_TEMP/release-notes.md"
+            echo "Updated the existing GitHub Release for $TAG."
+          else
+            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" \
+              --title "@llm011/prism-ui $VERSION" \
+              --notes-file "$RUNNER_TEMP/release-notes.md" \
+              --verify-tag
+            echo "Created the GitHub Release for $TAG."
+          fi
