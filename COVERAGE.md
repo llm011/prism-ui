@@ -43,6 +43,42 @@ Tag name → mount function (light shell, `src/browser/custom-elements.ts`):
 | `<prism-x-toggle>` | `mountToggle` |
 | `<prism-x-toggle-group>` | `mountToggleGroup` |
 
+### Component E2E coverage
+
+Every component is exercised in a real browser through Playwright, not only through
+snapshots: `tests/e2e/mounts-components.spec.ts` drives the `mount*` functions from the
+built `dist/browser/*.js` bundles (the `/components-e2e/` page), and
+`tests/e2e/react-components.spec.ts` drives the React components wired to real state
+owners (the `/react-e2e/` page). `tests/e2e/theme-matrix.spec.ts` repeats the core
+interactions in `light`, `dark` and `prism` (including reduced-motion and reduced-transparency
+emulation).
+
+| Component | Browser mount E2E | React E2E | Theme matrix |
+| --- | --- | --- | --- |
+| Button | click count, disabled | onClick, disabled | ✓ |
+| Toggle | aria-pressed, callback | controlled / uncontrolled | |
+| ToggleGroup | multiple, disabled item | multiple + single | |
+| Switch | 4× label click, thumb motion, disabled, controlled update | 4× click, thumb motion, external prop | ✓ |
+| Checkbox | box + label click, indeterminate, disabled | controlled + label + indeterminate | ✓ |
+| Select | pointer, keyboard, disabled item, controlled update | controlled + keyboard + outside reset | ✓ |
+| Dialog | 3× open/close, Escape, close button, focus return, no stale overlay | same | ✓ |
+| AlertDialog | cancel / confirm | cancel / confirm | |
+| Tabs | click, arrow keys, disabled tab | click, arrow keys, disabled tab | ✓ |
+| Accordion | expand / collapse, multiple | expand / collapse | |
+| Tooltip | hover / focus / Escape | hover / focus / Escape | ✓ |
+| PreviewCard | hover + delay, leave | hover, leave | |
+| Popover | close button / Escape / trigger, no blocker | same | ✓ |
+| DropdownMenu | pointer, arrows, Escape, disabled item | pointer, arrows, outside click | ✓ |
+| RadioGroup | single choice, label click, disabled group | single choice, label, arrows | |
+| Slider | keyboard, click, min/max clamp | keyboard, click, clamp | |
+| Input / Textarea / TextField | typing echoes, description linking | controlled value echo, invalid state | ✓ (Input) |
+| Avatar | 404 → fallback, loaded image | broken image fallback | |
+| Progress | progressbar semantics, indicator width | progressbar semantics | |
+| Badge / Card / Alert / Spinner / Kbd / Separator | semantics only | semantics only | |
+
+Unmounting a mount (the returned function) tears down portals: the suite opens a dialog and
+a select, calls unmount, and asserts no popup or backdrop remains.
+
 ## Remaining registry families
 
 - Forms: combobox, field, form, input-group, input-otp, label, native-select. Data contracts, keyboard, validation and form participation need dedicated demos and tests.

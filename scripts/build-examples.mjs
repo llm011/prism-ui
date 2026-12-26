@@ -1,10 +1,13 @@
-// Builds the two example pages into dist-examples/.
+// Builds the example pages into dist-examples/.
 //
 //  - vanilla-html: copies the page next to the built library files, exactly as
 //    a host without a bundler would consume them.
 //  - react-catalog: bundles the catalog with Vite. React is bundled into this
 //    demo app so the page works offline; the library itself keeps React as an
 //    optional peer dependency.
+//  - components-e2e / react-e2e: harness pages for the component E2E specs.
+//    The first mounts every browser mount* from the built ESM; the second
+//    wires every React component to a real state owner.
 import { cpSync, mkdirSync, rmSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -15,7 +18,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const out = resolve(root, 'dist-examples');
 const dist = resolve(root, 'dist');
 
-for (const name of ['vanilla-html', 'react-catalog', 'browser', 'prism-tags', 'browser-parity']) rmSync(resolve(out, name), { recursive: true, force: true });
+for (const name of ['vanilla-html', 'react-catalog', 'browser', 'prism-tags', 'browser-parity', 'components-e2e', 'react-e2e']) rmSync(resolve(out, name), { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
 
 // --- vanilla-html -----------------------------------------------------------
@@ -72,4 +75,38 @@ await build({
   },
 });
 
-console.log('examples built -> dist-examples/{react-catalog,browser,vanilla-html,prism-tags,browser-parity}');
+// --- components-e2e ---------------------------------------------------------
+// Every browser mount*, mounted from the built flat ESM. The page imports the
+// prebundled components by relative URL, so the test exercises the same bytes
+// a host without a bundler receives.
+const mounts = resolve(out, 'components-e2e');
+cpSync(resolve(root, 'examples/components-e2e'), mounts, { recursive: true });
+cpSync(resolve(dist, 'browser'), resolve(mounts, 'components'), { recursive: true });
+cpSync(resolve(dist, 'styles.css'), resolve(mounts, 'styles.css'));
+
+// --- react-e2e --------------------------------------------------------------
+// React components wired to real state owners. Built with the same Vite setup
+// as the catalog; src/ is compiled so the tests exercise the React build.
+const reactE2e = resolve(out, 'react-e2e');
+mkdirSync(resolve(reactE2e, 'prism'), { recursive: true });
+cpSync(resolve(root, 'examples/react-e2e/index.html'), resolve(reactE2e, 'index.html'));
+cpSync(resolve(root, 'examples/react-e2e/styles.css'), resolve(reactE2e, 'styles.css'));
+cpSync(resolve(dist, 'styles.css'), resolve(reactE2e, 'prism/styles.css'));
+
+await build({
+  configFile: false,
+  root: resolve(root, 'examples/react-e2e'),
+  base: './',
+  define: { 'process.env.NODE_ENV': JSON.stringify('production') },
+  plugins: [react()],
+  build: {
+    outDir: reactE2e,
+    emptyOutDir: false,
+    lib: { entry: 'main.tsx', formats: ['es'], fileName: () => 'main.js' },
+    rollupOptions: {
+      output: { assetFileNames: '[name][extname]' },
+    },
+  },
+});
+
+console.log('examples built -> dist-examples/{react-catalog,react-e2e,browser,vanilla-html,prism-tags,browser-parity,components-e2e}');

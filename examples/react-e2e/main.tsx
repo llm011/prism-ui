@@ -1,0 +1,449 @@
+/**
+ * React component E2E harness.
+ *
+ * This page plays the role the catalog does for humans: every interactive
+ * component is wired to a real state owner (controlled props) so the E2E
+ * tests can click through the same code path a host application would use.
+ * It compiles from src/ rather than dist/ on purpose: the tests exercise the
+ * React build Vite produces from the source, while `examples/components-e2e`
+ * exercises the prebundled browser ESM.
+ */
+import { StrictMode, useEffect, useRef, useState, type ReactNode } from 'react';
+import { createRoot } from 'react-dom/client';
+import {
+  Accordion,
+  Alert,
+  AlertDialog,
+  Avatar,
+  Badge,
+  Button,
+  Card,
+  Checkbox,
+  Dialog,
+  DropdownMenu,
+  Input,
+  Kbd,
+  Popover,
+  PreviewCard,
+  Progress,
+  RadioGroup,
+  Select,
+  Separator,
+  Slider,
+  Spinner,
+  Switch,
+  Tabs,
+  Textarea,
+  TextField,
+  ThemeProvider,
+  Toggle,
+  ToggleGroup,
+  Tooltip,
+  useTheme,
+  type ThemePreference,
+} from '../../src/react/index.js';
+
+const log: string[] = [];
+(window as unknown as { __log: string[] }).__log = log;
+function record(entry: string) {
+  log.push(entry);
+}
+
+function Case({ id, title, column, children }: { id: string; title: string; column?: boolean; children: ReactNode }) {
+  return (
+    <section data-case={id} data-column={column ? '' : undefined}>
+      <h2>{title}</h2>
+      <div className="case__stage">{children}</div>
+    </section>
+  );
+}
+
+const selectItems = [
+  { value: 'csv', label: 'CSV spreadsheet' },
+  { value: 'json', label: 'JSON archive' },
+  { value: 'legacy', label: 'Legacy format (unavailable)', disabled: true },
+];
+
+function App() {
+  const [theme, setTheme] = useState<ThemePreference>(() => {
+    const query = new URLSearchParams(location.search).get('theme');
+    return query === 'dark' || query === 'prism' || query === 'system' || query === 'light' ? query : 'light';
+  });
+  useEffect(() => {
+    (window as unknown as { __setTheme?: (next: ThemePreference) => void }).__setTheme = setTheme;
+  }, []);
+
+  // Button
+  const [buttonCount, setButtonCount] = useState(0);
+
+  // Toggle
+  const [pressed, setPressed] = useState(false);
+
+  // ToggleGroup (multiple)
+  const [views, setViews] = useState<string[]>(['list']);
+  // ToggleGroup (single)
+  const [singleView, setSingleView] = useState<string>('list');
+
+  // Switch (controlled, per-keystroke state owner)
+  const [autoSync, setAutoSync] = useState(false);
+  const [autoSyncLog, setAutoSyncLog] = useState<string[]>([]);
+  // Uncontrolled switch: the component owns its state.
+  const [defaultSyncLog, setDefaultSyncLog] = useState<string[]>([]);
+  // Switch driven by an external button that flips the `checked` prop
+  const [forced, setForced] = useState(false);
+  const [lockedSwitch, setLockedSwitch] = useState(true);
+
+  // Checkbox
+  const [archived, setArchived] = useState(false);
+  const [uncontrolledCheckLog, setUncontrolledCheckLog] = useState<string[]>([]);
+  const [tri, setTri] = useState(false);
+  const [triIndeterminate, setTriIndeterminate] = useState(true);
+  const [lockedCheck, setLockedCheck] = useState(false);
+
+  // Select
+  const [format, setFormat] = useState('csv');
+  const [selectLog, setSelectLog] = useState<string[]>([]);
+  const [controlledFormat, setControlledFormat] = useState('csv');
+
+  // Dialog / AlertDialog
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [dialogEvents, setDialogEvents] = useState('');
+  const [alertOpen, setAlertOpen] = useState(false);
+
+  // Tabs
+  const [tab, setTab] = useState('overview');
+  const [tabLog, setTabLog] = useState<string[]>([]);
+
+  // Accordion
+  const [acc, setAcc] = useState<string[]>([]);
+
+  // Popover / DropdownMenu
+  const [popoverState, setPopoverState] = useState('closed');
+  const [action, setAction] = useState('No action yet.');
+  const [menuLog, setMenuLog] = useState('');
+
+  // Radio / Slider
+  const [radio, setRadio] = useState('json');
+  const [volume, setVolume] = useState(40);
+  const [sliderLog, setSliderLog] = useState<string[]>([]);
+
+  // Inputs
+  const [name, setName] = useState('');
+  const [notes, setNotes] = useState('');
+  const [fieldValue, setFieldValue] = useState('');
+
+  return (
+    <div data-testid="app">
+      <header className="toolbar">
+        <h1>Prism UI · component E2E (React)</h1>
+        <div role="group" aria-label="Theme">
+          {(['light', 'dark', 'prism', 'system'] as const).map((option) => (
+            <Button key={option} size="sm" variant={theme === option ? 'primary' : 'secondary'}
+              aria-pressed={theme === option} onClick={() => setTheme(option)}>
+              {option}
+            </Button>
+          ))}
+        </div>
+      </header>
+
+      <ThemeProvider defaultPreference={theme}>
+        <ThemeGate preference={theme} />
+        <main className="cases">
+          <Case id="button" title="Button">
+            <Button onClick={() => { setButtonCount((c) => { record(`button:${c + 1}`); return c + 1; }); }}>Secondary</Button>
+            <Button variant="primary" onClick={() => { setButtonCount((c) => { record(`button:${c + 1}`); return c + 1; }); }}>Primary</Button>
+            <Button variant="danger">Danger</Button>
+            <Button disabled onClick={() => record('button:disabled')}>Disabled</Button>
+            <p className="status">Clicked {buttonCount} times.</p>
+          </Case>
+
+          <Case id="toggle" title="Toggle">
+            <Toggle pressed={pressed} onPressedChange={(next) => { setPressed(next); record(`toggle:${next}`); }}>Bold</Toggle>
+            <Toggle>Italic</Toggle>
+            <Toggle disabled>Link</Toggle>
+            <p className="status">Bold: {pressed ? 'on' : 'off'}</p>
+          </Case>
+
+          <Case id="toggle-group" title="Toggle Group">
+            <ToggleGroup.Root multiple value={views} onValueChange={(next) => { setViews(next); record(`toggle-group:${next.join(',')}`); }} aria-label="Sample views">
+              <ToggleGroup.Item value="list">List</ToggleGroup.Item>
+              <ToggleGroup.Item value="grid">Grid</ToggleGroup.Item>
+              <ToggleGroup.Item value="timeline">Timeline</ToggleGroup.Item>
+              <ToggleGroup.Item value="locked" disabled>Locked</ToggleGroup.Item>
+            </ToggleGroup.Root>
+            <ToggleGroup.Root value={[singleView]} onValueChange={(next) => { setSingleView(next[0] ?? ''); record(`toggle-group-single:${next.join(',')}`); }} aria-label="Single views">
+              <ToggleGroup.Item value="list">List</ToggleGroup.Item>
+              <ToggleGroup.Item value="grid">Grid</ToggleGroup.Item>
+            </ToggleGroup.Root>
+            <p className="status">Views: {views.join(', ') || 'none'}</p>
+            <p className="status">Single: {singleView || 'none'}</p>
+          </Case>
+
+          <Case id="switch" title="Switch" column>
+            <Switch checked={autoSync} onCheckedChange={(next) => { setAutoSync(next); setAutoSyncLog((l) => [...l, String(next)]); record(`switch:${next}`);
+            }} label="Auto-sync" />
+            <Switch defaultChecked={false} onCheckedChange={(next) => { setDefaultSyncLog((l) => [...l, String(next)]); record(`switch-default:${next}`); }} label="Default switch" />
+            <Switch checked={forced} onCheckedChange={(next) => { setForced(next); record(`switch-forced:${next}`); }} label="Forced switch" />
+            <Switch checked={lockedSwitch} onCheckedChange={(next) => { setLockedSwitch(next); record(`switch-locked:${next}`); }} label="Locked switch" disabled />
+            <p className="status">Auto-sync: {autoSync ? 'on' : 'off'} · log: {autoSyncLog.join(' → ') || '(none)'}</p>
+            <p className="status">Default: {defaultSyncLog.join(' → ') || '(none)'}</p>
+            <p className="status">Forced: {forced ? 'on' : 'off'}</p>
+            <Button size="sm" onClick={() => setForced((v) => !v)}>Toggle forced from outside</Button>
+          </Case>
+
+          <Case id="checkbox" title="Checkbox" column>
+            <label className="prism-inline">
+              <Checkbox.Root checked={archived} onCheckedChange={(next) => { setArchived(next); record(`checkbox:${next}`); }}>
+                <Checkbox.Indicator>✓</Checkbox.Indicator>
+              </Checkbox.Root>
+              Include archived items
+            </label>
+            <label className="prism-inline">
+              <Checkbox.Root defaultChecked onCheckedChange={(next) => { setUncontrolledCheckLog((l) => [...l, String(next)]); record(`checkbox-default:${next}`); }}>
+                <Checkbox.Indicator>✓</Checkbox.Indicator>
+              </Checkbox.Root>
+              Default-checked item
+            </label>
+            <label className="prism-inline">
+              <Checkbox.Root
+                checked={tri}
+                indeterminate={triIndeterminate}
+                onCheckedChange={(next) => { setTri(next); setTriIndeterminate(false); record(`checkbox-indeterminate:${next}`); }}
+              >
+                <Checkbox.Indicator>✓</Checkbox.Indicator>
+              </Checkbox.Root>
+              Indeterminate item
+            </label>
+            <label className="prism-inline">
+              <Checkbox.Root checked={lockedCheck} disabled onCheckedChange={(next) => { setLockedCheck(next); record(`checkbox-disabled:${next}`); }}>
+                <Checkbox.Indicator>✓</Checkbox.Indicator>
+              </Checkbox.Root>
+              Disabled item
+            </label>
+            <p className="status">Archived: {archived ? 'on' : 'off'} · Tri: {tri ? 'on' : 'off'} · Indeterminate: {triIndeterminate ? 'yes' : 'no'} · Default log: {uncontrolledCheckLog.join(' → ') || '(none)'}</p>
+          </Case>
+
+          <Case id="select" title="Select" column>
+            <Select.Root items={selectItems} value={format} onValueChange={(value) => { setFormat(String(value)); setSelectLog((l) => [...l, String(value)]); record(`select:${value}`); }}>
+              <Select.Label>Export format</Select.Label>
+              <Select.Trigger><Select.Value /></Select.Trigger>
+              <Select.Content>
+                {selectItems.map(({ value, label, disabled }) => (
+                  <Select.Item key={value} value={value} disabled={disabled}>{label}</Select.Item>
+                ))}
+              </Select.Content>
+            </Select.Root>
+            <Select.Root items={selectItems} value={controlledFormat} onValueChange={(value) => { setControlledFormat(String(value)); record(`select-controlled:${value}`); }}>
+              <Select.Label>Controlled format</Select.Label>
+              <Select.Trigger><Select.Value /></Select.Trigger>
+              <Select.Content>
+                {selectItems.map(({ value, label, disabled }) => (
+                  <Select.Item key={value} value={value} disabled={disabled}>{label}</Select.Item>
+                ))}
+              </Select.Content>
+            </Select.Root>
+            <Select.Root items={selectItems} defaultValue="csv" onValueChange={(value) => record(`select-default:${value}`)}>
+              <Select.Label>Default format</Select.Label>
+              <Select.Trigger><Select.Value /></Select.Trigger>
+              <Select.Content>
+                {selectItems.map(({ value, label, disabled }) => (
+                  <Select.Item key={value} value={value} disabled={disabled}>{label}</Select.Item>
+                ))}
+              </Select.Content>
+            </Select.Root>
+            <Select.Root items={selectItems} defaultValue="json" disabled>
+              <Select.Label>Managed format</Select.Label>
+              <Select.Trigger><Select.Value /></Select.Trigger>
+            </Select.Root>
+            <p className="status">Format: {format} · log: {selectLog.join(' → ') || '(none)'}</p>
+            <Button size="sm" onClick={() => setFormat('json')}>Set json from outside</Button>
+            <Button size="sm" onClick={() => setControlledFormat('csv')}>Reset controlled</Button>
+          </Case>
+
+          <Case id="dialog" title="Dialog">
+            <Dialog open={dialogOpen} onOpenChange={(open, details) => { setDialogOpen(open); setDialogEvents(`${open}:${details.reason}`); record(`dialog:${open}:${details.reason}`); }}>
+              <Dialog.Trigger render={<Button variant="primary" />}>Open dialog</Dialog.Trigger>
+              <Dialog.Content title="Rename workspace" description="This name is shown to everyone in the workspace."
+                footer={<>
+                  <Dialog.Close render={<Button />}>Cancel</Dialog.Close>
+                  <Dialog.Close render={<Button variant="primary" />} onClick={() => record('dialog:rename')}>Rename</Dialog.Close>
+                </>}>
+                <TextField label="Workspace name" defaultValue="Aurora" />
+              </Dialog.Content>
+            </Dialog>
+            <p className="status">Dialog: {dialogEvents || 'not opened'}</p>
+            <Button size="sm" onClick={() => setDialogOpen(true)}>Open dialog from outside</Button>
+          </Case>
+
+          <Case id="alert-dialog" title="Alert Dialog">
+            <AlertDialog open={alertOpen} onOpenChange={(open) => { setAlertOpen(open); record(`alert-dialog:${open}`); }}>
+              <AlertDialog.Trigger render={<Button variant="danger" />}>Delete workspace</AlertDialog.Trigger>
+              <AlertDialog.Content title="Delete workspace?" description="This removes the sample workspace. It cannot be undone." tone="danger"
+                footer={<>
+                  <AlertDialog.Cancel>Cancel</AlertDialog.Cancel>
+                  <AlertDialog.Action onClick={() => record('alert-dialog:confirm')}>Delete</AlertDialog.Action>
+                </>}>
+                This is a fictional workspace.
+              </AlertDialog.Content>
+            </AlertDialog>
+          </Case>
+
+          <Case id="tabs" title="Tabs">
+            <Tabs.Root value={tab} onValueChange={(value) => { setTab(String(value)); setTabLog((l) => [...l, String(value)]); record(`tabs:${value}`); }}>
+              <Tabs.List aria-label="Workspace views">
+                <Tabs.Tab value="overview">Overview</Tabs.Tab>
+                <Tabs.Tab value="activity">Activity</Tabs.Tab>
+                <Tabs.Tab value="locked" disabled>Locked</Tabs.Tab>
+              </Tabs.List>
+              <Tabs.Panel value="overview">Workspace summary</Tabs.Panel>
+              <Tabs.Panel value="activity">No recent changes.</Tabs.Panel>
+              <Tabs.Panel value="locked">Locked panel</Tabs.Panel>
+            </Tabs.Root>
+            <p className="status">Tab: {tab} · log: {tabLog.join(' → ') || '(none)'}</p>
+          </Case>
+
+          <Case id="accordion" title="Accordion" column>
+            <Accordion.Root value={acc} onValueChange={(value) => { setAcc(value as string[]); record(`accordion:${(value as string[]).join(',')}`); }}>
+              <Accordion.Item value="details">
+                <Accordion.Header><Accordion.Trigger>Details</Accordion.Trigger></Accordion.Header>
+                <Accordion.Panel>Review the sample workspace settings.</Accordion.Panel>
+              </Accordion.Item>
+              <Accordion.Item value="billing">
+                <Accordion.Header><Accordion.Trigger>Billing</Accordion.Trigger></Accordion.Header>
+                <Accordion.Panel>Invoices are fictional.</Accordion.Panel>
+              </Accordion.Item>
+            </Accordion.Root>
+            <p className="status">Open: {acc.join(', ') || 'none'}</p>
+          </Case>
+
+          <Case id="tooltip" title="Tooltip">
+            <Tooltip.Provider delay={100}>
+              <Tooltip.Root>
+                <Tooltip.Trigger aria-describedby="sync-tooltip" render={<Button />}>Sync details</Tooltip.Trigger>
+                <Tooltip.Content id="sync-tooltip">Updates are queued locally until the workspace reconnects.</Tooltip.Content>
+              </Tooltip.Root>
+            </Tooltip.Provider>
+          </Case>
+
+          <Case id="popover" title="Popover" column>
+            <Popover onOpenChange={(open) => { setPopoverState(open ? 'opened' : 'closed'); record(`popover:${open}`); }}>
+              <Popover.Trigger render={<Button />}>Show popover</Popover.Trigger>
+              <Popover.Content title="Popover title" description="Supporting text for the popover." footer={<Popover.Close>Close</Popover.Close>}>
+                <p style={{ margin: 0 }}>The popover keeps the theme scope inside its portal.</p>
+              </Popover.Content>
+            </Popover>
+            <p className="status">Popover: {popoverState}</p>
+          </Case>
+
+          <Case id="dropdown-menu" title="Dropdown Menu" column>
+            <DropdownMenu.Root>
+              <DropdownMenu.Trigger render={<Button />}>Workspace actions</DropdownMenu.Trigger>
+              <DropdownMenu.Content>
+                <DropdownMenu.Item onClick={() => { setAction('Draft duplicated.'); setMenuLog('duplicate'); record('menu:duplicate'); }}>Duplicate draft</DropdownMenu.Item>
+                <DropdownMenu.Item onClick={() => { setAction('Summary queued.'); setMenuLog('summary'); record('menu:summary'); }}>Queue a summary</DropdownMenu.Item>
+                <DropdownMenu.Item disabled>Delete locked workspace</DropdownMenu.Item>
+              </DropdownMenu.Content>
+            </DropdownMenu.Root>
+            <p role="status" className="status">{action} · {menuLog}</p>
+          </Case>
+
+          <Case id="preview-card" title="Preview Card">
+            <span>Aurora workspace — <PreviewCard>
+              <PreviewCard.Trigger href="#preview-card" delay={100} closeDelay={100}>hover for details</PreviewCard.Trigger>
+              <PreviewCard.Content>
+                <p className="prism-preview-card__title">Aurora workspace</p>
+                <p className="prism-preview-card__description">A fictional workspace used by the catalog.</p>
+              </PreviewCard.Content>
+            </PreviewCard></span>
+          </Case>
+
+          <Case id="radio-group" title="Radio Group" column>
+            <RadioGroup.Root name="sample-format" value={radio} onValueChange={(value) => { setRadio(String(value)); record(`radio:${value}`); }} aria-label="Sample format">
+              <RadioGroup.Item value="csv" label="CSV spreadsheet" />
+              <RadioGroup.Item value="json" label="JSON archive" />
+              <RadioGroup.Item value="legacy" label="Legacy format (unavailable)" disabled />
+            </RadioGroup.Root>
+            <RadioGroup.Root defaultValue="a" disabled aria-label="Disabled group">
+              <RadioGroup.Item value="a" label="Alpha" />
+              <RadioGroup.Item value="b" label="Beta" />
+            </RadioGroup.Root>
+            <p className="status">Selected: {radio}</p>
+          </Case>
+
+          <Case id="slider" title="Slider" column>
+            <Slider.Root value={volume} step={10} min={0} max={100} onValueChange={(value) => {
+              const next = Array.isArray(value) ? value[0]! : value;
+              setVolume(next);
+              setSliderLog((l) => [...l, String(next)]);
+              record(`slider:${next}`);
+            }}>
+              <Slider.Label>Volume</Slider.Label>
+              <Slider.Value />
+              <Slider.Control>
+                <Slider.Track>
+                  <Slider.Indicator />
+                  <Slider.Thumb aria-label="Volume" />
+                </Slider.Track>
+              </Slider.Control>
+            </Slider.Root>
+            <p className="status">Volume: {volume} · log: {sliderLog.join(' → ') || '(none)'}</p>
+          </Case>
+
+          <Case id="inputs" title="Input, Textarea and Text field" column>
+            <label className="prism-field">
+              <span className="prism-field__label">Workspace name</span>
+              <Input placeholder="Workspace name" value={name} onChange={(event) => { setName(event.currentTarget.value); record(`input:${event.currentTarget.value}`); }} />
+            </label>
+            <label className="prism-field">
+              <span className="prism-field__label">Notes</span>
+              <Textarea rows={3} value={notes} onChange={(event) => { setNotes(event.currentTarget.value); record(`textarea:${event.currentTarget.value}`); }} />
+            </label>
+            <TextField label="Display name" value={fieldValue} onChange={(value) => { setFieldValue(value); record(`text-field:${value}`); }} description="Shown in the workspace switcher." />
+            <TextField label="Email" type="email" value="" onChange={() => {}} invalid description="Enter a valid email address." />
+            <p className="status">Name: {name || '(empty)'} · Notes: {notes || '(empty)'} · Field: {fieldValue || '(empty)'}</p>
+          </Case>
+
+          <Case id="display" title="Display" column>
+            <Avatar.Root aria-hidden="true"><Avatar.Fallback>AU</Avatar.Fallback></Avatar.Root>
+            <Avatar.Root>
+              <Avatar.Image src="/missing-avatar.png" alt="Missing avatar" />
+              <Avatar.Fallback>AU</Avatar.Fallback>
+            </Avatar.Root>
+            <Progress.Root value={35}><Progress.Label>Sample import</Progress.Label><Progress.Value /><Progress.Track><Progress.Indicator /></Progress.Track></Progress.Root>
+            <Alert variant="info"><Alert.Title>Heads up</Alert.Title><Alert.Description>Updates are queued locally until you reconnect.</Alert.Description></Alert>
+            <Badge variant="primary">Primary</Badge>
+            <Badge>Secondary</Badge>
+            <Card style={{ width: 'min(100%, 22rem)' }}>
+              <Card.Header><Card.Title>Sample workspace</Card.Title><Card.Description>A raised glass surface for related content.</Card.Description></Card.Header>
+              <Card.Content>Cards group a small summary with its actions.</Card.Content>
+            </Card>
+            <Spinner size="sm" label="Loading small" />
+            <Spinner label="Loading" />
+            <Kbd>Ctrl</Kbd>
+            <Separator />
+            <Separator orientation="vertical" />
+          </Case>
+        </main>
+      </ThemeProvider>
+    </div>
+  );
+}
+
+/** Keeps the ThemeProvider's resolved theme in sync with the page's theme buttons. */
+function ThemeGate({ preference }: { preference: ThemePreference }) {
+  const { setPreference } = useTheme();
+  const applied = useRef<ThemePreference | null>(null);
+  useEffect(() => {
+    if (applied.current === preference) return;
+    applied.current = preference;
+    setPreference(preference);
+  }, [preference, setPreference]);
+  return null;
+}
+
+const root = document.getElementById('root')!;
+createRoot(root).render(
+  <StrictMode>
+    <App />
+  </StrictMode>,
+);

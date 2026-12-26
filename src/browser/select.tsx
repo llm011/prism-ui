@@ -1,4 +1,5 @@
 import { createRoot } from 'react-dom/client';
+import { useState } from 'react';
 import { Select } from '../kit/select.js';
 
 export interface BrowserSelectItem {
@@ -22,25 +23,49 @@ export interface BrowserSelectOptions {
 /** Mount a Prism Select into an application-owned container. */
 export function mountSelect(container: HTMLElement, options: BrowserSelectOptions) {
   const root = createRoot(container);
-  root.render(
-    <Select.Root
-      items={options.items}
-      name={options.name}
-      defaultValue={options.defaultValue}
-      value={options.value}
-      disabled={options.disabled}
-      onValueChange={(value) => options.onValueChange?.(value as string | null)}
-    >
-      {options.label != null && <Select.Label>{options.label}</Select.Label>}
-      <Select.Trigger aria-label={options.label ?? options.placeholder} disabled={options.disabled}>
-        <Select.Value placeholder={options.placeholder ?? 'Select…'} />
-      </Select.Trigger>
-      <Select.Content container={container.closest<HTMLElement>('[data-prism-theme]') ?? undefined}>
-        {options.items.map((item) => (
-          <Select.Item key={item.value} value={item.value} disabled={item.disabled}>{item.label}</Select.Item>
-        ))}
-      </Select.Content>
-    </Select.Root>,
-  );
-  return () => root.unmount();
+  let current = options;
+
+  // The React Select is controlled through `value`. An uncontrolled host uses
+  // `defaultValue`; a controlled one passes `value` and updates it from
+  // `onValueChange` (or `update`), without re-mounting the whole tree.
+  function Mounted() {
+    return (
+      <Select.Root
+        items={current.items}
+        name={current.name}
+        defaultValue={current.defaultValue}
+        value={current.value}
+        disabled={current.disabled}
+        onValueChange={(value) => current.onValueChange?.(value as string | null)}
+      >
+        {current.label != null && <Select.Label>{current.label}</Select.Label>}
+        <Select.Trigger aria-label={current.label ?? current.placeholder} disabled={current.disabled}>
+          <Select.Value placeholder={current.placeholder ?? 'Select…'} />
+        </Select.Trigger>
+        <Select.Content container={container.closest<HTMLElement>('[data-prism-theme]') ?? undefined}>
+          {current.items.map((item) => (
+            <Select.Item key={item.value} value={item.value} disabled={item.disabled}>{item.label}</Select.Item>
+          ))}
+        </Select.Content>
+      </Select.Root>
+    );
+  }
+
+  // A version state forces the inner tree to re-render when `update` is called.
+  let bump: (() => void) | null = null;
+  function Versioned() {
+    const [, setTick] = useState(0);
+    bump = () => setTick((t) => t + 1);
+    return <Mounted />;
+  }
+
+  root.render(<Versioned />);
+  const unmount = () => root.unmount();
+  return Object.assign(unmount, {
+    /** Replace options (for example a controlled `value`) without re-mounting. */
+    update(next: Partial<BrowserSelectOptions>) {
+      current = { ...current, ...next };
+      bump?.();
+    },
+  });
 }
