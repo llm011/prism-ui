@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prism UI · Browser mounts</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23f6f8fa'/%3E%3Cpath d='M8 3 14 13H2Z' fill='%238fb8d8'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./styles.css">
+<style>
+  body { background-color: var(--prism-surface-app); background-image: var(--prism-app-aurora, none); background-repeat: no-repeat; background-size: 100% 100%; margin: 0; }
+  main.prism-root { min-height: 100vh; }
+  .row { display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-start; margin: 1rem 0; }
+  .panel { border: 1px solid var(--prism-border-2); border-radius: var(--prism-radius-lg); padding: 1rem; min-width: 16rem; }
+  h2 { font-size: var(--prism-type-size-md); margin: 0 0 .5rem; }
+</style>
+</head>
+<body>
+<main class="prism-root" style="max-width:52rem;margin:3rem auto;padding:1rem">
+  <h1>Prism UI · Browser mounts</h1>
+  <p>Every component is mounted with its <code>mount*</code> function from the flat prebundled ESM.</p>
+  <label>Theme <select id="theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option><option value="prism">Prism (棱镜)</option></select></label>
+
+  <div class="row">
+    <section class="panel">
+      <h2>Dropdown Menu</h2>
+      <div id="menu"></div>
+      <p id="menu-result" role="status"></p>
+    </section>
+    <section class="panel">
+      <h2>Tooltip</h2>
+      <div id="tooltip"></div>
+    </section>
+  </div>
+  <div class="row">
+    <section class="panel">
+      <h2>Checkbox and Switch</h2>
+      <div id="checkbox" class="prism-inline"></div>
+      <div id="switch"></div>
+      <p id="toggle-result" role="status"></p>
+    </section>
+    <section class="panel">
+      <h2>Input and Textarea</h2>
+      <div id="input"></div>
+      <div id="textarea"></div>
+      <p id="field-result" role="status"></p>
+    </section>
+  </div>
+  <div class="row">
+    <section class="panel">
+      <h2>Accordion</h2>
+      <div id="accordion"></div>
+      <p id="accordion-result" role="status"></p>
+    </section>
+    <section class="panel">
+      <h2>Display</h2>
+      <div id="badge"></div>
+      <div id="alert"></div>
+      <div id="progress"></div>
+      <div id="spinner"></div>
+      <div id="kbd"></div>
+      <div id="separator"></div>
+      <div id="card"></div>
+      <div id="avatar"></div>
+    </section>
+  </div>
+</main>
+<script type="module">
+  import { mountAccordion } from './components/accordion.js';
+  import { mountAlert } from './components/alert.js';
+  import { mountAvatar } from './components/avatar.js';
+  import { mountBadge } from './components/badge.js';
+  import { mountCard } from './components/card.js';
+  import { mountCheckbox } from './components/checkbox.js';
+  import { mountDropdownMenu } from './components/dropdown-menu.js';
+  import { mountInput } from './components/input.js';
+  import { mountKbd } from './components/kbd.js';
+  import { mountProgress } from './components/progress.js';
+  import { mountSeparator } from './components/separator.js';
+  import { mountSpinner } from './components/spinner.js';
+  import { mountSwitch } from './components/switch.js';
+  import { mountTextField } from './components/text-field.js';
+  import { mountTextarea } from './components/textarea.js';
+  import { mountTooltip } from './components/tooltip.js';
+
+  const theme = document.querySelector('#theme');
+  theme.addEventListener('change', () => {
+    if (theme.value === 'system') delete document.documentElement.dataset.prismTheme;
+    else document.documentElement.dataset.prismTheme = theme.value;
+  });
+
+  mountDropdownMenu(document.querySelector('#menu'), {
+    trigger: 'Workspace actions',
+    items: [
+      { label: 'Duplicate draft', value: 'duplicate' },
+      { label: 'Queue a summary', value: 'summary' },
+      { label: 'Delete locked workspace', value: 'delete', disabled: true },
+    ],
+    onSelect: (value) => {
+      document.querySelector('#menu-result').textContent = `Selected: ${value}`;
+    },
+  });
+
+  mountTooltip(document.querySelector('#tooltip'), {
+    trigger: 'Sync details',
+    content: 'Updates are queued locally until the workspace reconnects.',
+    id: 'sync-tooltip',
+  });
+
+  mountCheckbox(document.querySelector('#checkbox'), {
+    label: 'Include archived items',
+    onCheckedChange: (checked) => {
+      document.querySelector('#toggle-result').textContent = `Checkbox: ${checked}`;
+    },
+  });
+  mountSwitch(document.querySelector('#switch'), {
+    label: 'Auto-sync',
+    defaultChecked: true,
+    onCheckedChange: (checked) => {
+      document.querySelector('#toggle-result').textContent = `Switch: ${checked}`;
+    },
+  });
+
+  mountTextField(document.querySelector('#input'), {
+    label: 'Workspace name',
+    placeholder: 'Untitled workspace',
+    description: 'Shown in the workspace switcher.',
+    onChange: (value) => {
+      document.querySelector('#field-result').textContent = `Name: ${value}`;
+    },
+  });
+  mountTextarea(document.querySelector('#textarea'), {
+    placeholder: 'Notes',
+    rows: 3,
+    onChange: (value) => {
+      document.querySelector('#field-result').textContent = `Notes: ${value}`;
+    },
+  });
+
+  mountAccordion(document.querySelector('#accordion'), {
+    items: [
+      { value: 'one', title: 'What is Prism UI?', content: 'A themed Base UI composition.' },
+      { value: 'two', title: 'Does it need React?', content: 'No; the browser mounts bundle their own runtime.' },
+    ],
+    onValueChange: (value) => {
+      document.querySelector('#accordion-result').textContent = `Open: ${value}`;
+    },
+  });
+
+  mountBadge(document.querySelector('#badge'), { text: 'New', variant: 'primary' });
+  mountAlert(document.querySelector('#alert'), { variant: 'warning', title: 'Check your input', description: 'Some fields still need attention.' });
+  mountProgress(document.querySelector('#progress'), { value: 55, label: 'Sample import' });
+  mountSpinner(document.querySelector('#spinner'), { size: 'md' });
+  mountKbd(document.querySelector('#kbd'), { text: 'Ctrl' });
+  mountSeparator(document.querySelector('#separator'));
+  mountCard(document.querySelector('#card'), { title: 'Sample workspace', description: 'A raised glass surface.', body: 'Body content.' });
+  mountAvatar(document.querySelector('#avatar'), { fallback: 'AU' });
+</script>
+</body>
+</html>

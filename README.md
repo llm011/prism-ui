@@ -16,7 +16,7 @@ Composed overlays keep the same token scope through portals and focus management
 
 ![Select dropdown with long option labels](assets/screenshots/select-dark.png)
 
-The same design language is available without React or a bundler via the prebundled browser ESM mounts.
+The same design language is available without React or a bundler via the prebundled browser ESM mounts (`mount*` functions, the single non-React entry).
 
 ![Vanilla HTML entry with no framework](assets/screenshots/vanilla-html.png)
 
@@ -78,9 +78,9 @@ export function ExportFormat() {
 }
 ```
 
-For a controlled field, pass `value` and `onValueChange` to `Select.Root`. Keep stable option values separate from visible labels. Use `Select.Content container` for a host-specific theme scope outside Prism's `ThemeProvider`. For plain HTML, use `mountSelect` from `browser/select.js` (see below).
+For a controlled field, pass `value` and `onValueChange` to `Select.Root`. Keep stable option values separate from visible labels. Use `Select.Content container` for a host-specific theme scope outside Prism's `ThemeProvider`. Without React, use `mountSelect` from `browser/select.js` (see below).
 
-### Plain HTML, same tarball
+### Browser mounts, same tarball
 
 Copy **the whole** installed `dist/browser/` directory and `dist/styles.css` to your static assets. All browser ESM files are flat and use same-directory relative imports (`./prism-chunk-*.js`); there is no `chunks/` subdirectory. Flat files can be copied side by side into any single-level static directory; keep relative paths intact and serve over HTTP from the host's own origin (including when deployed below a URL prefix). No npm, bundler, React global, CDN or host React install is needed in the browser. The built modules contain a shared React runtime chunk loaded once per page. Load one stylesheet per document.
 
@@ -96,7 +96,7 @@ Copy **the whole** installed `dist/browser/` directory and `dist/styles.css` to 
 </script>
 ```
 
-For Button only, import `mountButton` from `browser/button.js` and pass `{ label: 'Save', variant: 'primary', onClick }`. Incremental migration can start with a single mounted control; never mount over host-owned children you intend to keep.
+Prism has two entry points, and they cover the same 27 components one-to-one: the React components (`/react/*`) and the browser mounts (`/browser/*`, `mount<Name>`). For Button only, import `mountButton` from `browser/button.js` and pass `{ label: 'Save', variant: 'primary', onClick }`. Incremental migration can start with a single mounted control; never mount over host-owned children you intend to keep.
 
 #### Mount functions
 
@@ -113,8 +113,24 @@ For Button only, import `mountButton` from `browser/button.js` and pass `{ label
 | `slider` | `mountSlider` | `{ min, max, step, defaultValue, value, label, ariaLabel, disabled, onValueChange, onValueCommitted }` |
 | `toggle` | `mountToggle` | `{ label, defaultPressed, pressed, disabled, onPressedChange }` |
 | `toggle-group` | `mountToggleGroup` | `{ items: [{ value, label, disabled? }], defaultValue, value, multiple, disabled, orientation, ariaLabel, onValueChange }` |
+| `accordion` | `mountAccordion` | `{ items: [{ value, title, content }], defaultValue, value, multiple, disabled, onValueChange }` |
+| `alert` | `mountAlert` | `{ variant: 'info' | 'success' | 'warning' | 'danger', title, description, children }` |
+| `avatar` | `mountAvatar` | `{ src, alt, fallback }` |
+| `badge` | `mountBadge` | `{ text | label, variant }` |
+| `card` | `mountCard` | `{ title, description, body, footer, edge }` |
+| `checkbox` | `mountCheckbox` | `{ label, checked, defaultChecked, disabled, name, onCheckedChange }` |
+| `dropdown-menu` | `mountDropdownMenu` | `{ trigger, items: [{ label, value?, onSelect?, disabled? }], align, onSelect }` |
+| `input` | `mountInput` | `{ type, name, placeholder, value, defaultValue, disabled, ariaLabel, onChange }` |
+| `kbd` | `mountKbd` | `{ text | label }` |
+| `progress` | `mountProgress` | `{ value, label, max }` |
+| `separator` | `mountSeparator` | `{ orientation: 'horizontal' | 'vertical' }` |
+| `spinner` | `mountSpinner` | `{ size: 'sm' | 'md' | 'lg', label }` |
+| `switch` | `mountSwitch` | `{ label, checked, defaultChecked, disabled, onCheckedChange }` |
+| `text-field` | `mountTextField` | `{ label, description, invalid, placeholder, value, defaultValue, disabled, name, type, onChange }` |
+| `textarea` | `mountTextarea` | `{ placeholder, rows, value, defaultValue, disabled, name, ariaLabel, onChange }` |
+| `tooltip` | `mountTooltip` | `{ trigger, content, side, id }` |
 
-`mountSelect` returns an unmount function and reports the selected value as `onValueChange(value)`:
+Every `mount*` function returns an unmount function and reports changes through its callbacks (`onValueChange`, `onCheckedChange`, `onChange`, `onSelect`):
 
 ```html
 <link rel="stylesheet" href="./prism/styles.css">
@@ -163,32 +179,29 @@ Each tag observes its attributes (`items`, `label`, `placeholder`, `value`, `def
 
 The older `/elements` entry remains available for draft comparison; it is **frozen**: `<prism-button>` and `<prism-dialog>` are Shadow-DOM Web Components, not the Base UI integration, and receive no new components. Do not mix them into the same trial or reuse their names (the light shell uses the `prism-x-*` prefix to avoid collisions).
 
-#### Plain HTML class-only components
+#### Display components through mounts
 
-`Badge`, `Card`, `Alert`, `Spinner`, `Kbd` and `Separator` need no React runtime; style plain HTML with the shared stylesheet:
+`Badge`, `Card`, `Alert`, `Spinner`, `Kbd` and `Separator` are mounted the same way as every other component — with `mount<Name>` from `browser/<name>.js`:
 
 ```html
-<span class="prism-badge" data-variant="primary">New</span>
-<span class="prism-badge" data-variant="success">Saved</span>
+<link rel="stylesheet" href="./prism/styles.css">
+<div id="badge"></div><div id="card"></div><div id="alert"></div>
+<script type="module">
+  import { mountBadge } from './prism/browser/badge.js';
+  import { mountCard } from './prism/browser/card.js';
+  import { mountAlert } from './prism/browser/alert.js';
 
-<section class="prism-card prism-edge">
-  <h3 class="prism-card__title">Sample workspace</h3>
-  <p class="prism-card__description">A raised glass surface.</p>
-  <div class="prism-card__content">Body content.</div>
-  <div class="prism-card__footer"><button class="prism-button">Open</button></div>
-</section>
-
-<div class="prism-alert" data-variant="warning" role="alert">
-  <h4 class="prism-alert__title">Check your input</h4>
-  <p class="prism-alert__description">Some fields still need attention.</p>
-</div>
-
-<span class="prism-spinner" data-size="md" role="status" aria-label="Loading"></span>
-<kbd class="prism-kbd">Ctrl</kbd>
-<div class="prism-separator" data-orientation="horizontal"></div>
+  mountBadge(document.querySelector('#badge'), { text: 'New', variant: 'primary' });
+  mountCard(document.querySelector('#card'), {
+    title: 'Sample workspace', description: 'A raised glass surface.', body: 'Body content.', footer: 'Open',
+  });
+  mountAlert(document.querySelector('#alert'), {
+    variant: 'warning', title: 'Check your input', description: 'Some fields still need attention.',
+  });
+</script>
 ```
 
-Variants: badge `secondary|primary|success|warning|danger|outline`; alert `info|success|warning|danger`; spinner `sm|md|lg`; separator `horizontal|vertical`.
+Variants: badge `secondary|primary|success|warning|danger|outline`; alert `info|success|warning|danger`; spinner `sm|md|lg`; separator `horizontal|vertical`. These mounts render the shared stylesheet classes (`.prism-badge`, `.prism-card__*`, `.prism-alert__*`, `.prism-spinner`, `.prism-kbd`, `.prism-separator`) exactly like their React counterparts.
 
 ## Coverage and design
 
@@ -200,7 +213,7 @@ Load the shared stylesheet once. Use `ThemeProvider`/`useTheme` in React, or set
 npm run playground
 ```
 
-After `npm ci`, `npm run playground` builds and starts the existing catalog (no Storybook). If the preview server is already running, use `npm run build` to refresh its files. Open `/react-catalog/#select` to try Select. Choose **Dark** in the header for the charcoal-gold dark palette; **System** follows the OS light or dark preference (dark uses the same charcoal-gold palette). The Playground uses independently scrollable navigation and content on desktop, with a single horizontally scrollable row of component links on narrow screens. Tab to a link and press Enter to jump; URLs retain the section fragment. Open `/react-catalog/` for the interactive catalog, `/browser/?part=button`, `/browser/?part=dialog`, `/browser/?part=select` or `/browser/?part=tabs` for isolated browser loads, `/browser/` for all mounts, `/prism-tags/` for the pure-static light tag shell page (no bundler), and `/vanilla-html/` for the frozen earlier draft. `npm run check:sizes` measures gzip transfer sizes. The React figures exclude host React/React DOM; browser figures include the shared runtime. CSS is reported separately.
+After `npm ci`, `npm run playground` builds and starts the existing catalog (no Storybook). If the preview server is already running, use `npm run build` to refresh its files. Open `/react-catalog/#select` to try Select. Choose **Dark** in the header for the charcoal-gold dark palette; **System** follows the OS light or dark preference (dark uses the same charcoal-gold palette). The Playground uses independently scrollable navigation and content on desktop, with a single horizontally scrollable row of component links on narrow screens. Tab to a link and press Enter to jump; URLs retain the section fragment. Open `/react-catalog/` for the interactive catalog, `/browser/?part=button`, `/browser/?part=dialog`, `/browser/?part=select` or `/browser/?part=tabs` for isolated browser loads, `/browser/` for all mounts, `/prism-tags/` for the pure-static light tag shell page (no bundler), `/browser-parity/` for every browser mount on one static page, and `/vanilla-html/` for the frozen earlier draft. `npm run check:sizes` measures gzip transfer sizes. The React figures exclude host React/React DOM; browser figures include the shared runtime. CSS is reported separately.
 
 The versioned npm package (`@llm011/prism-ui`) is the recommended path for React consumers who need dependency resolution and types; the prebundled static assets (`dist/browser/`, `dist/styles.css`) suit consumers who only need same-origin browser ESM. Published versions and integrity hashes are listed on the registry page.
 

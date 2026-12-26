@@ -2,25 +2,28 @@
 
 Reference: [shadcn Base Nova registry](https://ui.shadcn.com/r/styles/base-nova/registry.json) and [Base UI](https://base-ui.com/react/overview/quick-start). This is a trial subset, not a compatibility claim.
 
-Three ways to consume a component:
+Two ways to consume a component:
 
 - **React** — `@llm011/prism-ui/react/<name>` (or the barrel `@llm011/prism-ui/react`).
-- **Plain HTML mount** — `@llm011/prism-ui/browser/<name>` exports `mount<Name>(el, options)`; no bundler or host React needed.
-- **Plain HTML tag shell** — `@llm011/prism-ui/browser/elements` registers Shadow-DOM-free `<prism-x-*>` custom elements (and `mountElements()` for one-line startup). Tags dispatch bubbling `prism-*` events and accept JS callbacks as properties.
+- **Browser mount** — `@llm011/prism-ui/browser/<name>` exports `mount<Name>(el, options)`; no bundler or host React needed. The optional `@llm011/prism-ui/browser/elements` light tag shell (`<prism-x-*>` custom elements) is a thin layer over the same mounts.
 
-| Area | React entry (suffix after `/react`) | Plain HTML mount (`/browser`) | Plain HTML tag shell (`/browser/elements`) |
-| --- | --- | --- | --- |
-| Actions | `/button`, `/toggle`, `/toggle-group` | `/button` (`mountButton`), `/toggle` (`mountToggle`), `/toggle-group` (`mountToggleGroup`) | `<prism-x-toggle>`, `<prism-x-toggle-group>` |
-| Overlays | `/dialog`, `/alert-dialog`, `/popover`, `/preview-card`, `/tooltip`, `/dropdown-menu` | `/dialog` (`mountDialog`), `/alert-dialog` (`mountAlertDialog`), `/popover` (`mountPopover`), `/preview-card` (`mountPreviewCard`); no Tooltip or Dropdown Menu mounts | `<prism-x-popover>`, `<prism-x-alert-dialog>`, `<prism-x-preview-card>` |
-| Forms | `/checkbox`, `/radio-group`, `/slider`, `/select`, `/input`, `/textarea`, `/switch`, `/text-field`; the last three use native controls | `/select` (`mountSelect`), `/radio-group` (`mountRadioGroup`), `/slider` (`mountSlider`) | `<prism-x-select>`, `<prism-x-radio-group>`, `<prism-x-slider>` |
-| Navigation | `/tabs` | `/tabs` (`mountTabs`) | `<prism-x-tabs>` |
-| Layout | `/accordion`, `/card`, `/separator` | `.prism-card*` and `.prism-separator` classes | — |
-| Display | `/avatar`, `/badge`, `/kbd` | `.prism-badge` and `.prism-kbd` classes | — |
-| Feedback | `/progress`, `/alert`, `/spinner` | `.prism-alert*` and `.prism-spinner` classes | — |
+Every React component has a matching browser mount, so the two entries cover the same 27 components:
 
-### Styled class-only components (no React runtime)
+| Area | React entry (suffix after `/react`) | Browser mount (`/browser`) |
+| --- | --- | --- |
+| Actions | `/button`, `/toggle`, `/toggle-group` | `/button` (`mountButton`), `/toggle` (`mountToggle`), `/toggle-group` (`mountToggleGroup`) |
+| Overlays | `/dialog`, `/alert-dialog`, `/popover`, `/preview-card`, `/tooltip`, `/dropdown-menu` | `/dialog` (`mountDialog`), `/alert-dialog` (`mountAlertDialog`), `/popover` (`mountPopover`), `/preview-card` (`mountPreviewCard`), `/tooltip` (`mountTooltip`), `/dropdown-menu` (`mountDropdownMenu`) |
+| Forms | `/checkbox`, `/radio-group`, `/slider`, `/select`, `/input`, `/textarea`, `/switch`, `/text-field` | `/checkbox` (`mountCheckbox`), `/radio-group` (`mountRadioGroup`), `/slider` (`mountSlider`), `/select` (`mountSelect`), `/input` (`mountInput`), `/textarea` (`mountTextarea`), `/switch` (`mountSwitch`), `/text-field` (`mountTextField`) |
+| Navigation | `/tabs` | `/tabs` (`mountTabs`) |
+| Layout | `/accordion`, `/card`, `/separator` | `/accordion` (`mountAccordion`), `/card` (`mountCard`), `/separator` (`mountSeparator`) |
+| Display | `/avatar`, `/badge`, `/kbd` | `/avatar` (`mountAvatar`), `/badge` (`mountBadge`), `/kbd` (`mountKbd`) |
+| Feedback | `/progress`, `/alert`, `/spinner` | `/progress` (`mountProgress`), `/alert` (`mountAlert`), `/spinner` (`mountSpinner`) |
 
-`Badge`, `Card`, `Alert`, `Spinner`, `Kbd` and `Separator` are styled from plain HTML with the shared stylesheet (`styles.css`): `<span class="prism-badge" data-variant="primary">`, `.prism-card` / `.prism-card__title` / `.prism-card__description` / `.prism-card__content` / `.prism-card__footer` (add `prism-edge` for the refraction hairline), `.prism-alert[data-variant="info|success|warning|danger"]` with `.prism-alert__title` / `.prism-alert__description`, `.prism-spinner[data-size="sm|md|lg"]`, `<kbd class="prism-kbd">`, and `.prism-separator[data-orientation="horizontal|vertical"]`. The React components of the same names render these exact classes.
+The displayed components render the same shared stylesheet classes (`.prism-badge`, `.prism-card__*`, `.prism-alert__*`, `.prism-spinner`, `.prism-kbd`, `.prism-separator`) through their `mount*` functions; those classes exist only as the styling behind the components, not as a separate usage route.
+
+### Light tag shell (`/browser/elements`)
+
+`/browser/elements` registers Shadow-DOM-free `<prism-x-*>` custom elements that mount the same `mount*` functions into their own light DOM. Tags dispatch bubbling `prism-*` events and accept JS callbacks as properties. It is an optional layer over the browser mounts; the 27 `mount*` functions remain the direct API.
 
 ### Legacy draft elements (frozen)
 
