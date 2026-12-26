@@ -35,39 +35,42 @@ interface ChangeDetail<T> {
 /** Shared lifecycle for the light-DOM tag shell. */
 abstract class PrismMountElement extends HTMLElement {
   #unmount: Unmount | null = null;
-  #pending: ReturnType<typeof queueMicrotask> | null = null;
+  #pending = false;
+  #remountNeeded = false;
 
   connectedCallback(): void {
-    if (this.#unmount) return;
-    this.#mount();
+    this.#scheduleSync(false);
   }
 
   disconnectedCallback(): void {
-    // React 19 must not be synchronously unmounted while its render is still
-    // on the stack; defer to a microtask and only unmount if still detached.
-    if (this.#pending) return;
-    this.#pending = queueMicrotask(() => {
-      this.#pending = null;
-      if (this.isConnected) return;
-      this.#unmount?.();
-      this.#unmount = null;
-    });
+    // Defer cleanup to a microtask: React 19 must not unmount synchronously
+    // inside a render stack, and DOM moves may reconnect before it runs.
+    this.#scheduleSync(false);
   }
 
   attributeChangedCallback(): void {
-    if (!this.isConnected || !this.#unmount) return;
-    // Re-mount after the attribute has settled, never inside the current call.
+    if (!this.#unmount && !this.isConnected) return;
+    this.#scheduleSync(true);
+  }
+
+  #scheduleSync(remount: boolean): void {
+    this.#remountNeeded = this.#remountNeeded || remount;
     if (this.#pending) return;
-    this.#pending = queueMicrotask(() => {
-      this.#pending = null;
+    this.#pending = true;
+    queueMicrotask(() => {
+      this.#pending = false;
+      const shouldRemount = this.#remountNeeded;
+      this.#remountNeeded = false;
       if (!this.isConnected) {
         this.#unmount?.();
         this.#unmount = null;
         return;
       }
-      this.#unmount?.();
-      this.#unmount = null;
-      this.#mount();
+      if (!this.#unmount || shouldRemount) {
+        this.#unmount?.();
+        this.#unmount = null;
+        this.#mount();
+      }
     });
   }
 
