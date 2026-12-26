@@ -14,8 +14,8 @@ test('custom elements upgrade and render without React', async ({ page }) => {
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
   await page.goto('/vanilla-html/');
 
-  // 3 theme + 4 variants + 2 sizes + 1 dialog trigger + 2 dialog footer.
-  await expect(page.locator('prism-button')).toHaveCount(12);
+  // 4 theme + 4 variants + 2 sizes + 1 dialog trigger + 2 dialog footer.
+  await expect(page.locator('prism-button')).toHaveCount(13);
   const defined = await page.evaluate(() => ({
     button: !!customElements.get('prism-button'),
     dialog: !!customElements.get('prism-dialog'),

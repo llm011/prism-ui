@@ -17,7 +17,7 @@ function DialogContent({ title, description, children, footer, container }: Dial
   const theme = useOptionalTheme();
   return (
     <Primitive.Portal container={container}>
-      <Primitive.Backdrop className="prism-dialog-backdrop" />
+      <Primitive.Backdrop className="prism-dialog-backdrop" data-prism-theme={theme?.resolved} />
       <Primitive.Popup data-prism-theme={theme?.resolved} className="prism-dialog-popup prism-root prism-dialog__panel prism-edge">
         <header className="prism-dialog__header">
           <div>

@@ -6,11 +6,11 @@ Prism UI styles mature Base UI primitives, following the composition used by sha
 
 ## Preview
 
-The interactive catalog lives in this repository; from a checkout, run `npm ci && npm run playground`. The dark theme is charcoal with a muted gold accent; light uses a cool indigo accent.
+The interactive catalog lives in this repository; from a checkout, run `npm ci && npm run playground`. The dark theme is charcoal with a muted gold accent, light uses a cool indigo accent, and **棱镜 (Prism)** is an opt-in night-glass theme: indigo surfaces, layered translucent glass, an ambient aurora and a cyan→violet→amber refraction edge. System always resolves to light or dark.
 
-| Dark — charcoal & gold | Light — cool indigo |
-| --- | --- |
-| ![Component catalog in dark theme](assets/screenshots/catalog-dark.png) | ![Component catalog in light theme](assets/screenshots/catalog-light.png) |
+| Dark — charcoal & gold | Light — cool indigo | Prism — night glass |
+| --- | --- | --- |
+| ![Component catalog in dark theme](assets/screenshots/catalog-dark.png) | ![Component catalog in light theme](assets/screenshots/catalog-light.png) | ![Component catalog in prism theme](assets/screenshots/prism-catalog.png) |
 
 Composed overlays keep the same token scope through portals and focus management; selects, fields and menus share the same surfaces and edge language.
 
@@ -102,7 +102,7 @@ For Button only, import `mountButton` from `browser/button.js` and pass `{ label
 
 See [component coverage](COVERAGE.md) for the reference inventory and entry matrix. Base UI 1.10.0 is MIT. [Base Nova's registry](https://ui.shadcn.com/r/styles/base-nova/registry.json) is a composition reference; no registry implementation or assets are copied. Browser runtime notices (including React and the bundled transitive packages) are shipped in `dist/THIRD-PARTY-NOTICES.txt`.
 
-Load the shared stylesheet once. Use `ThemeProvider`/`useTheme` in React, or set `data-prism-theme="light"` or `"dark"` on the document in HTML. Remove that attribute to follow the OS; the dark palette is charcoal with a muted gold accent. The legacy `charcoal-gold` value is accepted and mapped to `dark`. Tokens use the `--prism-` prefix. Opaque content surfaces and meaningful text contrast take priority; the cool/warm edge is decorative and reduced under OS contrast/transparency preferences. The catalog's fictional workspace demonstrates wide/narrow layouts and compact spacing separately from theme.
+Load the shared stylesheet once. Use `ThemeProvider`/`useTheme` in React, or set `data-prism-theme="light"`, `"dark"` or `"prism"` on the document in HTML. Remove that attribute to follow the OS; the dark palette is charcoal with a muted gold accent, while `prism` (棱镜) is an explicit third theme that System never selects. The legacy `charcoal-gold` value is accepted and mapped to `dark`. Tokens use the `--prism-` prefix; `--prism-glass-*`, `--prism-control-surface*`, `--prism-backdrop-filter` and `--prism-app-aurora` are the prism-only layering tokens (they alias opaque surfaces / `none` in light and dark). Opaque content surfaces and meaningful text contrast take priority: prism text is chosen for AA on the opaque semantic surfaces, and glass collapses to those surfaces under `prefers-reduced-transparency` or `prefers-contrast: more` (also inside shadow roots via `:host-context`). The cool/warm edge is decorative and reduced under OS contrast/transparency preferences. The catalog's fictional workspace demonstrates wide/narrow layouts and compact spacing separately from theme.
 
 ```sh
 npm run playground

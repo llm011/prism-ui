@@ -22,8 +22,10 @@
 
 [data-prism-theme='dark'] .prism-root,
 [data-prism-theme='charcoal-gold'] .prism-root,
+[data-prism-theme='prism'] .prism-root,
 .prism-root[data-prism-theme='dark'],
-.prism-root[data-prism-theme='charcoal-gold'] {
+.prism-root[data-prism-theme='charcoal-gold'],
+.prism-root[data-prism-theme='prism'] {
   color-scheme: dark;
 }
 
@@ -48,16 +50,35 @@
   inset: 0 0 auto 0;
   height: 1px;
   border-radius: inherit;
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    var(--prism-edge-cool) 28%,
-    var(--prism-edge-warm) 72%,
-    transparent 100%
+  background: var(
+    --prism-edge-gradient,
+    linear-gradient(
+      90deg,
+      transparent 0%,
+      var(--prism-edge-cool) 28%,
+      var(--prism-edge-warm) 72%,
+      transparent 100%
+    )
   );
-  opacity: 0.55;
+  opacity: var(--prism-edge-opacity, 0.55);
   pointer-events: none;
   z-index: 1;
+}
+
+/*
+ * Glass sheen: a soft top-light that only appears in the prism theme, where
+ * `--prism-glass-sheen` is a gradient. Light/dark set it to `none`, so this
+ * rule changes nothing there. Negative z-index keeps it behind content while
+ * `isolation: isolate` on `.prism-edge` keeps it inside the surface.
+ */
+.prism-edge::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--prism-glass-sheen, none);
+  pointer-events: none;
+  z-index: -1;
 }
 
 /* -------------------------------------------------------------------------- */
@@ -65,7 +86,7 @@
 /* -------------------------------------------------------------------------- */
 
 .prism-button {
-  --_bg: var(--prism-surface-1);
+  --_bg: var(--prism-control-surface);
   --_fg: var(--prism-text-1);
   --_bd: var(--prism-border-2);
 
@@ -92,11 +113,11 @@
 }
 
 .prism-button:hover:not(:disabled) {
-  --_bg: var(--prism-surface-3);
+  --_bg: var(--prism-control-surface-hover);
 }
 
 .prism-button:active:not(:disabled) {
-  --_bg: var(--prism-surface-2);
+  --_bg: var(--prism-surface-3);
 }
 
 .prism-button:disabled {
@@ -165,12 +186,14 @@
 }
 
 .prism-dialog::backdrop {
-  background: rgb(15 20 28 / 0.45);
+  background: var(--prism-scrim, rgb(15 20 28 / 0.45));
 }
 
 .prism-dialog__panel {
-  background: var(--prism-surface-1);
-  border: 1px solid var(--prism-border-1);
+  background: var(--prism-glass-surface-strong, var(--prism-surface-1));
+  -webkit-backdrop-filter: var(--prism-backdrop-filter, none);
+  backdrop-filter: var(--prism-backdrop-filter, none);
+  border: 1px solid var(--prism-glass-border, var(--prism-border-1));
   border-radius: var(--prism-radius-lg);
   box-shadow: var(--prism-shadow-lg);
   color: var(--prism-text-1);
@@ -272,7 +295,40 @@
   }
 
   .prism-dialog::backdrop {
-    background: rgb(15 20 28 / 0.92);
+    background: var(--prism-scrim-strong, rgb(15 20 28 / 0.92));
+  }
+}
+
+/*
+ * The prism theme's glass is translucent by design. Under reduced
+ * transparency or high contrast it collapses to the opaque semantic surfaces
+ * (and drops backdrop filtering), so separation never depends on a
+ * see-through layer. Selectors cover the document theme, a themed `.prism-root`
+ * and a themed shadow root (:host-context, ignored by document sheets).
+ */
+@media (prefers-reduced-transparency: reduce) {
+  :root[data-prism-theme='prism'],
+  [data-prism-theme='prism'] .prism-root,
+  .prism-root[data-prism-theme='prism'] {
+    --prism-glass-surface: var(--prism-surface-1);
+    --prism-glass-surface-strong: var(--prism-surface-1);
+    --prism-glass-border: var(--prism-border-1);
+    --prism-control-surface: var(--prism-surface-1);
+    --prism-control-surface-hover: var(--prism-surface-3);
+    --prism-backdrop-filter: none;
+    --prism-glass-sheen: none;
+    --prism-app-aurora: none;
+    --prism-scrim: rgba(5, 8, 22, 0.92);
+  }
+
+  :host-context([data-prism-theme='prism']) .prism-root {
+    --prism-glass-surface: var(--prism-surface-1);
+    --prism-glass-surface-strong: var(--prism-surface-1);
+    --prism-glass-border: var(--prism-border-1);
+    --prism-control-surface: var(--prism-surface-1);
+    --prism-control-surface-hover: var(--prism-surface-3);
+    --prism-backdrop-filter: none;
+    --prism-glass-sheen: none;
   }
 }
 
@@ -288,7 +344,10 @@
   /* Strengthen the boundaries that carry meaning. */
   .prism-button,
   .prism-dialog__panel,
-  .prism-field__input {
+  .prism-field__input,
+  .prism-select-trigger,
+  .prism-select-popup,
+  .prism-float {
     border-color: var(--prism-text-1);
   }
 
@@ -301,17 +360,45 @@
   .prism-field__input:focus-visible {
     outline-width: 3px;
   }
+
+  /* High contrast: remove glass translucency, sheen and ambient aurora. */
+  :root[data-prism-theme='prism'],
+  [data-prism-theme='prism'] .prism-root,
+  .prism-root[data-prism-theme='prism'] {
+    --prism-glass-surface: var(--prism-surface-1);
+    --prism-glass-surface-strong: var(--prism-surface-1);
+    --prism-glass-border: var(--prism-border-1);
+    --prism-control-surface: var(--prism-surface-1);
+    --prism-control-surface-hover: var(--prism-surface-3);
+    --prism-backdrop-filter: none;
+    --prism-glass-sheen: none;
+    --prism-app-aurora: none;
+  }
+
+  :host-context([data-prism-theme='prism']) .prism-root {
+    --prism-glass-surface: var(--prism-surface-1);
+    --prism-glass-surface-strong: var(--prism-surface-1);
+    --prism-glass-border: var(--prism-border-1);
+    --prism-control-surface: var(--prism-surface-1);
+    --prism-backdrop-filter: none;
+    --prism-glass-sheen: none;
+  }
 }
 
 /* Forced colors: hand control to the OS. Keep layout, lose custom colours. */
 
 @media (forced-colors: active) {
   .prism-button,
-  .prism-dialog__panel {
+  .prism-dialog__panel,
+  .prism-dialog-popup,
+  .prism-select-popup,
+  .prism-float {
     background: Canvas;
     border-color: ButtonText;
     color: CanvasText;
     forced-color-adjust: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
 
   .prism-button[data-variant='primary'] {
@@ -319,7 +406,8 @@
     color: HighlightText;
   }
 
-  .prism-edge::before {
+  .prism-edge::before,
+  .prism-edge::after {
     display: none;
   }
 
@@ -411,7 +499,7 @@
 }
 
 .prism-field__input {
-  background: var(--prism-surface-1);
+  background: var(--prism-control-surface);
   border: 1px solid var(--prism-border-2);
   border-radius: var(--prism-radius-md);
   color: var(--prism-text-1);
@@ -420,7 +508,8 @@
   padding: 0 10px;
   transition:
     border-color var(--prism-motion-fast) var(--prism-motion-ease),
-    box-shadow var(--prism-motion-fast) var(--prism-motion-ease);
+    box-shadow var(--prism-motion-fast) var(--prism-motion-ease),
+    background-color var(--prism-motion-fast) var(--prism-motion-ease);
   width: 100%;
 }
 
@@ -478,18 +567,26 @@
 }
 
 /* Base UI owns interaction and the portal; Prism styles its visual layers. */
-.prism-dialog-backdrop { position: fixed; inset: 0; z-index: 100; background: rgb(15 20 28 / .45); }
-.prism-dialog-popup { position: fixed; z-index: 101; inset: 50% auto auto 50%; width: min(92vw, 30rem); transform: translate(-50%, -50%); transition: opacity var(--prism-motion-fast) var(--prism-motion-ease); }
+.prism-dialog-backdrop { position: fixed; inset: 0; z-index: 100; background: var(--prism-scrim, rgb(15 20 28 / .45)); }
+.prism-dialog-popup {
+  position: fixed; z-index: 101; inset: 50% auto auto 50%; width: min(92vw, 30rem);
+  transform: translate(-50%, -50%);
+  background: var(--prism-glass-surface-strong, var(--prism-surface-1));
+  -webkit-backdrop-filter: var(--prism-backdrop-filter, none);
+  backdrop-filter: var(--prism-backdrop-filter, none);
+  border-color: var(--prism-glass-border, var(--prism-border-1));
+  transition: opacity var(--prism-motion-fast) var(--prism-motion-ease);
+}
 .prism-dialog-popup[data-starting-style], .prism-dialog-popup[data-ending-style] { opacity: 0; }
 @media (prefers-reduced-motion: reduce) { .prism-dialog-popup { transition: none; } }
-@media (prefers-contrast: more), (prefers-reduced-transparency: reduce) { .prism-dialog-backdrop { background: rgb(15 20 28 / .92); } }
+@media (prefers-contrast: more), (prefers-reduced-transparency: reduce) { .prism-dialog-backdrop { background: var(--prism-scrim-strong, rgb(15 20 28 / .92)); } }
 
 /* Select: positioning, navigation and selection are owned by Base UI. */
 .prism-select-trigger {
   display: flex; align-items: center; justify-content: space-between; gap: .75rem;
   width: min(100%, 20rem); min-width: 0; min-height: 36px; padding: .375rem .625rem;
   border: 1px solid var(--prism-text-3); border-radius: var(--prism-radius-md);
-  background: var(--prism-surface-1); color: var(--prism-text-1); font: inherit; text-align: start;
+  background: var(--prism-control-surface); color: var(--prism-text-1); font: inherit; text-align: start;
 }
 .prism-select-value {
   min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
@@ -503,7 +600,10 @@
 .prism-select-popup {
   box-sizing: border-box; width: 100%; padding: .25rem;
   border: 1px solid var(--prism-text-3); border-radius: var(--prism-radius-md);
-  background: var(--prism-surface-1); box-shadow: var(--prism-shadow-lg);
+  background: var(--prism-glass-surface-strong, var(--prism-surface-1));
+  -webkit-backdrop-filter: var(--prism-backdrop-filter, none);
+  backdrop-filter: var(--prism-backdrop-filter, none);
+  box-shadow: var(--prism-shadow-lg);
 }
 .prism-select-list { max-height: min(16rem, max(0px, calc(var(--available-height, 100vh) - 10px))); overflow: auto; overscroll-behavior: contain; }
 .prism-select-item {
@@ -542,7 +642,10 @@
 .prism-float {
   max-width: min(18rem, calc(100vw - 16px), var(--available-width, 100vw));
   border: 1px solid var(--prism-border-2); border-radius: var(--prism-radius-md);
-  background: var(--prism-surface-1); box-shadow: var(--prism-shadow-lg);
+  background: var(--prism-glass-surface-strong, var(--prism-surface-1));
+  -webkit-backdrop-filter: var(--prism-backdrop-filter, none);
+  backdrop-filter: var(--prism-backdrop-filter, none);
+  box-shadow: var(--prism-shadow-lg);
   overflow-wrap: anywhere;
 }
 .prism-tooltip { padding: .375rem .625rem; font-size: var(--prism-type-size-sm); }

@@ -11,6 +11,11 @@
  *    `--prism-text-1`, ...). Raw palette values exist to define them.
  *  - Values are deliberately low-saturation. The "prism" idea shows up as a
  *    thin, cool-to-warm edge highlight, not as tinted surfaces.
+ *
+ * Three themes ship: `light`, the charcoal-gold `dark`, and the opt-in `prism`
+ * (棱镜) night-glass palette. `prism` is explicit only; System still resolves
+ * to light/dark. The prism theme adds layered translucent "glass" fills on top
+ * of opaque semantic surfaces, which remain the contrast guarantee.
  */
 
 /** Raw palette. Never referenced by components directly. */
@@ -48,7 +53,7 @@ const palette = {
   red600: '#a83f3e',
 } as const;
 
-export type ThemeName = 'light' | 'dark';
+export type ThemeName = 'light' | 'dark' | 'prism';
 
 /** Semantic token names. Components may only reference these. */
 export const semanticTokenNames = [
@@ -68,7 +73,16 @@ export const semanticTokenNames = [
   'border-1',
   'border-2',
   'edge-cool',
+  'edge-mid',
   'edge-warm',
+  // Layered glass surfaces (prism theme; opaque equivalents in light/dark)
+  'glass-surface',
+  'glass-surface-strong',
+  'glass-border',
+  'control-surface',
+  'control-surface-hover',
+  // Overlay veil
+  'scrim',
   // Interactive
   'accent',
   'accent-hover',
@@ -106,7 +120,17 @@ const light = {
   'border-1': palette.gray200,
   'border-2': palette.gray300,
   'edge-cool': palette.edgeCool,
+  'edge-mid': '#9aa8e6',
   'edge-warm': palette.edgeWarm,
+  // Light has no glass layering; the "glass" tokens resolve to the same
+  // opaque surfaces so a component can reference them in every theme.
+  'glass-surface': palette.gray0,
+  'glass-surface-strong': palette.gray0,
+  'glass-border': palette.gray200,
+  // Controls keep their exact pre-glass fills in light theme.
+  'control-surface': palette.gray0,
+  'control-surface-hover': palette.gray100,
+  'scrim': 'rgba(15, 20, 28, 0.45)',
   'accent': palette.indigo500,
   'accent-hover': palette.indigo600,
   'accent-active': palette.indigo700,
@@ -141,7 +165,18 @@ const dark = {
   'border-1': '#49413a',
   'border-2': '#8b7e70',
   'edge-cool': '#93877a',
+  'edge-mid': '#b3a184',
   'edge-warm': '#c6ad89',
+  // The charcoal-gold dark theme stays opaque; glass tokens alias its
+  // solid layers so the same component rules work in every theme.
+  'glass-surface': '#211e1a',
+  'glass-surface-strong': '#211e1a',
+  'glass-border': '#49413a',
+  // Controls keep their exact pre-glass fills in the charcoal theme.
+  'control-surface': '#211e1a',
+  'control-surface-hover': '#332e29',
+  // Keep the existing backdrop exactly as shipped for the charcoal theme.
+  'scrim': 'rgba(15, 20, 28, 0.45)',
   'accent': '#d3aa61',
   'accent-hover': '#e5bf7b',
   'accent-active': '#b99858',
@@ -159,7 +194,115 @@ const dark = {
   'focus-ring': '#dbc27f',
 } as const satisfies SemanticTokens;
 
-export const themes: Record<ThemeName, Readonly<SemanticTokens>> = { light, dark };
+// Prism (棱镜) — the third, opt-in theme. An original interpretation of the
+// "liquid glass / refraction" reference language: a deep indigo night,
+// layered translucent surfaces and a restrained cyan→violet→amber spectral
+// edge. Every text/control colour is chosen for contrast on the *opaque*
+// semantic surfaces; the glass fills below are a decorative layer that never
+// carries essential text on its own, and collapse to solid under
+// reduced-transparency/forced-colors fallbacks in prism.css.
+const prism = {
+  'surface-app': '#0a0e24',
+  'surface-1': '#151b3d',
+  'surface-2': '#1c2350',
+  'surface-3': '#272f63',
+  'surface-inverse': '#e9edff',
+  'text-1': '#eef1ff',
+  'text-2': '#b6c0e6',
+  'text-3': '#a8b2e2',
+  'text-inverse': '#151b3d',
+  'text-link': '#86dcff',
+  'border-1': '#333c72',
+  'border-2': '#8b95c9',
+  'edge-cool': '#67e8f9',
+  'edge-mid': '#a78bfa',
+  'edge-warm': '#f0b47a',
+  // Translucent indigo glass over the app background. At 72-88% alpha the
+  // composited result stays dark enough for all text tokens to keep AA.
+  'glass-surface': 'rgba(24, 30, 70, 0.72)',
+  'glass-surface-strong': 'rgba(30, 37, 84, 0.88)',
+  'glass-border': 'rgba(178, 190, 255, 0.28)',
+  // Translucent control fill; still dark enough at 66% alpha over the aurora.
+  'control-surface': 'rgba(28, 34, 74, 0.66)',
+  'control-surface-hover': 'rgba(44, 52, 104, 0.82)',
+  'scrim': 'rgba(5, 8, 22, 0.62)',
+  'accent': '#8b8cf5',
+  'accent-hover': '#a3a4ff',
+  'accent-active': '#7c7fe6',
+  'accent-contrast': '#12142f',
+  'accent-soft': '#262d61',
+  'accent-ring': '#b3b6ff',
+  'success': '#5fd3a0',
+  'success-soft': '#102c24',
+  'warning': '#f2c45c',
+  'warning-soft': '#312717',
+  'danger': '#ff8f98',
+  'danger-soft': '#381b25',
+  'info': '#86dcff',
+  'info-soft': '#10283f',
+  'focus-ring': '#b3b6ff',
+} as const satisfies SemanticTokens;
+
+export const themes: Record<ThemeName, Readonly<SemanticTokens>> = { light, dark, prism };
+
+/**
+ * Per-theme non-color effects. These are intentionally kept out of
+ * `SemanticTokens` (whose values are validated as colours) but are still
+ * generated into the same `data-prism-theme` blocks so the theme is the single
+ * source of truth. Components consume `--prism-glass-blur` /
+ * `--prism-glass-sheen` only when the theme asks for glass.
+ */
+const defaultEdgeGradient =
+  'linear-gradient(90deg, transparent 0%, var(--prism-edge-cool) 28%, var(--prism-edge-warm) 72%, transparent 100%)';
+
+export const themeEffects = {
+  light: {
+    'glass-sheen': 'none',
+    'app-aurora': 'none',
+    'backdrop-filter': 'none',
+    'edge-opacity': '0.55',
+    'edge-gradient': defaultEdgeGradient,
+    'shadow-lg': '0 12px 40px rgba(0, 0, 0, 0.22)',
+    // Reduced-transparency/contrast scrim. Kept identical to the historical
+    // hard-coded value so light renders unchanged.
+    'scrim-strong': 'rgb(15, 20, 28, 0.92)',
+  },
+  dark: {
+    'glass-sheen': 'none',
+    'app-aurora': 'none',
+    'backdrop-filter': 'none',
+    'edge-opacity': '0.55',
+    'edge-gradient': defaultEdgeGradient,
+    'shadow-lg': '0 12px 40px rgba(0, 0, 0, 0.22)',
+    'scrim-strong': 'rgb(15, 20, 28, 0.92)',
+  },
+  prism: {
+    // `none` in the other themes so no backdrop filtering is created unless
+    // the prism theme is active.
+    'backdrop-filter': 'blur(18px) saturate(1.25)',
+    // Specular top-light of a sheet of glass, masked to the top of a surface.
+    'glass-sheen':
+      'linear-gradient(160deg, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0.04) 30%, rgba(255,255,255,0) 58%)',
+    // Ambient night aurora behind the layered glass. Alpha stays low enough
+    // that translucent surfaces over it keep AA contrast; the base
+    // surface-app colour is painted underneath by the consuming rule.
+    'app-aurora': [
+      'radial-gradient(42rem 26rem at 12% -8%, rgba(86, 124, 255, 0.28), transparent 62%)',
+      'radial-gradient(38rem 24rem at 92% 4%, rgba(124, 92, 255, 0.24), transparent 60%)',
+      'radial-gradient(46rem 30rem at 78% 108%, rgba(46, 202, 224, 0.16), transparent 62%)',
+      'radial-gradient(30rem 20rem at 0% 100%, rgba(240, 180, 122, 0.10), transparent 60%)',
+    ].join(', '),
+    // Deeper indigo elevation for glass layers.
+    'shadow-lg': '0 18px 50px rgba(3, 6, 22, 0.55), 0 2px 10px rgba(3, 6, 22, 0.35)',
+    // Near-opaque night veil when transparency is reduced / contrast raised.
+    'scrim-strong': 'rgba(5, 8, 22, 0.92)',
+    // The signature refraction edge: a restrained cyan → violet → amber
+    // spectral line, slightly stronger than the other themes.
+    'edge-opacity': '0.8',
+    'edge-gradient':
+      'linear-gradient(90deg, transparent 0%, var(--prism-edge-cool) 22%, var(--prism-edge-mid) 50%, var(--prism-edge-warm) 78%, transparent 100%)',
+  },
+} as const satisfies Record<ThemeName, Readonly<Record<string, string>>>;
 
 /** Non-color tokens shared by all themes. */
 export const primitives = {

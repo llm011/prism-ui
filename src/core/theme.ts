@@ -6,8 +6,9 @@
  *   2. A stored preference in `localStorage` under `prism-ui.theme`.
  *   3. The OS `prefers-color-scheme`.
  *
- * The charcoal-gold palette is now the single dark theme, so the legacy
+ * The charcoal-gold palette is the single dark theme, so the legacy
  * `charcoal-gold` preference/attribute value is accepted and mapped to `dark`.
+ * `prism` (棱镜) is a third, opt-in palette; System never resolves to it.
  *
  * The kit never writes a class on `<html>`; it only sets its own attribute on
  * the element it was asked to theme. That keeps it from fighting a host's own
@@ -34,7 +35,7 @@ const isBrowser = typeof window !== 'undefined' && typeof document !== 'undefine
  * retired value is `charcoal-gold`, which is now the dark palette.
  */
 export function normalizeThemePreference(value: string | null | undefined): ThemePreference | null {
-  if (value === 'light' || value === 'dark' || value === 'system') return value;
+  if (value === 'light' || value === 'dark' || value === 'prism' || value === 'system') return value;
   if (value === 'charcoal-gold') return 'dark';
   return null;
 }

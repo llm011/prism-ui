@@ -52,6 +52,9 @@ test('dialog opens, traps focus, and returns focus to its trigger', async ({ pag
   const dialog = page.getByRole('dialog', { name: 'Rename workspace' });
   await expect(dialog).toBeVisible();
   await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+  // Base UI moves focus into the popup after it mounts; wait for that so the
+  // Tab cycle starts inside the trap instead of racing its initial focus.
+  await expect.poll(() => page.evaluate(() => !!document.activeElement?.closest('[role="dialog"]'))).toBe(true);
 
   const seen: string[] = [];
   for (let i = 0; i < 6; i++) {
