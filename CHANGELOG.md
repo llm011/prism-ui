@@ -1,8 +1,13 @@
 # Changelog
 
-## Unreleased
+All notable changes to `@llm011/prism-ui`. Entries are keyed by the released version; the version in `package.json` is the single source of truth and must equal the git tag `v<version>`.
 
-- Added React components with independent `/react/<name>` subpaths and the `/react` barrel: `Popover`, `AlertDialog`, `PreviewCard` (hover card), `RadioGroup`, `Slider`, `Toggle`, `ToggleGroup`, `Badge`, `Card`, `Alert`, `Spinner`, `Kbd` and `Separator`. All read the `--prism-*` semantic tokens in the light, dark and prism themes and keep the reduced-motion, reduced-transparency, high-contrast and forced-colors fallbacks.
+## 0.2.0 — 2026-12-26
+
+- Added the opt-in **Prism (棱镜)** night-glass theme (`data-prism-theme="prism"`, `ThemeProvider` preference `'prism'`). System never resolves to it. It layers translucent glass surfaces (`--prism-glass-*`, `--prism-control-surface*`), backdrop blur, an ambient aurora and a cyan→violet→amber spectral edge over an indigo palette; light and dark alias the glass tokens to their opaque surfaces.
+- Prism text and control colours are verified WCAG AA against the opaque semantic surfaces. `prefers-reduced-transparency` and `prefers-contrast: more` collapse prism glass to solid surfaces, including inside custom-element shadow roots via `:host-context`.
+- The React dialog backdrop receives the resolved theme attribute so its scrim token follows the portal theme.
+- Added 13 React components, each with an independent `/react/<name>` subpath and re-exported from the `/react` barrel: `Popover`, `AlertDialog`, `PreviewCard` (hover card), `RadioGroup`, `Slider`, `Toggle`, `ToggleGroup`, `Badge`, `Card`, `Alert`, `Spinner`, `Kbd` and `Separator`. All read the `--prism-*` semantic tokens in the light, dark and prism themes and keep the reduced-motion, reduced-transparency, high-contrast and forced-colors fallbacks.
 - Browser mounts now cover all 27 React components one-to-one: added `mountAccordion`, `mountAlert`, `mountAvatar`, `mountBadge`, `mountCard`, `mountCheckbox`, `mountDropdownMenu`, `mountInput`, `mountKbd`, `mountProgress`, `mountSeparator`, `mountSpinner`, `mountSwitch`, `mountTextField`, `mountTextarea` and `mountTooltip` with `/browser/<name>` exports. Prism now documents just two entry points — React and browser mounts — and the display components are used through `mount*` rather than a separate class-only route.
 - Added prebundled browser mounts: `mountSelect` (`/browser/select`, finally covering plain HTML Select), `mountTabs`, `mountPopover`, `mountAlertDialog`, `mountPreviewCard`, `mountRadioGroup`, `mountSlider`, `mountToggle`, `mountToggleGroup`. They need no npm, bundler or host React.
 - Added the Shadow-DOM-free light tag shell `/browser/elements`: `definePrismMountElements()` / `mountElements()` register idempotent `prism-x-*` custom elements that mount the same `mount*` functions into their own light DOM, observe their attributes, dispatch bubbling `prism-*` events and clean up React roots on disconnect.
@@ -22,10 +27,3 @@
 - Input, Textarea, Tooltip and Dropdown Menu, plus independent Switch and TextField imports.
 - Custom-element draft entries (`/elements`) retained for comparison.
 - Builds ship source maps for the React, elements and browser entries.
-
-## 0.1.0 — local trial, unreleased
-
-- Local trial iteration of the same draft; never published to npm.
-- Add the opt-in `prism` (棱镜) night-glass theme (`data-prism-theme="prism"`, ThemeProvider preference `'prism'`). System never resolves to it. It layers translucent glass surfaces (`--prism-glass-*`, `--prism-control-surface*`), backdrop blur, an ambient aurora and a cyan→violet→amber spectral edge over an indigo palette; light and dark alias the glass tokens to their opaque surfaces.
-- Prism text/control colours are verified WCAG AA against the opaque semantic surfaces. `prefers-reduced-transparency` and `prefers-contrast: more` collapse prism glass to solid surfaces, including inside custom-element shadow roots via `:host-context`.
-- The React dialog backdrop receives the resolved theme attribute so its scrim token follows the portal theme.

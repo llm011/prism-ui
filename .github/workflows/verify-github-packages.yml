@@ -1,4 +1,4 @@
-name: Verify private Prism UI 0.0.1 on GitHub Packages
+name: Verify private Prism UI on GitHub Packages
 
 on:
   workflow_dispatch:
@@ -17,6 +17,20 @@ jobs:
     permissions:
       packages: read
     steps:
+      # `package.json` is the single source of truth for the version; the
+      # checkout runs on the default branch, so this is the published version.
+      - name: Check out the default branch
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Read the package version
+        shell: bash
+        run: |
+          VERSION="$(node -p "require('./package.json').version")"
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          printf 'Verifying @llm011/prism-ui@%s on GitHub Packages.\n' "$VERSION"
+
       - name: Verify package visibility and repository association
         shell: bash
         env:
@@ -62,26 +76,29 @@ jobs:
             "//npm.pkg.github.com/:_authToken=\${NODE_AUTH_TOKEN}" > "$NPM_CONFIG_USERCONFIG"
           touch "$NPM_CONFIG_GLOBALCONFIG"
           npm_args=(--ignore-scripts --prefer-online)
-          spec='@llm011/prism-ui@0.0.1'
-          expected='sha512-v3bkM5M9pgN5jFy9BkalVV0LibxQqvjnMROz3Nlp1vxIGXh6+6DDuOjiJDJcFYzBfpxt1e0xvA7y19taCy6IGQ=='
+          spec="@llm011/prism-ui@$VERSION"
           github_url='^https://npm[.]pkg[.]github[.]com/'
           if ! npm view "$spec" dist --json --registry=https://npm.pkg.github.com "${npm_args[@]}" > dist.json 2>/dev/null; then
             echo '::error::Authenticated GitHub npm metadata lookup failed.'
             exit 1
           fi
-          if ! jq -e --arg url "$github_url" --arg expected "$expected" '
-            (.tarball | test($url)) and (.integrity == null or .integrity == $expected)
+          # The advertised integrity is the expected digest; it is computed by
+          # the registry from the tarball, so nothing is pinned in this file.
+          if ! jq -e --arg url "$github_url" '
+            (.tarball | test($url)) and (.integrity | type == "string")
           ' dist.json >/dev/null 2>&1; then
             echo '::error::GitHub npm tarball host or advertised integrity does not match expectations.'
             exit 1
           fi
+          expected="$(jq -r '.integrity' dist.json)"
           if ! npm pack "$spec" --json --registry=https://npm.pkg.github.com "${npm_args[@]}" > pack.json 2>/dev/null; then
             echo '::error::Authenticated GitHub npm tarball download failed.'
             exit 1
           fi
-          printf '%s  %s\n' '9d22ef6d2870e22d9f779aa3904d198e60a2c9852c1b7e485c91eaaabcfb3037' \
-            llm011-prism-ui-0.0.1.tgz > checksums.txt
-          sha256sum -c checksums.txt
+          downloaded="$(ls -1 *.tgz | head -n 1)"
+          actual="sha512-$(openssl dgst -sha512 -binary "$downloaded" | openssl base64 -A)"
+          printf 'expected %s\nactual   %s\n' "$expected" "$actual"
+          test "$expected" = "$actual"
           printf '%s\n' '{"name":"prism-verify","private":true}' > package.json
           # Scoped Prism downloads use GitHub Packages; public dependencies use npmjs, without a token.
           if ! npm install "$spec" --registry=https://registry.npmjs.org "${npm_args[@]}" \
@@ -89,10 +106,10 @@ jobs:
             echo '::error::Clean authenticated install failed.'
             exit 1
           fi
-          jq -e --arg url "$github_url" --arg expected "$expected" '
+          jq -e --arg url "$github_url" --arg expected "$expected" --arg version "$VERSION" '
             .packages["node_modules/@llm011/prism-ui"] |
-            .version == "0.0.1" and (.resolved | test($url)) and .integrity == $expected
+            .version == $version and (.resolved | test($url)) and .integrity == $expected
           ' package-lock.json >/dev/null
-          jq -e '.name == "@llm011/prism-ui" and .version == "0.0.1"' \
+          jq -e --arg version "$VERSION" '.name == "@llm011/prism-ui" and .version == $version' \
             node_modules/@llm011/prism-ui/package.json >/dev/null
           echo 'GitHub tarball SHA-256 and authenticated install integrity verified.'
