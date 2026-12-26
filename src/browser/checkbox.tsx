@@ -18,11 +18,13 @@ export function mountCheckbox(container: HTMLElement, options: BrowserCheckboxOp
   const root = createRoot(container);
   const { label, checked, indeterminate, defaultChecked, disabled, name, onCheckedChange } = options;
 
-  // Pass `checked` only when the caller owns the state. Base UI's Checkbox
-  // keeps the toggled state itself when the prop is omitted (the same way a
-  // native <input type="checkbox"> does); forwarding `undefined` would be the
-  // same as not passing it. A controlled caller updates `checked` from
-  // `onCheckedChange`, so it does not need local state here.
+  // Two paths, as with a native checkbox:
+  //   - `checked` defined  -> controlled: Base UI mirrors the prop and only
+  //     reports `onCheckedChange`; the host must update `checked` (that is
+  //     what makes a controlled checkbox stay in sync).
+  //   - `checked` omitted  -> uncontrolled: Base UI keeps the toggled state
+  //     itself, seeded by `defaultChecked`, so plain clicks just work.
+  // Both are the same prop split Base UI documents; no local state is needed.
   root.render(
     // The kit Checkbox.Root renders its own button[role=checkbox]; a wrapping
     // <label> gives the control its accessible name, as the catalog does.

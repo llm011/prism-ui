@@ -2,6 +2,13 @@ import { createRoot } from 'react-dom/client';
 import { useState } from 'react';
 import { Switch } from '../react/switch.js';
 
+/** Returned by `mountSwitch`: call it to unmount; `update` pushes new options. */
+export interface BrowserSwitchHandle {
+  (): void;
+  /** Replace options (for example a controlled `checked`) without re-mounting. */
+  update(next: Partial<BrowserSwitchOptions>): void;
+}
+
 export interface BrowserSwitchOptions {
   /** Text shown beside the switch. Required: a switch must always be labelled. */
   label: string;
@@ -17,9 +24,10 @@ export function mountSwitch(container: HTMLElement, options: BrowserSwitchOption
   const root = createRoot(container);
   let current = options;
 
-  // Pass `checked` only when the caller owns the state: the React Switch keeps
-  // its own state for `defaultChecked` when `checked` is omitted. A controlled
-  // host passes `checked` and pushes a new value through `update()`.
+  // `checked` defined => controlled: the value comes from the prop and the
+  // host pushes the next one from `onCheckedChange` (or `update()`); the
+  // switch never changes on its own. `checked` omitted => uncontrolled: the
+  // React Switch keeps its own state, seeded by `defaultChecked`.
   function Mounted() {
     return (
       <Switch
@@ -41,11 +49,11 @@ export function mountSwitch(container: HTMLElement, options: BrowserSwitchOption
 
   root.render(<Versioned />);
   const unmount = () => root.unmount();
-  return Object.assign(unmount, {
-    /** Replace options (for example a controlled `checked`) without re-mounting. */
+  const handle = Object.assign(unmount, {
     update(next: Partial<BrowserSwitchOptions>) {
       current = { ...current, ...next };
       bump?.();
     },
   });
+  return handle satisfies BrowserSwitchHandle;
 }

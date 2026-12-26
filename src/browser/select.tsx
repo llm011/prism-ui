@@ -8,6 +8,13 @@ export interface BrowserSelectItem {
   disabled?: boolean;
 }
 
+/** Returned by `mountSelect`: call it to unmount; `update` pushes new options. */
+export interface BrowserSelectHandle {
+  (): void;
+  /** Replace options (for example a controlled `value`) without re-mounting. */
+  update(next: Partial<BrowserSelectOptions>): void;
+}
+
 export interface BrowserSelectOptions {
   items: BrowserSelectItem[];
   name?: string;
@@ -61,11 +68,11 @@ export function mountSelect(container: HTMLElement, options: BrowserSelectOption
 
   root.render(<Versioned />);
   const unmount = () => root.unmount();
-  return Object.assign(unmount, {
-    /** Replace options (for example a controlled `value`) without re-mounting. */
+  const handle = Object.assign(unmount, {
     update(next: Partial<BrowserSelectOptions>) {
       current = { ...current, ...next };
       bump?.();
     },
   });
+  return handle satisfies BrowserSelectHandle;
 }
