@@ -15,6 +15,7 @@ All notable changes to `@llm011/prism-ui`. Entries are keyed by the released ver
 - `Badge`, `Card`, `Alert`, `Spinner`, `Kbd` and `Separator` are available as browser mounts (`mountBadge`, `mountCard`, `mountAlert`, `mountSpinner`, `mountKbd`, `mountSeparator`); the shared stylesheet classes they render remain internal styling.
 - `src/elements` (`<prism-button>` / `<prism-dialog>`) is marked as a frozen legacy draft: it stays exported for backward compatibility but receives no new components; the light tag shell uses the `prism-x-*` prefix so the names never collide.
 - The interactive catalog and a new static `/prism-tags/` example cover the new components in the light, dark and prism themes.
+- Fixed browser mount state bugs found by full Playwright E2E across all 27 components (`mountCheckbox` uncontrolled clicks, controlled `mountSwitch` value updates, and `mountSelect` controlled updates — `mountSwitch` and `mountSelect` now return handles with an `update()` method).
 
 ## 0.0.1 — initial public release
 
