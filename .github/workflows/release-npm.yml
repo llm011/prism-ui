@@ -140,19 +140,15 @@ jobs:
           npm publish --access public --registry="$NPM_REGISTRY" --tag latest 2>&1 | tee publish.log
           # The message below is what npm prints when the version went to the
           # stage queue instead of the live registry.
-          if grep -qiE 'being processed|staged|stage' publish.log; then
-            echo "NPM_PUBLISH_STAGED=true" >> "$GITHUB_ENV"
+          if grep -qi 'being processed' publish.log; then
             echo "npm accepted the upload into the staged-publishing queue."
           else
-            echo "NPM_PUBLISH_STAGED=false" >> "$GITHUB_ENV"
             echo "npm published directly."
           fi
 
       - name: Wait for the version to become available on the registry
         id: wait
         shell: bash
-        env:
-          REGISTRY: ${{ env.NPM_REGISTRY }}
         run: |
           # Staged publishing defers 2FA to a human maintainer: the version is
           # accepted immediately but only becomes visible on the registry after
@@ -163,7 +159,7 @@ jobs:
           state=missing
           while :; do
             set +e
-            visible="$(npm view "@llm011/prism-ui@$VERSION" version --registry="$REGISTRY" 2> view.err)"
+            visible="$(npm view "@llm011/prism-ui@$VERSION" version --registry="$NPM_REGISTRY" 2> view.err)"
             status=$?
             set -e
             if [[ $status -eq 0 && "$visible" == "$VERSION" ]]; then
