@@ -2,11 +2,29 @@ import { build } from 'esbuild';
 import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 
+// Browser entries are self-contained ESM bundles: React, React DOM and Base UI
+// are bundled so a static host needs no npm or bundler. Shared code is emitted
+// as flat `prism-chunk-*` files beside the entries (no `chunks/` subdirectory),
+// so copying every `.js` file next to each other is enough for single-level
+// static routes. Source maps are not emitted for these bundles.
 const result = await build({
-  entryPoints: { button: 'src/browser/button.tsx', dialog: 'src/browser/dialog.tsx' },
+  entryPoints: {
+    button: 'src/browser/button.tsx',
+    dialog: 'src/browser/dialog.tsx',
+    select: 'src/browser/select.tsx',
+    tabs: 'src/browser/tabs.tsx',
+    popover: 'src/browser/popover.tsx',
+    'alert-dialog': 'src/browser/alert-dialog.tsx',
+    'preview-card': 'src/browser/preview-card.tsx',
+    'radio-group': 'src/browser/radio-group.tsx',
+    slider: 'src/browser/slider.tsx',
+    toggle: 'src/browser/toggle.tsx',
+    'toggle-group': 'src/browser/toggle-group.tsx',
+    elements: 'src/browser/custom-elements.ts',
+  },
   bundle: true, format: 'esm', splitting: true, platform: 'browser', target: 'es2022',
-  minify: true, sourcemap: true, jsx: 'automatic', define: { 'process.env.NODE_ENV': '"production"' },
-  outdir: 'dist/browser', chunkNames: 'chunks/[name]-[hash]', legalComments: 'eof', metafile: true, write: false,
+  minify: true, sourcemap: false, jsx: 'automatic', define: { 'process.env.NODE_ENV': '"production"' },
+  outdir: 'dist/browser', chunkNames: 'prism-chunk-[hash]', legalComments: 'eof', metafile: true, write: false,
 });
 const packages = [...new Set(Object.keys(result.metafile.inputs).flatMap((path) => {
   const match = path.match(/^node_modules\/((?:@[^/]+\/)?[^/]+)\//);

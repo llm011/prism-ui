@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- Added React components with independent `/react/<name>` subpaths and the `/react` barrel: `Popover`, `AlertDialog`, `PreviewCard` (hover card), `RadioGroup`, `Slider`, `Toggle`, `ToggleGroup`, `Badge`, `Card`, `Alert`, `Spinner`, `Kbd` and `Separator`. All read the `--prism-*` semantic tokens in the light, dark and prism themes and keep the reduced-motion, reduced-transparency, high-contrast and forced-colors fallbacks.
+- Added prebundled browser mounts: `mountSelect` (`/browser/select`, finally covering plain HTML Select), `mountTabs`, `mountPopover`, `mountAlertDialog`, `mountPreviewCard`, `mountRadioGroup`, `mountSlider`, `mountToggle`, `mountToggleGroup`. They need no npm, bundler or host React.
+- Added the Shadow-DOM-free light tag shell `/browser/elements`: `definePrismMountElements()` / `mountElements()` register idempotent `prism-x-*` custom elements that mount the same `mount*` functions into their own light DOM, observe their attributes, dispatch bubbling `prism-*` events and clean up React roots on disconnect.
+- Browser ESM is now emitted as flat `prism-chunk-*.js` files beside the entries (no `chunks/` subdirectory) and without sourcemaps, so the `.js` files can be copied flat into a single-level static directory. All browser imports are same-directory relative specifiers; no bare imports remain.
+- `Badge`, `Card`, `Alert`, `Spinner`, `Kbd` and `Separator` are also usable as plain HTML classes with the shared stylesheet.
+- `src/elements` (`<prism-button>` / `<prism-dialog>`) is marked as a frozen legacy draft: it stays exported for backward compatibility but receives no new components; the light tag shell uses the `prism-x-*` prefix so the names never collide.
+- The interactive catalog and a new static `/prism-tags/` example cover the new components in the light, dark and prism themes.
+
 ## 0.0.1 — initial public release
 
 - First published release of `@llm011/prism-ui`.

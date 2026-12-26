@@ -78,11 +78,11 @@ export function ExportFormat() {
 }
 ```
 
-For a controlled field, pass `value` and `onValueChange` to `Select.Root`. Keep stable option values separate from visible labels. Use `Select.Content container` for a host-specific theme scope outside Prism's `ThemeProvider`. Select is currently React-only.
+For a controlled field, pass `value` and `onValueChange` to `Select.Root`. Keep stable option values separate from visible labels. Use `Select.Content container` for a host-specific theme scope outside Prism's `ThemeProvider`. For plain HTML, use `mountSelect` from `browser/select.js` (see below).
 
 ### Plain HTML, same tarball
 
-Copy **the whole** installed `dist/browser/` directory, including `chunks/`, and `dist/styles.css` to your static assets. Keep relative paths intact and serve over HTTP from the host's own origin (including when deployed below a URL prefix). No npm, bundler, React global, CDN or host React install is needed in the browser. The built modules contain a shared React runtime; two mounts import it from one URL. Load one stylesheet per document.
+Copy **the whole** installed `dist/browser/` directory and `dist/styles.css` to your static assets. All browser ESM files are flat and use same-directory relative imports (`./prism-chunk-*.js`); there is no `chunks/` subdirectory. Flat files can be copied side by side into any single-level static directory; keep relative paths intact and serve over HTTP from the host's own origin (including when deployed below a URL prefix). No npm, bundler, React global, CDN or host React install is needed in the browser. The built modules contain a shared React runtime chunk loaded once per page. Load one stylesheet per document.
 
 ```html
 <link rel="stylesheet" href="./prism/styles.css">
@@ -96,7 +96,99 @@ Copy **the whole** installed `dist/browser/` directory, including `chunks/`, and
 </script>
 ```
 
-For Button only, import `mountButton` from `browser/button.js` and pass `{ label: 'Save', variant: 'primary', onClick }`. Incremental migration can start with a single mounted control; never mount over host-owned children you intend to keep. The older `/elements` entry remains available for draft comparison; it is not the Base UI integration and should not be mixed into the same trial.
+For Button only, import `mountButton` from `browser/button.js` and pass `{ label: 'Save', variant: 'primary', onClick }`. Incremental migration can start with a single mounted control; never mount over host-owned children you intend to keep.
+
+#### Mount functions
+
+| Import (`browser/<name>.js`) | Export | Options |
+| --- | --- | --- |
+| `button` | `mountButton` | `{ label, variant, onClick }` |
+| `dialog` | `mountDialog` | `{ trigger, title, description, body, closeLabel, onOpenChange }` |
+| `select` | `mountSelect` | `{ items: [{ value, label, disabled? }], defaultValue, value, onValueChange, label?, placeholder?, name?, disabled? }` |
+| `tabs` | `mountTabs` | `{ items: [{ value, label, content?, disabled? }], defaultValue, value, ariaLabel?, onValueChange }` |
+| `popover` | `mountPopover` | `{ trigger, title, description, body, content, closeLabel, side, align, onOpenChange }` |
+| `alert-dialog` | `mountAlertDialog` | `{ trigger, title, description, body, confirmLabel, cancelLabel, tone, onConfirm, onOpenChange }` |
+| `preview-card` | `mountPreviewCard` | `{ trigger, href, title, description, body, content, delay, closeDelay, side, align }` |
+| `radio-group` | `mountRadioGroup` | `{ items: [{ value, label, disabled? }], defaultValue, value, ariaLabel?, name?, disabled?, onValueChange }` |
+| `slider` | `mountSlider` | `{ min, max, step, defaultValue, value, label, ariaLabel, disabled, onValueChange, onValueCommitted }` |
+| `toggle` | `mountToggle` | `{ label, defaultPressed, pressed, disabled, onPressedChange }` |
+| `toggle-group` | `mountToggleGroup` | `{ items: [{ value, label, disabled? }], defaultValue, value, multiple, disabled, orientation, ariaLabel, onValueChange }` |
+
+`mountSelect` returns an unmount function and reports the selected value as `onValueChange(value)`:
+
+```html
+<link rel="stylesheet" href="./prism/styles.css">
+<div id="format"></div>
+<script type="module">
+  import { mountSelect } from './prism/browser/select.js';
+  const unmount = mountSelect(document.querySelector('#format'), {
+    label: 'Export format', placeholder: 'Choose a format', defaultValue: 'csv',
+    items: [{ value: 'csv', label: 'CSV spreadsheet' }, { value: 'json', label: 'JSON archive' }],
+    onValueChange: (value) => console.log('selected', value),
+  });
+</script>
+```
+
+#### Light tag shell (`browser/elements.js`)
+
+`definePrismMountElements()` registers Shadow-DOM-free custom elements that mount the same `mount*` functions into their own light DOM, so the global stylesheet and themed portals apply directly. It is idempotent (already-defined tags are skipped); `mountElements()` registers and returns the helper. Use it from a plain module script:
+
+```html
+<script type="module">
+  import { definePrismMountElements } from './prism/browser/elements.js';
+  definePrismMountElements();
+</script>
+<prism-x-select name="format" label="Export format" default-value="csv"
+  items='[{"value":"csv","label":"CSV spreadsheet"},{"value":"json","label":"JSON archive"}]'></prism-x-select>
+<script type="module">
+  document.querySelector('prism-x-select').addEventListener('prism-change', (event) => {
+    console.log('selected', event.detail.value);
+  });
+</script>
+```
+
+Each tag observes its attributes (`items`, `label`, `placeholder`, `value`, `default-value`, `name`, `disabled`, …) and re-mounts when an observed attribute changes on a connected element. Callbacks are available both as JS properties (`el.onValueChange = ...`) and as bubbling `CustomEvent`s (`bubbles: true, composed: true`): `prism-change` (value/selection), `prism-open-change` (popover/alert-dialog open state), and `prism-pressed-change` (toggle). Never rely on mount calls inside the same synchronous stack as disconnect; the shell unmounts on a microtask after the element leaves the document.
+
+| Tag | Mount function | Events |
+| --- | --- | --- |
+| `<prism-x-select>` | `mountSelect` | `prism-change` (`detail.value: string`) |
+| `<prism-x-tabs>` | `mountTabs` | `prism-change` (`detail.value: string`) |
+| `<prism-x-popover>` | `mountPopover` | `prism-open-change` (`detail.value: boolean`) |
+| `<prism-x-alert-dialog>` | `mountAlertDialog` | `prism-open-change`; `onConfirm` |
+| `<prism-x-preview-card>` | `mountPreviewCard` | — |
+| `<prism-x-radio-group>` | `mountRadioGroup` | `prism-change` (`detail.value: string`) |
+| `<prism-x-slider>` | `mountSlider` | `prism-change` (`detail.value: number`) |
+| `<prism-x-toggle>` | `mountToggle` | `prism-pressed-change` (`detail.value: boolean`) |
+| `<prism-x-toggle-group>` | `mountToggleGroup` | `prism-change` (`detail.value: string[]`) |
+
+The older `/elements` entry remains available for draft comparison; it is **frozen**: `<prism-button>` and `<prism-dialog>` are Shadow-DOM Web Components, not the Base UI integration, and receive no new components. Do not mix them into the same trial or reuse their names (the light shell uses the `prism-x-*` prefix to avoid collisions).
+
+#### Plain HTML class-only components
+
+`Badge`, `Card`, `Alert`, `Spinner`, `Kbd` and `Separator` need no React runtime; style plain HTML with the shared stylesheet:
+
+```html
+<span class="prism-badge" data-variant="primary">New</span>
+<span class="prism-badge" data-variant="success">Saved</span>
+
+<section class="prism-card prism-edge">
+  <h3 class="prism-card__title">Sample workspace</h3>
+  <p class="prism-card__description">A raised glass surface.</p>
+  <div class="prism-card__content">Body content.</div>
+  <div class="prism-card__footer"><button class="prism-button">Open</button></div>
+</section>
+
+<div class="prism-alert" data-variant="warning" role="alert">
+  <h4 class="prism-alert__title">Check your input</h4>
+  <p class="prism-alert__description">Some fields still need attention.</p>
+</div>
+
+<span class="prism-spinner" data-size="md" role="status" aria-label="Loading"></span>
+<kbd class="prism-kbd">Ctrl</kbd>
+<div class="prism-separator" data-orientation="horizontal"></div>
+```
+
+Variants: badge `secondary|primary|success|warning|danger|outline`; alert `info|success|warning|danger`; spinner `sm|md|lg`; separator `horizontal|vertical`.
 
 ## Coverage and design
 
@@ -108,7 +200,7 @@ Load the shared stylesheet once. Use `ThemeProvider`/`useTheme` in React, or set
 npm run playground
 ```
 
-After `npm ci`, `npm run playground` builds and starts the existing catalog (no Storybook). If the preview server is already running, use `npm run build` to refresh its files. Open `/react-catalog/#select` to try Select. Choose **Dark** in the header for the charcoal-gold dark palette; **System** follows the OS light or dark preference (dark uses the same charcoal-gold palette). The Playground uses independently scrollable navigation and content on desktop, with a single horizontally scrollable row of component links on narrow screens. Tab to a link and press Enter to jump; URLs retain the section fragment. Open `/react-catalog/` for the interactive catalog, `/browser/?part=button` or `/browser/?part=dialog` for isolated browser loads, `/browser/` for both, and `/vanilla-html/` for the earlier draft. `npm run check:sizes` measures gzip transfer sizes. The React figures exclude host React/React DOM; browser figures include the shared runtime. CSS is reported separately.
+After `npm ci`, `npm run playground` builds and starts the existing catalog (no Storybook). If the preview server is already running, use `npm run build` to refresh its files. Open `/react-catalog/#select` to try Select. Choose **Dark** in the header for the charcoal-gold dark palette; **System** follows the OS light or dark preference (dark uses the same charcoal-gold palette). The Playground uses independently scrollable navigation and content on desktop, with a single horizontally scrollable row of component links on narrow screens. Tab to a link and press Enter to jump; URLs retain the section fragment. Open `/react-catalog/` for the interactive catalog, `/browser/?part=button`, `/browser/?part=dialog`, `/browser/?part=select` or `/browser/?part=tabs` for isolated browser loads, `/browser/` for all mounts, `/prism-tags/` for the pure-static light tag shell page (no bundler), and `/vanilla-html/` for the frozen earlier draft. `npm run check:sizes` measures gzip transfer sizes. The React figures exclude host React/React DOM; browser figures include the shared runtime. CSS is reported separately.
 
 The versioned npm package (`@llm011/prism-ui`) is the recommended path for React consumers who need dependency resolution and types; the prebundled static assets (`dist/browser/`, `dist/styles.css`) suit consumers who only need same-origin browser ESM. Published versions and integrity hashes are listed on the registry page.
 
@@ -119,3 +211,56 @@ MIT; see [LICENSE](LICENSE).
 ### Additional React controls
 
 Use `/react/input`, `/react/textarea`, `/react/switch`, `/react/text-field`, `/react/tooltip`, and `/react/dropdown-menu` for independent imports. Input and Textarea accept native React props; label them as you would a native control. Switch retains its `label`, `checked`, and `onCheckedChange` API. Tooltip and DropdownMenu use upstream `Root` and `Trigger render={...}`; place text or menu items inside `Content`, link tooltip descriptions with matching `Trigger aria-describedby` and `Content id`, and pass `container` when styling a custom portal scope. Load `styles.css` once.
+
+The catalog also ships these components. Each has an independent `/react/<name>` subpath and is exported from `/react`:
+
+| Component | React subpath | Notes |
+| --- | --- | --- |
+| `Popover` | `/react/popover` | `Root` / `Trigger` / `Content` (title, description, footer, `container`, `side`, `align`, `sideOffset=6`) / `Close` |
+| `AlertDialog` | `/react/alert-dialog` | `Root` / `Trigger` / `Content` (`title`, `description`, `footer`, `tone`, `container`) / `Cancel` / `Action` |
+| `PreviewCard` | `/react/preview-card` | Hover card: `Root` / `Trigger` (`delay=300`, `closeDelay=200`) / `Content` |
+| `RadioGroup` | `/react/radio-group` | `Root` (Base UI RadioGroup) / `Item` (`value`, `label`, `disabled`) |
+| `Slider` | `/react/slider` | `Root` / `Label` / `Value` / `Control` / `Track` / `Indicator` / `Thumb` |
+| `Toggle` | `/react/toggle` | Pressed state uses `data-pressed` (`pressed`, `defaultPressed`, `onPressedChange`) |
+| `ToggleGroup` | `/react/toggle-group` | `Root` (single or `multiple`) / `Item` (`value`) |
+| `Badge` | `/react/badge` | `variant`: `secondary` / `primary` / `success` / `warning` / `danger` / `outline` |
+| `Card` | `/react/card` | `Card.Header` / `Title` / `Description` / `Content` / `Footer`; `edge` adds the refraction hairline |
+| `Alert` | `/react/alert` | `variant`: `info` / `success` / `warning` / `danger`; `Alert.Title` / `Description` |
+| `Spinner` | `/react/spinner` | `size`: `sm` / `md` / `lg`; `label` (default "Loading"); honours `prefers-reduced-motion` |
+| `Kbd` | `/react/kbd` | Keyboard key styling for `<kbd>` |
+| `Separator` | `/react/separator` | `orientation`: `horizontal` (default) / `vertical` (Base UI Separator) |
+
+```tsx
+import { Popover, RadioGroup, Slider, Toggle, ToggleGroup } from '@llm011/prism-ui/react';
+import '@llm011/prism-ui/styles.css';
+
+export function Filters() {
+  return (
+    <>
+      <Popover>
+        <Popover.Trigger render={<button className="prism-button" />}>Filters</Popover.Trigger>
+        <Popover.Content title="Filters" description="Narrow the list.">
+          <RadioGroup.Root defaultValue="all" aria-label="Scope">
+            <RadioGroup.Item value="all" label="Everything" />
+            <RadioGroup.Item value="open" label="Open only" />
+          </RadioGroup.Root>
+        </Popover.Content>
+      </Popover>
+      <ToggleGroup.Root aria-label="Density">
+        <ToggleGroup.Item value="comfortable">Comfortable</ToggleGroup.Item>
+        <ToggleGroup.Item value="compact">Compact</ToggleGroup.Item>
+      </ToggleGroup.Root>
+      <Slider.Root defaultValue={40}>
+        <Slider.Label>Volume</Slider.Label>
+        <Slider.Value />
+        <Slider.Control>
+          <Slider.Track><Slider.Indicator /><Slider.Thumb aria-label="Volume" /></Slider.Track>
+        </Slider.Control>
+      </Slider.Root>
+      <Toggle>Bold</Toggle>
+    </>
+  );
+}
+```
+
+Overlay `Content` components accept `container` so a host that scopes tokens itself can keep the portal inside that scope. The `ThemeProvider` forwards its resolved theme to portal popups automatically. The `/elements` entry remains a **frozen draft** (Shadow-DOM custom elements, not Base UI); new plain-HTML work should use `/browser/*` mounts or the `prism-x-*` light tag shell described above.

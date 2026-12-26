@@ -1,6 +1,6 @@
 import { StrictMode, useEffect, useState, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { Accordion, Avatar, Button, Checkbox, Dialog, DropdownMenu, Input, Progress, Select, Textarea, Tooltip, Tabs, Switch, TextField, ThemeProvider, useTheme } from '../../src/react/index.js';
+import { Accordion, Alert, AlertDialog, Avatar, Badge, Button, Card, Checkbox, Dialog, DropdownMenu, Input, Kbd, Popover, PreviewCard, Progress, RadioGroup, Select, Separator, Slider, Spinner, Textarea, Tooltip, Tabs, Switch, TextField, ThemeProvider, Toggle, ToggleGroup, useTheme } from '../../src/react/index.js';
 
 const sections = [
   { id: 'button', group: 'Actions', name: 'Button' },
@@ -16,6 +16,19 @@ const sections = [
   { id: 'accordion', group: 'Layout', name: 'Accordion' },
   { id: 'avatar', group: 'Display', name: 'Avatar' },
   { id: 'progress', group: 'Feedback', name: 'Progress' },
+  { id: 'popover', group: 'Overlays', name: 'Popover' },
+  { id: 'alert-dialog', group: 'Overlays', name: 'Alert Dialog' },
+  { id: 'preview-card', group: 'Overlays', name: 'Preview Card' },
+  { id: 'radio-group', group: 'Forms', name: 'Radio Group' },
+  { id: 'slider', group: 'Forms', name: 'Slider' },
+  { id: 'toggle', group: 'Actions', name: 'Toggle' },
+  { id: 'toggle-group', group: 'Actions', name: 'Toggle Group' },
+  { id: 'alert', group: 'Feedback', name: 'Alert' },
+  { id: 'badge', group: 'Display', name: 'Badge' },
+  { id: 'card', group: 'Layout', name: 'Card' },
+  { id: 'spinner', group: 'Feedback', name: 'Spinner' },
+  { id: 'kbd', group: 'Display', name: 'Kbd' },
+  { id: 'separator', group: 'Layout', name: 'Separator' },
   { id: 'workspace', group: 'Examples', name: 'Workspace' },
 ] as const;
 
@@ -92,6 +105,10 @@ function Catalog() {
           <SelectDemo />
           <ControlsDemos />
           <MoreDemos />
+          <OverlayDemos />
+          <FormDemos />
+          <ActionDemos />
+          <DisplayDemos />
           </div>
         </main>
       </div>
@@ -286,4 +303,141 @@ function SelectDemo() {
       <Select.Trigger><Select.Value /></Select.Trigger>
     </Select.Root>
   </Demo>;
+}
+
+function OverlayDemos() {
+  const [popoverState, setPopoverState] = useState('Not opened yet');
+  return <>
+    <Demo id="popover" name="Popover" meta="<Popover><Popover.Trigger/><Popover.Content/></Popover>" column>
+      <Popover onOpenChange={(open) => setPopoverState(open ? 'Opened' : 'Closed')}>
+        <Popover.Trigger render={<Button />}>Show popover</Popover.Trigger>
+        <Popover.Content title="Popover title" description="Supporting text for the popover." footer={<Popover.Close>Close</Popover.Close>}>
+          <p style={{ margin: 0 }}>The popover keeps the theme scope inside its portal.</p>
+        </Popover.Content>
+      </Popover>
+      <p role="status" className="demo__status">{popoverState}</p>
+    </Demo>
+    <Demo id="alert-dialog" name="Alert Dialog" meta="<AlertDialog><AlertDialog.Content/></AlertDialog>" column>
+      <AlertDialog>
+        <AlertDialog.Trigger render={<Button variant="danger" />}>Delete workspace</AlertDialog.Trigger>
+        <AlertDialog.Content
+          title="Delete workspace?"
+          description="This removes the sample workspace. It cannot be undone."
+          tone="danger"
+          footer={<>
+            <AlertDialog.Cancel>Cancel</AlertDialog.Cancel>
+            <AlertDialog.Action>Delete</AlertDialog.Action>
+          </>}
+        >
+          This is a fictional workspace.
+        </AlertDialog.Content>
+      </AlertDialog>
+    </Demo>
+    <Demo id="preview-card" name="Preview Card" meta="<PreviewCard><PreviewCard.Trigger/><PreviewCard.Content/></PreviewCard>" column>
+      <span>Aurora workspace — <PreviewCard>
+        <PreviewCard.Trigger href="#preview-card">hover for details</PreviewCard.Trigger>
+        <PreviewCard.Content>
+          <p className="prism-preview-card__title">Aurora workspace</p>
+          <p className="prism-preview-card__description">A fictional workspace used by the catalog.</p>
+        </PreviewCard.Content>
+      </PreviewCard></span>
+    </Demo>
+  </>;
+}
+
+function FormDemos() {
+  const [format, setFormat] = useState('json');
+  const [volume, setVolume] = useState(40);
+  return <>
+    <Demo id="radio-group" name="Radio Group" meta="Base UI RadioGroup" column>
+      <RadioGroup.Root name="sample-format" value={format} onValueChange={(value) => setFormat(String(value))} aria-label="Sample format">
+        <RadioGroup.Item value="csv" label="CSV spreadsheet" />
+        <RadioGroup.Item value="json" label="JSON archive" />
+        <RadioGroup.Item value="legacy" label="Legacy format (unavailable)" disabled />
+      </RadioGroup.Root>
+      <p role="status" className="demo__status">Selected: {format}</p>
+    </Demo>
+    <Demo id="slider" name="Slider" meta="Base UI Slider" column>
+      <Slider.Root value={volume} onValueChange={(value) => setVolume(Array.isArray(value) ? value[0]! : value)}>
+        <Slider.Label>Volume</Slider.Label>
+        <Slider.Value />
+        <Slider.Control>
+          <Slider.Track>
+            <Slider.Indicator />
+            <Slider.Thumb aria-label="Volume" />
+          </Slider.Track>
+        </Slider.Control>
+      </Slider.Root>
+      <p role="status" className="demo__status">Volume: {volume}</p>
+    </Demo>
+  </>;
+}
+
+function ActionDemos() {
+  const [bold, setBold] = useState(false);
+  const [view, setView] = useState(['list']);
+  return <>
+    <Demo id="toggle" name="Toggle" meta="Base UI Toggle">
+      <Toggle pressed={bold} onPressedChange={setBold}>Bold</Toggle>
+      <Toggle>Italic</Toggle>
+      <Toggle disabled>Link</Toggle>
+      <p role="status" className="demo__status">Bold: {bold ? 'on' : 'off'}</p>
+    </Demo>
+    <Demo id="toggle-group" name="Toggle Group" meta="Base UI ToggleGroup">
+      <ToggleGroup.Root multiple value={view} onValueChange={(next) => setView(next)} aria-label="Sample views">
+        <ToggleGroup.Item value="list">List</ToggleGroup.Item>
+        <ToggleGroup.Item value="grid">Grid</ToggleGroup.Item>
+        <ToggleGroup.Item value="timeline">Timeline</ToggleGroup.Item>
+      </ToggleGroup.Root>
+      <p role="status" className="demo__status">Views: {view.join(', ') || 'none'}</p>
+    </Demo>
+  </>;
+}
+
+function DisplayDemos() {
+  return <>
+    <Demo id="alert" name="Alert" meta="<Alert variant>" column>
+      <Alert variant="info"><Alert.Title>Heads up</Alert.Title><Alert.Description>Updates are queued locally until you reconnect.</Alert.Description></Alert>
+      <Alert variant="success"><Alert.Title>Saved</Alert.Title><Alert.Description>The workspace settings were stored.</Alert.Description></Alert>
+      <Alert variant="warning"><Alert.Title>Check your input</Alert.Title><Alert.Description>Some fields still need attention.</Alert.Description></Alert>
+      <Alert variant="danger"><Alert.Title>Sync failed</Alert.Title><Alert.Description>We could not reach the sample service.</Alert.Description></Alert>
+    </Demo>
+    <Demo id="badge" name="Badge" meta="<Badge variant>">
+      <Badge>Secondary</Badge>
+      <Badge variant="primary">Primary</Badge>
+      <Badge variant="success">Success</Badge>
+      <Badge variant="warning">Warning</Badge>
+      <Badge variant="danger">Danger</Badge>
+      <Badge variant="outline">Outline</Badge>
+    </Demo>
+    <Demo id="card" name="Card" meta="<Card><Card.Header/><Card.Content/><Card.Footer/></Card>" column>
+      <Card style={{ width: 'min(100%, 22rem)' }}>
+        <Card.Header>
+          <Card.Title>Sample workspace</Card.Title>
+          <Card.Description>A raised glass surface for related content.</Card.Description>
+        </Card.Header>
+        <Card.Content>Cards group a small summary with its actions.</Card.Content>
+        <Card.Footer>
+          <Button size="sm">Dismiss</Button>
+          <Button size="sm" variant="primary">Open</Button>
+        </Card.Footer>
+      </Card>
+    </Demo>
+    <Demo id="spinner" name="Spinner" meta="<Spinner size>" note="Uses prefers-reduced-motion.">
+      <Spinner size="sm" label="Loading small" />
+      <Spinner label="Loading" />
+      <Spinner size="lg" label="Loading large" />
+    </Demo>
+    <Demo id="kbd" name="Kbd" meta="<Kbd>">
+      <span>Press <Kbd>Ctrl</Kbd> + <Kbd>K</Kbd> to search.</span>
+    </Demo>
+    <Demo id="separator" name="Separator" meta="<Separator orientation>" column>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', minHeight: '2rem' }}>
+        <span>Left</span>
+        <Separator orientation="vertical" />
+        <span>Right</span>
+      </div>
+      <Separator />
+    </Demo>
+  </>;
 }

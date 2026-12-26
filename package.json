@@ -102,7 +102,69 @@
     "./react/dropdown-menu": {
       "types": "./dist/react/dropdown-menu.d.ts",
       "import": "./dist/react/dropdown-menu.js"
-    }
+    },
+    "./react/popover": {
+      "types": "./dist/react/popover.d.ts",
+      "import": "./dist/react/popover.js"
+    },
+    "./react/alert-dialog": {
+      "types": "./dist/react/alert-dialog.d.ts",
+      "import": "./dist/react/alert-dialog.js"
+    },
+    "./react/preview-card": {
+      "types": "./dist/react/preview-card.d.ts",
+      "import": "./dist/react/preview-card.js"
+    },
+    "./react/radio-group": {
+      "types": "./dist/react/radio-group.d.ts",
+      "import": "./dist/react/radio-group.js"
+    },
+    "./react/slider": {
+      "types": "./dist/react/slider.d.ts",
+      "import": "./dist/react/slider.js"
+    },
+    "./react/toggle": {
+      "types": "./dist/react/toggle.d.ts",
+      "import": "./dist/react/toggle.js"
+    },
+    "./react/toggle-group": {
+      "types": "./dist/react/toggle-group.d.ts",
+      "import": "./dist/react/toggle-group.js"
+    },
+    "./react/badge": {
+      "types": "./dist/react/badge.d.ts",
+      "import": "./dist/react/badge.js"
+    },
+    "./react/card": {
+      "types": "./dist/react/card.d.ts",
+      "import": "./dist/react/card.js"
+    },
+    "./react/spinner": {
+      "types": "./dist/react/spinner.d.ts",
+      "import": "./dist/react/spinner.js"
+    },
+    "./react/alert": {
+      "types": "./dist/react/alert.d.ts",
+      "import": "./dist/react/alert.js"
+    },
+    "./react/kbd": {
+      "types": "./dist/react/kbd.d.ts",
+      "import": "./dist/react/kbd.js"
+    },
+    "./react/separator": {
+      "types": "./dist/react/separator.d.ts",
+      "import": "./dist/react/separator.js"
+    },
+    "./browser/popover": "./dist/browser/popover.js",
+    "./browser/alert-dialog": "./dist/browser/alert-dialog.js",
+    "./browser/preview-card": "./dist/browser/preview-card.js",
+    "./browser/radio-group": "./dist/browser/radio-group.js",
+    "./browser/slider": "./dist/browser/slider.js",
+    "./browser/toggle": "./dist/browser/toggle.js",
+    "./browser/toggle-group": "./dist/browser/toggle-group.js",
+    "./browser/tabs": "./dist/browser/tabs.js",
+    "./browser/select": "./dist/browser/select.js",
+    "./browser/elements": "./dist/browser/elements.js"
   },
   "main": "./dist/react/index.js",
   "module": "./dist/react/index.js",

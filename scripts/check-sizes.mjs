@@ -17,19 +17,36 @@ const browser = (part) => {
   visit(resolve(`dist/browser/${part}.js`));
   return files;
 };
-const button = browser('button');
-const dialog = browser('dialog');
-const shared = [...button].filter((f) => dialog.has(f));
-if (!shared.length || [...button].some((f) => f.endsWith('/dialog.js')) || [...dialog].some((f) => f.endsWith('/button.js'))) {
-  throw new Error('Browser entries must share a runtime without importing each other');
+const parts = ['button', 'dialog'];
+const closures = Object.fromEntries(parts.map((part) => [part, browser(part)]));
+const shared = [...closures.button].filter((f) => closures.dialog.has(f));
+if (!shared.length) throw new Error('Browser entries must share a runtime chunk');
+// Every component entry must stay independent of the other component entries:
+// none may pull in another entry's file. The aggregate `elements` entry is the
+// one exception; it is allowed to import the mount entries.
+for (const part of parts) {
+  for (const other of parts) {
+    if (part !== other && [...closures[part]].some((f) => f.endsWith(`/${other}.js`))) {
+      throw new Error(`Browser entry ${part} must not import ${other}`);
+    }
+  }
+}
+for (const part of ['select', 'tabs', 'popover', 'alert-dialog', 'preview-card', 'radio-group', 'slider', 'toggle', 'toggle-group']) {
+  const closure = browser(part);
+  for (const other of [...parts, 'select', 'tabs', 'popover', 'alert-dialog', 'preview-card', 'radio-group', 'slider', 'toggle', 'toggle-group']) {
+    if (other !== part && [...closure].some((f) => f.endsWith(`/${other}.js`))) {
+      throw new Error(`Browser entry ${part} must not import ${other}`);
+    }
+  }
 }
 const sum = (files) => [...files].reduce((n, file) => n + gzip(read(file)), 0);
 console.log(`Shared stylesheet: ${gzip(read('dist/styles.css'))} B gzip; browser shared JS: ${sum(shared)} B gzip`);
-for (const parts of [['button'], ['dialog'], ['button', 'dialog']]) {
-  const code = parts.map((part) => `export { ${part === 'button' ? 'Button' : 'Dialog'} } from '@llm011/prism-ui/react/${part}';`).join('\n');
+const reactExport = { button: 'Button', dialog: 'Dialog', select: 'Select', tabs: 'Tabs', popover: 'Popover', 'alert-dialog': 'AlertDialog', 'preview-card': 'PreviewCard', 'radio-group': 'RadioGroup', slider: 'Slider', toggle: 'Toggle', 'toggle-group': 'ToggleGroup' };
+for (const list of [['button'], ['dialog'], ['select'], ['tabs'], ['popover'], ['button', 'dialog']]) {
+  const code = list.map((part) => `export { ${reactExport[part]} } from '@llm011/prism-ui/react/${part}';`).join('\n');
   const react = await build({ stdin: { contents: code, resolveDir: process.cwd() }, write: false,
     bundle: true, minify: true, format: 'esm', external: ['react', 'react-dom'],
     define: { 'process.env.NODE_ENV': '"production"' } });
-  const closure = new Set(parts.flatMap((part) => [...browser(part)]));
-  console.log(`${parts.join('+')}: React host ${gzip(react.outputFiles[0].contents)} B; browser ${sum(closure)} B total (${sum(closure) - sum(shared)} B component-only)`);
+  const closure = new Set(list.flatMap((part) => [...browser(part)]));
+  console.log(`${list.join('+')}: React host ${gzip(react.outputFiles[0].contents)} B; browser ${sum(closure)} B total (${sum(closure) - sum(shared)} B component-only)`);
 }
