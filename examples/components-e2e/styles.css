@@ -1,0 +1,8 @@
+/* Minimal harness styles for the component E2E page. The library stylesheet
+   (dist/styles.css) is copied next to this page by the build; this file only
+   adds page-level layout that no component owns. */
+body { margin: 0; }
+main { box-sizing: border-box; }
+h1 { font-size: 1.5rem; }
+h2 { font-size: 1rem; margin: 0 0 .5rem; }
+output, #unmounted-result { display: block; font-size: .875rem; color: var(--prism-text-2); min-height: 1.25rem; }

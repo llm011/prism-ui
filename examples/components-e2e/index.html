@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Prism UI · component E2E (browser mounts)</title>
+  <link rel="stylesheet" href="./styles.css">
+  <style>
+    body { background-color: var(--prism-surface-app); background-image: var(--prism-app-aurora, none); background-repeat: no-repeat; background-size: 100% 100%; color: var(--prism-text-1); font-family: var(--prism-font-sans); margin: 0; }
+    main.prism-root { min-height: 100vh; }
+    [data-case] { padding: .75rem; border: 1px solid var(--prism-border-2); border-radius: var(--prism-radius-lg); margin: .75rem 0; min-width: 14rem; }
+    .row { display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-start; }
+  </style>
+</head>
+<body>
+<main class="prism-root" style="max-width:64rem;margin:2rem auto;padding:1rem">
+  <h1>Prism UI · component E2E (browser mounts)</h1>
+  <p>Every case mounts a component through its <code>mount*</code> function from the built browser ESM.</p>
+  <div class="row">
+    <section data-case="button"><h2>Button</h2><div id="button"></div><output id="button-out"></output></section>
+    <section data-case="toggle"><h2>Toggle</h2><div id="toggle"></div><output id="toggle-out"></output></section>
+    <section data-case="toggle-group"><h2>Toggle Group</h2><div id="toggle-group"></div><output id="toggle-group-out"></output></section>
+  </div>
+  <div class="row">
+    <section data-case="switch"><h2>Switch</h2>
+      <div id="switch"></div><output id="switch-out"></output>
+      <div id="switch-disabled"></div><output id="switch-disabled-out"></output>
+      <div id="switch-reactive"></div><output id="switch-reactive-out"></output>
+      <p><button id="switch-force" type="button">Force on</button></p>
+    </section>
+    <section data-case="checkbox"><h2>Checkbox</h2>
+      <div class="prism-inline" id="checkbox"></div><output id="checkbox-out"></output>
+      <div class="prism-inline" id="checkbox-indeterminate"></div><output id="checkbox-indeterminate-out"></output>
+      <div class="prism-inline" id="checkbox-disabled"></div><output id="checkbox-disabled-out"></output>
+    </section>
+    <section data-case="select"><h2>Select</h2>
+      <div id="select"></div><output id="select-out"></output>
+      <div id="select-disabled"></div><output id="select-disabled-out"></output>
+      <div id="select-controlled"></div><output id="select-controlled-out"></output>
+      <p><button id="select-force" type="button">Reset to csv</button></p>
+    </section>
+  </div>
+  <div class="row">
+    <section data-case="dialog"><h2>Dialog</h2><div id="dialog"></div><output id="dialog-out"></output></section>
+    <section data-case="alert-dialog"><h2>Alert Dialog</h2><div id="alert-dialog"></div><output id="alert-dialog-out"></output></section>
+  </div>
+  <div class="row">
+    <section data-case="tabs"><h2>Tabs</h2><div id="tabs"></div><output id="tabs-out"></output></section>
+    <section data-case="accordion"><h2>Accordion</h2><div id="accordion"></div><output id="accordion-out"></output>
+      <div id="accordion-multiple"></div><output id="accordion-multiple-out"></output></section>
+  </div>
+  <div class="row">
+    <section data-case="tooltip"><h2>Tooltip</h2><div id="tooltip"></div></section>
+    <section data-case="preview-card"><h2>Preview Card</h2><div id="preview-card"></div></section>
+    <section data-case="popover"><h2>Popover</h2><div id="popover"></div><output id="popover-out"></output></section>
+  </div>
+  <div class="row">
+    <section data-case="dropdown-menu"><h2>Dropdown Menu</h2><div id="dropdown-menu"></div><output id="dropdown-menu-out"></output></section>
+    <section data-case="radio-group"><h2>Radio Group</h2><div id="radio-group"></div><output id="radio-group-out"></output>
+      <div id="radio-group-disabled"></div></section>
+    <section data-case="slider"><h2>Slider</h2><div id="slider"></div><output id="slider-out"></output></section>
+  </div>
+  <div class="row">
+    <section data-case="input"><h2>Input</h2><div id="input"></div><output id="input-out"></output></section>
+    <section data-case="textarea"><h2>Textarea</h2><div id="textarea"></div><output id="textarea-out"></output></section>
+    <section data-case="text-field"><h2>Text Field</h2><div id="text-field"></div><output id="text-field-out"></output></section>
+  </div>
+  <div class="row">
+    <section data-case="avatar"><h2>Avatar</h2><div id="avatar-broken"></div><div id="avatar-ok"></div></section>
+    <section data-case="progress"><h2>Progress</h2><div id="progress"></div></section>
+    <section data-case="display"><h2>Display</h2>
+      <div id="badge"></div>
+      <div id="card"></div>
+      <div id="alert"></div>
+      <div id="spinner"></div>
+      <div id="kbd"></div>
+      <div id="separator"></div>
+    </section>
+  </div>
+  <p id="unmounted-result" role="status"></p>
+</main>
+<script type="module">
+  import { mountButton } from './components/button.js';
+  import { mountToggle } from './components/toggle.js';
+  import { mountToggleGroup } from './components/toggle-group.js';
+  import { mountSwitch } from './components/switch.js';
+  import { mountCheckbox } from './components/checkbox.js';
+  import { mountSelect } from './components/select.js';
+  import { mountDialog } from './components/dialog.js';
+  import { mountAlertDialog } from './components/alert-dialog.js';
+  import { mountTabs } from './components/tabs.js';
+  import { mountAccordion } from './components/accordion.js';
+  import { mountTooltip } from './components/tooltip.js';
+  import { mountPreviewCard } from './components/preview-card.js';
+  import { mountPopover } from './components/popover.js';
+  import { mountDropdownMenu } from './components/dropdown-menu.js';
+  import { mountRadioGroup } from './components/radio-group.js';
+  import { mountSlider } from './components/slider.js';
+  import { mountInput } from './components/input.js';
+  import { mountTextarea } from './components/textarea.js';
+  import { mountTextField } from './components/text-field.js';
+  import { mountAvatar } from './components/avatar.js';
+  import { mountProgress } from './components/progress.js';
+  import { mountBadge } from './components/badge.js';
+  import { mountCard } from './components/card.js';
+  import { mountAlert } from './components/alert.js';
+  import { mountSpinner } from './components/spinner.js';
+  import { mountKbd } from './components/kbd.js';
+  import { mountSeparator } from './components/separator.js';
+
+  // `?theme=prism` (or light/dark) sets the document theme before any mount.
+  const theme = new URLSearchParams(location.search).get('theme');
+  if (theme === 'light' || theme === 'dark' || theme === 'prism') document.documentElement.dataset.prismTheme = theme;
+
+  const out = (id, text) => { document.getElementById(id).textContent = text; };
+  const log = [];
+  window.__log = log;
+  const record = (entry) => { log.push(entry); };
+
+  // --- Button -----------------------------------------------------------------
+  mountButton(document.getElementById('button'), {
+    label: 'Save',
+    variant: 'primary',
+    onClick: () => { record('button:click'); out('button-out', `Clicks: ${log.filter((e) => e === 'button:click').length}`); },
+  });
+
+  // --- Toggle -----------------------------------------------------------------
+  mountToggle(document.getElementById('toggle'), {
+    label: 'Bold',
+    onPressedChange: (pressed) => { record(`toggle:${pressed}`); out('toggle-out', `Bold: ${pressed}`); },
+  });
+
+  // --- Toggle Group -----------------------------------------------------------
+  mountToggleGroup(document.getElementById('toggle-group'), {
+    ariaLabel: 'Views',
+    defaultValue: ['list'],
+    multiple: true,
+    items: [
+      { value: 'list', label: 'List' },
+      { value: 'grid', label: 'Grid' },
+      { value: 'timeline', label: 'Timeline' },
+      { value: 'locked', label: 'Locked', disabled: true },
+    ],
+    onValueChange: (value) => { record(`toggle-group:${value.join(',')}`); out('toggle-group-out', `Views: ${value.join(',') || 'none'}`); },
+  });
+
+  // --- Switch -----------------------------------------------------------------
+  mountSwitch(document.getElementById('switch'), {
+    label: 'Auto-sync',
+    defaultChecked: false,
+    onCheckedChange: (checked) => { record(`switch:${checked}`); out('switch-out', `Auto-sync: ${checked}`); },
+  });
+  mountSwitch(document.getElementById('switch-disabled'), {
+    label: 'Locked switch',
+    defaultChecked: true,
+    disabled: true,
+    onCheckedChange: (checked) => { record(`switch-disabled:${checked}`); out('switch-disabled-out', `Locked: ${checked}`); },
+  });
+
+  // A controlled switch: an external owner owns the value and pushes it back
+  // through `update()` (the imperative way a host without React would do it).
+  let reactiveChecked = false;
+  let reactiveHandle;
+  const mountReactive = () => mountSwitch(document.getElementById('switch-reactive'), {
+    label: 'Reactive switch',
+    checked: reactiveChecked,
+    onCheckedChange: (checked) => {
+      reactiveChecked = checked;
+      record(`switch-reactive:${checked}`);
+      out('switch-reactive-out', `Reactive: ${checked}`);
+      reactiveHandle.update({ checked: reactiveChecked });
+    },
+  });
+  reactiveHandle = mountReactive();
+  document.getElementById('switch-force').addEventListener('click', () => {
+    reactiveChecked = true;
+    reactiveHandle.update({ checked: reactiveChecked });
+    out('switch-reactive-out', `Reactive: ${reactiveChecked}`);
+  });
+
+  // --- Checkbox ---------------------------------------------------------------
+  mountCheckbox(document.getElementById('checkbox'), {
+    label: 'Include archived items',
+    onCheckedChange: (checked) => { record(`checkbox:${checked}`); out('checkbox-out', `Archived: ${checked}`); },
+  });
+  mountCheckbox(document.getElementById('checkbox-indeterminate'), {
+    label: 'Indeterminate item',
+    indeterminate: true,
+    onCheckedChange: (checked) => { record(`checkbox-indeterminate:${checked}`); out('checkbox-indeterminate-out', `Indeterminate: ${checked}`); },
+  });
+  mountCheckbox(document.getElementById('checkbox-disabled'), {
+    label: 'Disabled item',
+    disabled: true,
+    onCheckedChange: (checked) => { record(`checkbox-disabled:${checked}`); out('checkbox-disabled-out', `Disabled: ${checked}`); },
+  });
+
+  // --- Select -----------------------------------------------------------------
+  const selectItems = [
+    { value: 'csv', label: 'CSV spreadsheet' },
+    { value: 'json', label: 'JSON archive' },
+    { value: 'legacy', label: 'Legacy format (unavailable)', disabled: true },
+  ];
+  mountSelect(document.getElementById('select'), {
+    label: 'Export format',
+    placeholder: 'Choose a format',
+    defaultValue: 'csv',
+    items: selectItems,
+    onValueChange: (value) => { record(`select:${value}`); out('select-out', `Format: ${value}`); },
+  });
+  mountSelect(document.getElementById('select-disabled'), {
+    label: 'Managed format',
+    defaultValue: 'json',
+    disabled: true,
+    items: selectItems,
+    onValueChange: (value) => { record(`select-disabled:${value}`); out('select-disabled-out', `Managed: ${value}`); },
+  });
+  let selectControlled = 'csv';
+  let selectHandle;
+  const mountControlledSelect = () => mountSelect(document.getElementById('select-controlled'), {
+    label: 'Controlled format',
+    value: selectControlled,
+    items: selectItems,
+    onValueChange: (value) => {
+      selectControlled = value ?? '';
+      record(`select-controlled:${value}`);
+      out('select-controlled-out', `Controlled: ${value}`);
+      selectHandle.update({ value: selectControlled });
+    },
+  });
+  selectHandle = mountControlledSelect();
+  document.getElementById('select-force').addEventListener('click', () => {
+    selectControlled = 'csv';
+    selectHandle.update({ value: selectControlled });
+    out('select-controlled-out', `Controlled: ${selectControlled}`);
+  });
+
+  // --- Dialog -----------------------------------------------------------------
+  mountDialog(document.getElementById('dialog'), {
+    trigger: 'Open dialog',
+    title: 'Review settings',
+    description: 'This example uses fictional settings.',
+    body: 'Your changes are ready to review.',
+    closeLabel: 'Done',
+    onOpenChange: (open, details) => { record(`dialog:${open}:${details.reason}`); out('dialog-out', `Dialog open: ${open}`); },
+  });
+
+  // --- Alert Dialog -----------------------------------------------------------
+  mountAlertDialog(document.getElementById('alert-dialog'), {
+    trigger: 'Delete workspace',
+    title: 'Delete workspace?',
+    description: 'This cannot be undone.',
+    body: 'This is a fictional workspace.',
+    confirmLabel: 'Delete',
+    cancelLabel: 'Cancel',
+    tone: 'danger',
+    onConfirm: () => { record('alert-dialog:confirm'); out('alert-dialog-out', 'Confirmed'); },
+    onOpenChange: (open) => { record(`alert-dialog:open:${open}`); },
+  });
+
+  // --- Tabs -------------------------------------------------------------------
+  mountTabs(document.getElementById('tabs'), {
+    ariaLabel: 'Workspace views',
+    defaultValue: 'overview',
+    items: [
+      { value: 'overview', label: 'Overview', content: 'Workspace summary' },
+      { value: 'activity', label: 'Activity', content: 'No recent changes.' },
+      { value: 'locked', label: 'Locked', content: 'Locked panel', disabled: true },
+    ],
+    onValueChange: (value) => { record(`tabs:${value}`); out('tabs-out', `Tab: ${value}`); },
+  });
+
+  // --- Accordion --------------------------------------------------------------
+  mountAccordion(document.getElementById('accordion'), {
+    items: [
+      { value: 'one', title: 'What is Prism UI?', content: 'A themed Base UI composition.' },
+      { value: 'two', title: 'Does it need React?', content: 'No; the browser mounts bundle their own runtime.' },
+      { value: 'locked', title: 'Locked item', content: 'Disabled item content.' },
+    ],
+    onValueChange: (value) => { record(`accordion:${value}`); out('accordion-out', `Open: ${value}`); },
+  });
+  mountAccordion(document.getElementById('accordion-multiple'), {
+    multiple: true,
+    items: [
+      { value: 'a', title: 'Alpha', content: 'Alpha content' },
+      { value: 'b', title: 'Beta', content: 'Beta content' },
+    ],
+    onValueChange: (value) => { out('accordion-multiple-out', `Open: ${value}`); },
+  });
+
+  // --- Tooltip ----------------------------------------------------------------
+  mountTooltip(document.getElementById('tooltip'), {
+    trigger: 'Sync details',
+    content: 'Updates are queued locally until the workspace reconnects.',
+    id: 'sync-tooltip',
+  });
+
+  // --- Preview Card -----------------------------------------------------------
+  mountPreviewCard(document.getElementById('preview-card'), {
+    trigger: 'hover for details',
+    href: '#preview-card',
+    title: 'Aurora workspace',
+    description: 'A fictional workspace used by the catalog.',
+    delay: 100,
+    closeDelay: 100,
+  });
+
+  // --- Popover ----------------------------------------------------------------
+  mountPopover(document.getElementById('popover'), {
+    trigger: 'Show popover',
+    title: 'Popover title',
+    description: 'Supporting text for the popover.',
+    body: 'The popover keeps the theme scope inside its portal.',
+    closeLabel: 'Close',
+    onOpenChange: (open) => { record(`popover:${open}`); out('popover-out', `Popover open: ${open}`); },
+  });
+
+  // --- Dropdown Menu ----------------------------------------------------------
+  mountDropdownMenu(document.getElementById('dropdown-menu'), {
+    trigger: 'Workspace actions',
+    items: [
+      { label: 'Duplicate draft', value: 'duplicate' },
+      { label: 'Queue a summary', value: 'summary' },
+      { label: 'Delete locked workspace', value: 'delete', disabled: true },
+    ],
+    onSelect: (value) => { record(`menu:${value}`); out('dropdown-menu-out', `Selected: ${value}`); },
+  });
+
+  // --- Radio Group ------------------------------------------------------------
+  mountRadioGroup(document.getElementById('radio-group'), {
+    ariaLabel: 'Sample format',
+    defaultValue: 'json',
+    name: 'format',
+    items: [
+      { value: 'csv', label: 'CSV spreadsheet' },
+      { value: 'json', label: 'JSON archive' },
+      { value: 'legacy', label: 'Legacy format (unavailable)', disabled: true },
+    ],
+    onValueChange: (value) => { record(`radio:${value}`); out('radio-group-out', `Selected: ${value}`); },
+  });
+  mountRadioGroup(document.getElementById('radio-group-disabled'), {
+    ariaLabel: 'Disabled group',
+    defaultValue: 'a',
+    disabled: true,
+    items: [
+      { value: 'a', label: 'Alpha' },
+      { value: 'b', label: 'Beta' },
+    ],
+  });
+
+  // --- Slider -----------------------------------------------------------------
+  mountSlider(document.getElementById('slider'), {
+    label: 'Volume',
+    min: 0,
+    max: 100,
+    step: 10,
+    defaultValue: 40,
+    onValueChange: (value) => { record(`slider:${value}`); out('slider-out', `Volume: ${value}`); },
+  });
+
+  // --- Input / Textarea / TextField -------------------------------------------
+  mountInput(document.getElementById('input'), {
+    placeholder: 'Workspace name',
+    defaultValue: '',
+    onChange: (value) => { record(`input:${value}`); out('input-out', `Input: ${value}`); },
+  });
+  mountTextarea(document.getElementById('textarea'), {
+    placeholder: 'Notes',
+    rows: 3,
+    onChange: (value) => { record(`textarea:${value}`); out('textarea-out', `Textarea: ${value}`); },
+  });
+  mountTextField(document.getElementById('text-field'), {
+    label: 'Display name',
+    placeholder: 'e.g. Aurora',
+    description: 'Shown in the workspace switcher.',
+    onChange: (value) => { record(`text-field:${value}`); out('text-field-out', `Name: ${value}`); },
+  });
+
+  // --- Display ----------------------------------------------------------------
+  mountAvatar(document.getElementById('avatar-broken'), { src: './missing-avatar.png', alt: 'Missing avatar', fallback: 'AU' });
+  mountAvatar(document.getElementById('avatar-ok'), { src: './avatar-ok.svg', alt: 'Aurora', fallback: 'AU' });
+  mountProgress(document.getElementById('progress'), { value: 55, label: 'Sample import' });
+  mountBadge(document.getElementById('badge'), { text: 'New', variant: 'primary' });
+  mountCard(document.getElementById('card'), { title: 'Sample workspace', description: 'A raised glass surface.', body: 'Body content.', footer: 'Footer note' });
+  mountAlert(document.getElementById('alert'), { variant: 'warning', title: 'Check your input', description: 'Some fields still need attention.' });
+  mountSpinner(document.getElementById('spinner'), { label: 'Loading sample' });
+  mountKbd(document.getElementById('kbd'), { text: 'Ctrl' });
+  mountSeparator(document.getElementById('separator'));
+
+  // --- Unmount lifecycle --------------------------------------------------------
+  // Mounts are torn down by calling the returned function. The components that
+  // own a portal (dialog, select, menu, tooltip) are the interesting cases: a
+  // leftover portal would keep intercepting pointer events after unmount.
+  window.__unmountProbe = async () => {
+    const host = document.createElement('div');
+    host.id = 'unmount-probe';
+    document.body.append(host);
+
+    const mountDialogProbe = (await import('./components/dialog.js')).mountDialog;
+    const unmount = mountDialogProbe(host, { trigger: 'Probe dialog', title: 'Probe', body: 'Probe body' });
+    for (let i = 0; i < 50 && !host.querySelector('button'); i += 1) await new Promise((resolve) => setTimeout(resolve, 10));
+    host.querySelector('button').click();
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    const opened = document.querySelectorAll('.prism-dialog-popup').length;
+    unmount();
+    host.remove();
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    return { opened, after: document.querySelectorAll('.prism-dialog-popup').length, dialogs: document.querySelectorAll('dialog[open]').length };
+  };
+
+  window.__mounted = true;
+</script>
+</body>
+</html>

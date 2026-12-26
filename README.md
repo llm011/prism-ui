@@ -118,7 +118,7 @@ Prism has two entry points, and they cover the same 27 components one-to-one: th
 | `avatar` | `mountAvatar` | `{ src, alt, fallback }` |
 | `badge` | `mountBadge` | `{ text | label, variant }` |
 | `card` | `mountCard` | `{ title, description, body, footer, edge }` |
-| `checkbox` | `mountCheckbox` | `{ label, checked, defaultChecked, disabled, name, onCheckedChange }` |
+| `checkbox` | `mountCheckbox` | `{ label, checked, indeterminate, defaultChecked, disabled, name, onCheckedChange }` |
 | `dropdown-menu` | `mountDropdownMenu` | `{ trigger, items: [{ label, value?, onSelect?, disabled? }], align, onSelect }` |
 | `input` | `mountInput` | `{ type, name, placeholder, value, defaultValue, disabled, ariaLabel, onChange }` |
 | `kbd` | `mountKbd` | `{ text | label }` |
@@ -130,7 +130,7 @@ Prism has two entry points, and they cover the same 27 components one-to-one: th
 | `textarea` | `mountTextarea` | `{ placeholder, rows, value, defaultValue, disabled, name, ariaLabel, onChange }` |
 | `tooltip` | `mountTooltip` | `{ trigger, content, side, id }` |
 
-Every `mount*` function returns an unmount function and reports changes through its callbacks (`onValueChange`, `onCheckedChange`, `onChange`, `onSelect`):
+Every `mount*` function returns an unmount function and reports changes through its callbacks (`onValueChange`, `onCheckedChange`, `onChange`, `onSelect`). `mountSwitch` and `mountSelect` also expose `update(options)` on that function for hosts that own a controlled `checked` / `value` and want to push a fresh one without unmounting; the other mounts take their options once (re-mount to change them).
 
 ```html
 <link rel="stylesheet" href="./prism/styles.css">
@@ -213,7 +213,9 @@ Load the shared stylesheet once. Use `ThemeProvider`/`useTheme` in React, or set
 npm run playground
 ```
 
-After `npm ci`, `npm run playground` builds and starts the existing catalog (no Storybook). If the preview server is already running, use `npm run build` to refresh its files. Open `/react-catalog/#select` to try Select. Choose **Dark** in the header for the charcoal-gold dark palette; **System** follows the OS light or dark preference (dark uses the same charcoal-gold palette). The Playground uses independently scrollable navigation and content on desktop, with a single horizontally scrollable row of component links on narrow screens. Tab to a link and press Enter to jump; URLs retain the section fragment. Open `/react-catalog/` for the interactive catalog, `/browser/?part=button`, `/browser/?part=dialog`, `/browser/?part=select` or `/browser/?part=tabs` for isolated browser loads, `/browser/` for all mounts, `/prism-tags/` for the pure-static light tag shell page (no bundler), `/browser-parity/` for every browser mount on one static page, and `/vanilla-html/` for the frozen earlier draft. `npm run check:sizes` measures gzip transfer sizes. The React figures exclude host React/React DOM; browser figures include the shared runtime. CSS is reported separately.
+After `npm ci`, `npm run playground` builds and starts the existing catalog (no Storybook). If the preview server is already running, use `npm run build` to refresh its files. Open `/react-catalog/#select` to try Select. Choose **Dark** in the header for the charcoal-gold dark palette; **System** follows the OS light or dark preference (dark uses the same charcoal-gold palette). The Playground uses independently scrollable navigation and content on desktop, with a single horizontally scrollable row of component links on narrow screens. Tab to a link and press Enter to jump; URLs retain the section fragment. Open `/react-catalog/` for the interactive catalog, `/browser/?part=button`, `/browser/?part=dialog`, `/browser/?part=select` or `/browser/?part=tabs` for isolated browser loads, `/browser/` for all mounts, `/prism-tags/` for the pure-static light tag shell page (no bundler), `/browser-parity/` for every browser mount on one static page, and `/vanilla-html/` for the frozen earlier draft. `/components-e2e/` (browser mounts) and `/react-e2e/` (React, real state owners) are the harness pages the Playwright component E2E drives; both take `?theme=light|dark|prism`. `npm run check:sizes` measures gzip transfer sizes. The React figures exclude host React/React DOM; browser figures include the shared runtime. CSS is reported separately.
+
+`npm run test:e2e` runs the full Playwright suite against `dist-examples` on port 4173 (Playwright reuses an existing server on that port if one is running). The component-level specs are `tests/e2e/mounts-components.spec.ts` (every `mount*`), `tests/e2e/react-components.spec.ts` (every React component) and `tests/e2e/theme-matrix.spec.ts` (light, dark and prism including reduced-motion/reduced-transparency). Run `npm run build` first so the examples contain the current library output.
 
 The versioned npm package (`@llm011/prism-ui`) is the recommended path for React consumers who need dependency resolution and types; the prebundled static assets (`dist/browser/`, `dist/styles.css`) suit consumers who only need same-origin browser ESM. Published versions and integrity hashes are listed on the registry page.
 
@@ -236,7 +238,7 @@ MIT; see [LICENSE](LICENSE).
 
 ### Additional React controls
 
-Use `/react/input`, `/react/textarea`, `/react/switch`, `/react/text-field`, `/react/tooltip`, and `/react/dropdown-menu` for independent imports. Input and Textarea accept native React props; label them as you would a native control. Switch retains its `label`, `checked`, and `onCheckedChange` API. Tooltip and DropdownMenu use upstream `Root` and `Trigger render={...}`; place text or menu items inside `Content`, link tooltip descriptions with matching `Trigger aria-describedby` and `Content id`, and pass `container` when styling a custom portal scope. Load `styles.css` once.
+Use `/react/input`, `/react/textarea`, `/react/switch`, `/react/text-field`, `/react/tooltip`, and `/react/dropdown-menu` for independent imports. Input and Textarea accept native React props; label them as you would a native control. Switch keeps its `label` and `onCheckedChange` API and accepts `checked` (controlled) or `defaultChecked` (uncontrolled, the default). Tooltip and DropdownMenu use upstream `Root` and `Trigger render={...}`; place text or menu items inside `Content`, link tooltip descriptions with matching `Trigger aria-describedby` and `Content id`, and pass `container` when styling a custom portal scope. Load `styles.css` once.
 
 The catalog also ships these components. Each has an independent `/react/<name>` subpath and is exported from `/react`:
 
