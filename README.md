@@ -6,7 +6,7 @@ Prism UI styles mature Base UI primitives, following the composition used by sha
 
 ## Preview
 
-The interactive catalog lives in this repository; from a checkout, run `npm ci && npm run playground`. The dark theme is charcoal with a muted gold accent, light uses a cool indigo accent, and **棱镜 (Prism)** is an opt-in night-glass theme: indigo surfaces, layered translucent glass, an ambient aurora and a cyan→violet→amber refraction edge. **日光棱镜 (Prism Light)** is its daylight twin: the same glass construction (translucent white sheets, backdrop blur, soft aurora, spectral edge) over a bright indigo-tinted paper. Both prism themes are explicit only — System always resolves to light or dark.
+**Live demo: <https://llm011.github.io/prism-ui/>** — the catalog, the browser ESM mounts and the plain-HTML pages, served straight from `main` (no login needed). From a checkout, run `npm ci && npm run playground` for the same pages locally. The dark theme is charcoal with a muted gold accent, light uses a cool indigo accent, and **棱镜 (Prism)** is an opt-in night-glass theme: indigo surfaces, layered translucent glass, an ambient aurora and a cyan→violet→amber refraction edge. **日光棱镜 (Prism Light)** is its daylight twin: the same glass construction (translucent white sheets, backdrop blur, soft aurora, spectral edge) over a bright indigo-tinted paper. Both prism themes are explicit only — System always resolves to light or dark.
 
 | Dark — charcoal & gold | Light — cool indigo | Prism — night glass |
 | --- | --- | --- |
@@ -287,6 +287,10 @@ git tag v0.2.0 && git push origin v0.2.0   # tag name must equal package.json ve
 Pushing the tag runs `.github/workflows/release-npm.yml`, which refuses to publish unless the tag is `v<major>.<minor>.<patch>` matching `package.json`, the tagged commit is on `origin/main`, and `CHANGELOG.md` has a section for that version. It then typechecks, builds, runs the unit tests and pack/size checks, publishes `@llm011/prism-ui` to npm, verifies the published tarball, and creates the GitHub Release with the matching `CHANGELOG.md` section as its notes. An already-published version is never overwritten: bump `package.json` and tag the new version instead. Local `npm publish` is not part of the flow.
 
 The private GitHub Packages mirror uses the same `package.json` version: `publish-github-packages.yml` downloads that version's public tarball and re-publishes it, and `verify-github-packages.yml` verifies it against the registry's advertised integrity. Both workflows read the version from `package.json`, so there is no version number to keep in sync in those files.
+
+## Demo site (GitHub Pages)
+
+The live demo is rebuilt from `main` on every push, not from an npm release, so it always shows the current themes and components. `.github/workflows/deploy-pages.yml` runs `npm run build`, assembles `_site/` with `scripts/assemble-pages.mjs` (which copies `dist-examples/` and adds the landing page at `deploy/pages/index.html`), and publishes it with the official Pages actions. Every link is relative, so the site works under the `/prism-ui/` subpath as well as on the local preview on port 4173. To check the assembled site locally: `npm run build && node scripts/assemble-pages.mjs && npx --yes http-server _site -p 4174`. Pages must be enabled with **Source: GitHub Actions** in the repository settings (`gh api --method POST repos/llm011/prism-ui/pages -f build_type=workflow`); no custom domain is used.
 
 ## License
 

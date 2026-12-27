@@ -1,0 +1,96 @@
+name: Deploy demo to GitHub Pages
+
+# The demo is rebuilt from `main` on every push, not from the npm package: the
+# published `0.2.0` predates the current themes and components, while the demo
+# must show what is on the default branch right now.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+# Pages deployments must not overlap: one queue per repository, and a later
+# push replaces a queued-but-not-running one.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.repository == 'llm011/prism-ui'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - name: Check out the default branch
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build the library and the example pages
+        run: npm run build
+
+      - name: Assemble the Pages site
+        run: node scripts/assemble-pages.mjs "$RUNNER_TEMP/site"
+
+      # A missing stylesheet or entry bundle would still upload and still
+      # return 200 for the HTML, so fail here rather than publish a broken site.
+      - name: Verify the assembled site
+        shell: bash
+        run: |
+          site="$RUNNER_TEMP/site"
+          for file in \
+            index.html \
+            react-catalog/index.html \
+            react-catalog/main.js \
+            react-catalog/catalog.css \
+            react-catalog/prism/styles.css \
+            browser/index.html \
+            browser/main.js \
+            browser/styles.css \
+            prism-tags/index.html \
+            browser-parity/index.html \
+            vanilla-html/index.html \
+            components-e2e/index.html \
+            react-e2e/index.html; do
+            if [ ! -s "$site/$file" ]; then
+              echo "::error::Assembled site is missing $file."
+              exit 1
+            fi
+          done
+          echo "Assembled site contains every entry page and asset."
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload the Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ${{ runner.temp }}/site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
