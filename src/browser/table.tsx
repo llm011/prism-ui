@@ -250,6 +250,7 @@ export function enhanceTable(table: HTMLTableElement, options: EnhanceTableOptio
   let current: BrowserTableOptions | null = null;
   let currentRows: BrowserTableRow[] = [];
   let unmount: BrowserTableHandle | null = null;
+  let unmountColumns: BrowserTableColumn[] | undefined;
   let destroyed = false;
 
   const buildColumns = (parsed: ParsedTable, attrs: Array<{ sortable?: boolean }>): BrowserTableColumn[] => {
@@ -273,7 +274,23 @@ export function enhanceTable(table: HTMLTableElement, options: EnhanceTableOptio
     });
   };
 
-  const apply = (parsed: ParsedTable, attrs: Array<{ sortable?: boolean }>) => {
+  const sameColumns = (a: BrowserTableColumn[] | undefined, b: BrowserTableColumn[]): boolean =>
+    !!a && a.length === b.length && a.every((column, index) => {
+      const other = b[index]!;
+      return column.key === other.key
+        && column.header === other.header
+        && column.sortable === other.sortable
+        && column.align === other.align
+        && column.width === other.width
+        && column.sticky === other.sticky
+        && column.hideBelow === other.hideBelow
+        && column.type === other.type
+        && column.statusMap === other.statusMap
+        && column.labelMap === other.labelMap
+        && column.format === other.format;
+    });
+
+  const apply = (parsed: ParsedTable, attrs: Array<{ sortable?: boolean }>, initial = false) => {
     const columns = buildColumns(parsed, attrs);
     currentRows = parsed.rows;
     const next: BrowserTableOptions = {
@@ -285,6 +302,13 @@ export function enhanceTable(table: HTMLTableElement, options: EnhanceTableOptio
       caption: options.caption ?? table.caption?.textContent?.trim() ?? undefined,
     };
     current = next;
+    // When only the rows changed, push them through `update()` so the active
+    // sort direction and row selection survive an innerHTML rewrite.
+    if (!initial && unmount && sameColumns(unmountColumns, columns)) {
+      unmount.update({ rows: parsed.rows, caption: next.caption });
+      return;
+    }
+    unmountColumns = columns;
     if (unmount) unmount();
     unmount = mountTable(host, next);
   };
@@ -299,7 +323,9 @@ export function enhanceTable(table: HTMLTableElement, options: EnhanceTableOptio
   // First paint. If parsing or mounting throws, put the original table back —
   // a failed enhancement must never hide the page's table.
   try {
-    refresh();
+    const parsed = parseSourceTable(table);
+    apply(parsed, readSourceColumnAttrs(table), true);
+    options.onRefresh?.(currentRows);
   } catch (error) {
     if (hideSource) {
       table.hidden = previousHidden;

@@ -449,13 +449,14 @@ export function DataTable<T extends TableRowData = Record<string, unknown>>({
     onSelectionChange?.(nextKeys);
   };
 
-  const visibleKeys = useMemo(
-    () => sortedRows.map(({ row, index }) => keyFor(row, index)),
-    // keyFor is derived from rowKey + the row itself; recompute with the data view.
+  // `sortedRows` already depends on the items; include `rowKey` so a new key
+  // function re-derives the visible keys. `keyFor` itself is recreated on every
+  // render, so it is intentionally not a dependency.
+  const selectableKeys = useMemo(
+    () => sortedRows.map(({ row, index }) => (rowKey ? rowKey(row, index) : ((row as { id?: unknown }).id ?? index) as string | number)),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [sortedRows, rowKey],
   );
-  const selectableKeys = visibleKeys;
   const selectedVisibleCount = selectableKeys.filter((key) => selectedSet.has(String(key))).length;
   const allSelected = selectableKeys.length > 0 && selectedVisibleCount === selectableKeys.length;
   const someSelected = selectedVisibleCount > 0 && !allSelected;
@@ -480,9 +481,12 @@ export function DataTable<T extends TableRowData = Record<string, unknown>>({
     emitSelection(exists ? selectedArray.filter((existing) => String(existing) !== stringKey) : [...selectedArray, key]);
   };
 
+  /** Checkbox state: only the selection keys count, so the header checkbox stays in sync. */
+  const isChecked = (row: T, index: number): boolean => selectedSet.has(String(keyFor(row, index)));
+  /** Row highlight: the selection keys plus an optional external highlight. */
   const isSelected = (row: T, index: number): boolean => {
-    if (isRowSelected?.(row, index)) return true;
-    return selectedSet.has(String(keyFor(row, index)));
+    if (isChecked(row, index)) return true;
+    return isRowSelected?.(row, index) ?? false;
   };
 
   const showEmpty = !loading && items.length === 0;
@@ -557,6 +561,7 @@ export function DataTable<T extends TableRowData = Record<string, unknown>>({
           : sortedRows.map(({ row, index }) => {
               const key = keyFor(row, index);
               const selectedRow = isSelected(row, index);
+              const checkedRow = isChecked(row, index);
               return (
                 <Table.Row
                   key={String(key)}
@@ -573,7 +578,7 @@ export function DataTable<T extends TableRowData = Record<string, unknown>>({
                     <Table.Cell className="prism-table__select-cell">
                       <BaseCheckbox.Root
                         aria-label={selection?.rowLabel?.(row, index) ?? `Select row ${index + 1}`}
-                        checked={selectedRow}
+                        checked={checkedRow}
                         disabled={loading}
                         onCheckedChange={() => toggleRow(row, index)}
                         className="prism-checkbox-root prism-table__checkbox"

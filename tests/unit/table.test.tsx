@@ -526,3 +526,69 @@ describe('enhanceTable', () => {
     expect(wrapper.querySelectorAll('.prism-table-host')).toHaveLength(0);
   });
 });
+
+describe('enhanceTable sort/selection preservation', () => {
+  it('refresh() keeps the active sort and selection when columns are unchanged', async () => {
+    (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+    const wrapper = document.createElement('div');
+    wrapper.innerHTML = `
+      <table>
+        <thead><tr><th>Name</th><th data-sortable>Score</th></tr></thead>
+        <tbody>
+          <tr><td>Ada</td><td>10</td></tr>
+          <tr><td>Grace</td><td>30</td></tr>
+        </tbody>
+      </table>`;
+    document.body.append(wrapper);
+    const table = wrapper.querySelector('table')!;
+    let handle: ReturnType<typeof enhanceTable> | undefined;
+    await act(async () => { handle = enhanceTable(table, { observe: false, selectable: true }); });
+    const host = handle!.host;
+    const scoreHeader = (): HTMLElement => host.querySelectorAll('thead th')[2] as HTMLElement;
+    // Sort descending by Score.
+    await act(async () => { fireEvent.click(scoreHeader().querySelector('button')!); });
+    await act(async () => { fireEvent.click(scoreHeader().querySelector('button')!); });
+    expect(scoreHeader()).toHaveAttribute('aria-sort', 'descending');
+    // Select the first row.
+    const boxes = (): NodeListOf<HTMLElement> => host.querySelectorAll('[role="checkbox"]');
+    await act(async () => { fireEvent.click(boxes()[1]!); });
+    const selectedBefore = host.querySelectorAll('tbody tr.is-selected').length;
+    expect(selectedBefore).toBe(1);
+
+    // Rewrite rows in the source and refresh: sort and selection survive.
+    table.querySelector('tbody')!.innerHTML = '<tr><td>Linus</td><td>20</td></tr><tr><td>Ada</td><td>10</td></tr><tr><td>Grace</td><td>30</td></tr>';
+    await act(async () => { handle!.refresh(); });
+    expect(scoreHeader()).toHaveAttribute('aria-sort', 'descending');
+    // With the checkbox column first, the name cell is the second cell.
+    expect([...host.querySelectorAll<HTMLTableRowElement>('tbody tr')].map((tr) => tr.cells[1]?.textContent)).toEqual(['Grace', 'Linus', 'Ada']);
+    // The selection (Ada) survived the refresh too.
+    expect([...host.querySelectorAll('tbody tr')].map((tr) => tr.classList.contains('is-selected'))).toEqual([false, false, true]);
+    await act(async () => { handle!(); });
+    wrapper.remove();
+  });
+});
+
+describe('isRowSelected stays separate from selection state', () => {
+  it('uses isRowSelected only for the row highlight, not the checkbox or header state', () => {
+    const { container } = render(
+      <DataTable
+        columns={[{ key: 'name', header: 'Name' }]}
+        rows={[{ id: 1, name: 'Ada' }, { id: 2, name: 'Grace' }]}
+        selectable
+        isRowSelected={(row) => row.id === 2}
+      />,
+    );
+    const rows = container.querySelectorAll('tbody tr');
+    expect(rows[0]).not.toHaveClass('is-selected');
+    expect(rows[1]).toHaveClass('is-selected');
+    // External highlight does not tick the checkbox or the header select-all.
+    const header = screen.getByRole('checkbox', { name: 'Select all' });
+    expect(header).toHaveAttribute('aria-checked', 'false');
+    const boxes = [...container.querySelectorAll<HTMLElement>('tbody [role="checkbox"]')];
+    expect(boxes[1]).toHaveAttribute('aria-checked', 'false');
+    // Selecting all ticks both rows and keeps the external highlight.
+    fireEvent.click(header);
+    expect(header).toHaveAttribute('aria-checked', 'true');
+    expect([...container.querySelectorAll<HTMLElement>('tbody [role="checkbox"]')].every((b) => b.getAttribute('aria-checked') === 'true')).toBe(true);
+  });
+});
