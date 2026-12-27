@@ -14,6 +14,10 @@ The interactive catalog lives in this repository; from a checkout, run `npm ci &
 
 Prism Light (day glass) is the fourth theme: `data-prism-theme="prism-light"` — the same layered glass, aurora and refraction edge as prism, over a daylight palette (`#edf2fb` app surface, translucent white glass, a cool indigo accent and a light indigo veil in place of the night scrim).
 
+| Table — dark (compact + selectable) | Table — prism-light |
+| --- | --- |
+| ![DataTable and compact log table in the charcoal-gold dark theme](assets/screenshots/table-dark.png) | ![DataTable and compact log table in the prism-light theme](assets/screenshots/table-prism-light.png) |
+
 Composed overlays keep the same token scope through portals and focus management; selects, fields and menus share the same surfaces and edge language.
 
 ![Select dropdown with long option labels](assets/screenshots/select-dark.png)
@@ -98,7 +102,7 @@ Copy **the whole** installed `dist/browser/` directory and `dist/styles.css` to 
 </script>
 ```
 
-Prism has two entry points, and they cover the same 27 components one-to-one: the React components (`/react/*`) and the browser mounts (`/browser/*`, `mount<Name>`). For Button only, import `mountButton` from `browser/button.js` and pass `{ label: 'Save', variant: 'primary', onClick }`. Incremental migration can start with a single mounted control; never mount over host-owned children you intend to keep.
+Prism has two entry points, and they cover the same 28 components one-to-one: the React components (`/react/*`) and the browser mounts (`/browser/*`, `mount<Name>`). For Button only, import `mountButton` from `browser/button.js` and pass `{ label: 'Save', variant: 'primary', onClick }`. Incremental migration can start with a single mounted control; never mount over host-owned children you intend to keep.
 
 #### Mount functions
 
@@ -126,13 +130,15 @@ Prism has two entry points, and they cover the same 27 components one-to-one: th
 | `kbd` | `mountKbd` | `{ text | label }` |
 | `progress` | `mountProgress` | `{ value, label, max }` |
 | `separator` | `mountSeparator` | `{ orientation: 'horizontal' | 'vertical' }` |
+| `table` | `mountTable` | `{ columns: [{ key, header, sortable?, type?, statusMap?, labelMap?, format?, align?, width?, sticky?, hideBelow? }], rows, caption?, size?, stickyHeader?, zebra?, hover?, loading?, empty?, selectable?, defaultSort?, sort?, onSortChange?, selectedKeys?, defaultSelectedKeys?, onSelectionChange?, onRowClick? }`; returns a handle with `.update(options)` |
+| `table` | `enhanceTable` | `enhanceTable(tableElement, { columns?, hideSource?, observe?, ...tableOptions })` — parses a native `<table>` in place; returns `.refresh()`, `.setRows(rows)` and an unmount that restores the original table |
 | `spinner` | `mountSpinner` | `{ size: 'sm' | 'md' | 'lg', label }` |
 | `switch` | `mountSwitch` | `{ label, checked, defaultChecked, disabled, onCheckedChange }` |
 | `text-field` | `mountTextField` | `{ label, description, invalid, placeholder, value, defaultValue, disabled, name, type, onChange }` |
 | `textarea` | `mountTextarea` | `{ placeholder, rows, value, defaultValue, disabled, name, ariaLabel, onChange }` |
 | `tooltip` | `mountTooltip` | `{ trigger, content, side, id }` |
 
-Every `mount*` function returns an unmount function and reports changes through its callbacks (`onValueChange`, `onCheckedChange`, `onChange`, `onSelect`). `mountSwitch` and `mountSelect` also expose `update(options)` on that function for hosts that own a controlled `checked` / `value` and want to push a fresh one without unmounting; the other mounts take their options once (re-mount to change them).
+Every `mount*` function returns an unmount function and reports changes through its callbacks (`onValueChange`, `onCheckedChange`, `onChange`, `onSelect`). `mountSwitch`, `mountSelect` and `mountTable` also expose `update(options)` on that function for hosts that own a controlled `checked` / `value` / rows and want to push a fresh one without unmounting; the other mounts take their options once (re-mount to change them).
 
 ```html
 <link rel="stylesheet" href="./prism/styles.css">
@@ -205,6 +211,54 @@ The older `/elements` entry remains available for draft comparison; it is **froz
 
 Variants: badge `secondary|primary|success|warning|danger|outline`; alert `info|success|warning|danger`; spinner `sm|md|lg`; separator `horizontal|vertical`. These mounts render the shared stylesheet classes (`.prism-badge`, `.prism-card__*`, `.prism-alert__*`, `.prism-spinner`, `.prism-kbd`, `.prism-separator`) exactly like their React counterparts.
 
+#### Table — high-density data, no framework required
+
+`Table` (React compound) and `DataTable` (data-driven) render a semantic `<table>` inside a scrollable, themed glass surface. `mountTable` is the browser mount for hosts without React, and `enhanceTable` upgrades an existing native `<table>` in place (the source table stays in the DOM, hidden, and is restored on unmount).
+
+```tsx
+import { DataTable } from '@llm011/prism-ui/react/table';
+import '@llm011/prism-ui/styles.css';
+
+export function RequestLog() {
+  return (
+    <DataTable
+      caption="Recent requests"
+      size="compact"
+      stickyHeader
+      selectable
+      columns={[
+        { key: 'time', header: 'Time', sortable: true },
+        { key: 'channel', header: 'Channel', sortable: true },
+        { key: 'status', header: 'Status', sortable: true, render: (row) => <Badge variant={row.status === 'ok' ? 'success' : 'danger'}>{row.status}</Badge> },
+      ]}
+      rows={rows}
+    />
+  );
+}
+```
+
+Server-less hosts (for example the buddy-proxy admin log) use the prebundled ESM:
+
+```html
+<link rel="stylesheet" href="./prism/styles.css">
+<div id="log"></div>
+<script type="module">
+  import { mountTable, enhanceTable } from './prism/browser/table.js';
+  const handle = mountTable(document.querySelector('#log'), {
+    size: 'compact', stickyHeader: true, selectable: true,
+    columns: [
+      { key: 'time', header: 'Time', sortable: true },
+      { key: 'status', header: 'Status', sortable: true, type: 'badge', statusMap: { success: 'success', error: 'danger', warn: 'warning' } },
+    ],
+    rows: [{ id: 1, time: '12:01', status: 'success' }],
+  });
+  // Later: handle.update({ rows: nextRows }) keeps the selected sort and row selection.
+  // Or upgrade an existing table in place: const table = enhanceTable(document.querySelector('table')); table.refresh();
+</script>
+```
+
+`Table` / `DataTable` support controlled or uncontrolled sort (click cycles ascending → descending → none; numeric, string, date and empty-value comparison), row selection with a header checkbox (indeterminate) via Prism Checkbox, `size="compact"` rows at 28 px so a log screen fits 20+ rows, custom cell renderers, `empty`, `loading` skeletons, `stickyHeader`, `zebra`, horizontal scrolling and `hideBelow` columns. `enhanceTable` reads `<thead>`/`<tbody>`, honours `data-sortable` headers, can supply column options by position (`{ index: 2, type: 'badge', statusMap }`), observes DOM rewrites by default (or use `.refresh()`), and never hides the source table if mounting fails.
+
 ## Coverage and design
 
 See [component coverage](COVERAGE.md) for the reference inventory and entry matrix. Base UI 1.10.0 is MIT. [Base Nova's registry](https://ui.shadcn.com/r/styles/base-nova/registry.json) is a composition reference; no registry implementation or assets are copied. Browser runtime notices (including React and the bundled transitive packages) are shipped in `dist/THIRD-PARTY-NOTICES.txt`.
@@ -215,7 +269,7 @@ Load the shared stylesheet once. Use `ThemeProvider`/`useTheme` in React, or set
 npm run playground
 ```
 
-After `npm ci`, `npm run playground` builds and starts the existing catalog (no Storybook). If the preview server is already running, use `npm run build` to refresh its files. Open `/react-catalog/#select` to try Select. Choose **Dark** in the header for the charcoal-gold dark palette, **棱镜** for the night-glass prism theme, or **日光棱镜** for its daylight glass twin; **System** follows the OS light or dark preference (dark uses the same charcoal-gold palette). The Playground uses independently scrollable navigation and content on desktop, with a single horizontally scrollable row of component links on narrow screens. Tab to a link and press Enter to jump; URLs retain the section fragment. Open `/react-catalog/` for the interactive catalog, `/browser/?part=button`, `/browser/?part=dialog`, `/browser/?part=select` or `/browser/?part=tabs` for isolated browser loads, `/browser/` for all mounts, `/prism-tags/` for the pure-static light tag shell page (no bundler), `/browser-parity/` for every browser mount on one static page, and `/vanilla-html/` for the frozen earlier draft. `/components-e2e/` (browser mounts) and `/react-e2e/` (React, real state owners) are the harness pages the Playwright component E2E drives; both take `?theme=light|dark|prism|prism-light`. `npm run check:sizes` measures gzip transfer sizes. The React figures exclude host React/React DOM; browser figures include the shared runtime. CSS is reported separately.
+After `npm ci`, `npm run playground` builds and starts the existing catalog (no Storybook). If the preview server is already running, use `npm run build` to refresh its files. Open `/react-catalog/#select` to try Select. Choose **Dark** in the header for the charcoal-gold dark palette, **棱镜** for the night-glass prism theme, or **日光棱镜** for its daylight glass twin; **System** follows the OS light or dark preference (dark uses the same charcoal-gold palette). The Playground uses independently scrollable navigation and content on desktop, with a single horizontally scrollable row of component links on narrow screens. Tab to a link and press Enter to jump; URLs retain the section fragment. Open `/react-catalog/` for the interactive catalog (for example `/react-catalog/#table` for the table story), `/browser/?part=button`, `/browser/?part=dialog`, `/browser/?part=select` or `/browser/?part=tabs` for isolated browser loads, `/browser/` for all mounts, `/prism-tags/` for the pure-static light tag shell page (no bundler), `/browser-parity/` for every browser mount on one static page, and `/vanilla-html/` for the frozen earlier draft. `/components-e2e/` (browser mounts) and `/react-e2e/` (React, real state owners) are the harness pages the Playwright component E2E drives; both take `?theme=light|dark|prism|prism-light`. `npm run check:sizes` measures gzip transfer sizes. The React figures exclude host React/React DOM; browser figures include the shared runtime. CSS is reported separately.
 
 `npm run test:e2e` runs the full Playwright suite against `dist-examples` on port 4173 (Playwright reuses an existing server on that port if one is running). The component-level specs are `tests/e2e/mounts-components.spec.ts` (every `mount*`), `tests/e2e/react-components.spec.ts` (every React component) and `tests/e2e/theme-matrix.spec.ts` (light, dark, prism and prism-light including reduced-motion/reduced-transparency). Run `npm run build` first so the examples contain the current library output.
 

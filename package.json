@@ -180,7 +180,12 @@
     "./browser/switch": "./dist/browser/switch.js",
     "./browser/text-field": "./dist/browser/text-field.js",
     "./browser/textarea": "./dist/browser/textarea.js",
-    "./browser/tooltip": "./dist/browser/tooltip.js"
+    "./browser/tooltip": "./dist/browser/tooltip.js",
+    "./browser/table": "./dist/browser/table.js",
+    "./react/table": {
+      "types": "./dist/react/table.d.ts",
+      "import": "./dist/react/table.js"
+    }
   },
   "main": "./dist/react/index.js",
   "module": "./dist/react/index.js",

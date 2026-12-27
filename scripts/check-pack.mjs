@@ -63,6 +63,8 @@ for (const required of [
   'dist/browser/kbd.js',
   'dist/browser/progress.js',
   'dist/browser/separator.js',
+  'dist/browser/table.js',
+  'dist/react/table.js',
   'dist/browser/spinner.js',
   'dist/browser/switch.js',
   'dist/browser/text-field.js',

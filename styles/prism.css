@@ -889,3 +889,189 @@
   .prism-radio-root[data-checked], .prism-toggle[data-pressed], .prism-slider-indicator { background: Highlight; color: HighlightText; }
   .prism-spinner { border-color: CanvasText; border-block-start-color: Highlight; }
 }
+
+/* -------------------------------------------------------------------------- */
+/* Table                                                                      */
+/* -------------------------------------------------------------------------- */
+
+/*
+ * The outer .prism-table is the glass surface; .prism-table__scroll is the
+ * horizontal (and, when a host gives it a max-height, vertical) scroller. The
+ * inner <table> keeps native semantics: thead/tbody/tfoot, th[scope], aria-sort
+ * and the optional caption above the scroll area.
+ */
+.prism-table {
+  background: var(--prism-glass-surface-strong, var(--prism-surface-1));
+  -webkit-backdrop-filter: var(--prism-backdrop-filter, none);
+  backdrop-filter: var(--prism-backdrop-filter, none);
+  border: 1px solid var(--prism-glass-border, var(--prism-border-1));
+  border-radius: var(--prism-radius-lg);
+  box-shadow: var(--prism-shadow-sm);
+  color: var(--prism-text-1);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+}
+.prism-table__caption {
+  color: var(--prism-text-2);
+  font-size: var(--prism-type-size-sm);
+  font-weight: 600;
+  padding: .625rem .75rem;
+  border-bottom: 1px solid var(--prism-border-1);
+}
+.prism-table__scroll {
+  max-height: var(--prism-table-max-height, none);
+  overflow: auto;
+  overscroll-behavior: contain;
+  position: relative;
+  scrollbar-gutter: stable;
+}
+.prism-table__table {
+  border-collapse: separate;
+  border-spacing: 0;
+  font: inherit;
+  font-size: var(--prism-type-size-md);
+  line-height: 1.4;
+  min-width: 100%;
+  table-layout: auto;
+  text-align: left;
+  width: 100%;
+}
+.prism-table__th,
+.prism-table__td {
+  padding: .5rem .75rem;
+  text-align: left;
+  vertical-align: middle;
+  overflow-wrap: anywhere;
+}
+.prism-table__th {
+  background: var(--prism-surface-2);
+  border-bottom: 1px solid var(--prism-border-2);
+  color: var(--prism-text-2);
+  font-size: var(--prism-type-size-sm);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.prism-table__td {
+  border-bottom: 1px solid var(--prism-border-1);
+  color: var(--prism-text-1);
+}
+.prism-table__row:last-child > .prism-table__td { border-bottom: 0; }
+.prism-table__td[data-align='right'], .prism-table__th[data-align='right'] { font-variant-numeric: tabular-nums; }
+
+/* Density: default rows are 40px tall; compact rows are 28px tall (log screens). */
+.prism-table[data-size='compact'] .prism-table__th,
+.prism-table[data-size='compact'] .prism-table__td { padding: .25rem .5rem; font-size: var(--prism-type-size-sm); }
+.prism-table[data-size='compact'] .prism-table__td { line-height: 1.35; }
+.prism-table[data-size='compact'] .prism-table__th { font-size: var(--prism-type-size-xs); }
+
+/* Hover and selection: a restrained accent wash, never a hard fill. */
+.prism-table.is-hover .prism-table__body .prism-table__row:not(.prism-table__row--skeleton):hover > .prism-table__td {
+  background: color-mix(in srgb, var(--prism-accent-soft) 55%, transparent);
+}
+.prism-table .prism-table__row.is-selected > .prism-table__td {
+  background: var(--prism-accent-soft);
+}
+.prism-table .prism-table__row.is-selected > .prism-table__td:first-child {
+  box-shadow: inset 3px 0 0 var(--prism-accent);
+}
+.prism-table .prism-table__row.is-clickable { cursor: pointer; }
+.prism-table .prism-table__row:focus-visible { outline: 2px solid var(--prism-focus-ring); outline-offset: -2px; }
+.prism-table.is-zebra .prism-table__body .prism-table__row:nth-child(even):not(.is-selected) > .prism-table__td {
+  background: color-mix(in srgb, var(--prism-surface-2) 60%, transparent);
+}
+.prism-table.is-zebra .prism-table__body .prism-table__row:nth-child(even):not(.is-selected):hover > .prism-table__td {
+  background: color-mix(in srgb, var(--prism-accent-soft) 55%, transparent);
+}
+
+/* Sticky header: the th's own background keeps content from showing through. */
+.prism-table.is-sticky .prism-table__th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  box-shadow: 0 1px 0 var(--prism-border-2);
+}
+
+/* Sortable header: the whole th opens the sort button; the indicator uses arrows. */
+.prism-table__sort {
+  align-items: center;
+  appearance: none;
+  background: transparent;
+  border: 0;
+  border-radius: var(--prism-radius-sm);
+  color: inherit;
+  cursor: pointer;
+  display: inline-flex;
+  font: inherit;
+  gap: .25rem;
+  margin: -.125rem -.25rem;
+  padding: .125rem .25rem;
+  white-space: nowrap;
+}
+.prism-table__sort:hover { color: var(--prism-text-1); background: var(--prism-surface-3); }
+.prism-table__sort:focus-visible { outline: 2px solid var(--prism-focus-ring); outline-offset: 2px; }
+.prism-table__sort-icon { display: inline-grid; place-items: center; flex: none; opacity: .5; }
+.prism-table__sort-icon svg { display: block; }
+.prism-table__sort-icon .prism-table__sort-up,
+.prism-table__sort-icon .prism-table__sort-down { fill: currentColor; opacity: .25; }
+.prism-table__sort-icon[data-direction='asc'] { opacity: 1; color: var(--prism-accent); }
+.prism-table__sort-icon[data-direction='asc'] .prism-table__sort-up { opacity: 1; }
+.prism-table__sort-icon[data-direction='desc'] { opacity: 1; color: var(--prism-accent); }
+.prism-table__sort-icon[data-direction='desc'] .prism-table__sort-down { opacity: 1; }
+.prism-table__th.is-asc .prism-table__sort-label,
+.prism-table__th.is-desc .prism-table__sort-label { color: var(--prism-text-1); }
+
+/* Selection column */
+.prism-table__select-cell { width: 2.25rem; padding-inline: .5rem .25rem; }
+.prism-table__select-cell .prism-checkbox-root { width: 1rem; height: 1rem; border-radius: 3px; font-size: .65rem; line-height: 1; }
+.prism-table__select-cell .prism-checkbox-indicator { font-size: .65rem; line-height: 1; }
+
+/* Sticky first columns (optional) */
+.prism-table__col--sticky { position: sticky; left: 0; z-index: 1; background: var(--prism-surface-1); }
+.prism-table__th.prism-table__col--sticky { background: var(--prism-surface-2); z-index: 3; }
+
+/* Empty state */
+.prism-table__empty-cell {
+  color: var(--prism-text-2);
+  font-size: var(--prism-type-size-sm);
+  padding: 1.5rem .75rem;
+  text-align: center;
+}
+.prism-table[data-size='compact'] .prism-table__empty-cell { padding: 1rem .5rem; }
+
+/* Loading skeleton rows */
+.prism-table.is-loading .prism-table__table { pointer-events: none; }
+.prism-table__skeleton {
+  background: linear-gradient(90deg, var(--prism-surface-2), var(--prism-surface-3), var(--prism-surface-2));
+  background-size: 200% 100%;
+  border-radius: var(--prism-radius-sm);
+  display: inline-block;
+  height: .7rem;
+  min-width: 3rem;
+  width: 80%;
+  animation: prism-table-skeleton 1.2s ease-in-out infinite;
+}
+.prism-table__skeleton--box { height: 1rem; width: 1rem; border-radius: 3px; }
+@keyframes prism-table-skeleton { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { .prism-table__skeleton { animation: none; opacity: .6; } }
+
+/* Column hiding for narrow viewports (container queries on the scroller too). */
+@media (max-width: 640px) {
+  .prism-table__col--hide-sm { display: none; }
+}
+@media (max-width: 768px) {
+  .prism-table__col--hide-md { display: none; }
+}
+@media (max-width: 1024px) {
+  .prism-table__col--hide-lg { display: none; }
+}
+
+@media (prefers-contrast: more) {
+  .prism-table, .prism-table__th { border-color: var(--prism-text-1); }
+  .prism-table__td { border-bottom-color: var(--prism-text-2); }
+}
+@media (forced-colors: active) {
+  .prism-table, .prism-table__th, .prism-table__td { background: Canvas; border-color: ButtonText; color: CanvasText; forced-color-adjust: none; }
+  .prism-table .prism-table__row.is-selected > .prism-table__td { background: Highlight; color: HighlightText; }
+}

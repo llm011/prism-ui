@@ -77,6 +77,23 @@
       <div id="separator"></div>
     </section>
   </div>
+  <div class="row">
+    <section data-case="table"><h2>Table</h2>
+      <div id="table"></div><output id="table-out"></output>
+      <p><button id="table-update" type="button">Update rows</button></p>
+      <div id="table-compact"></div>
+      <div id="table-empty"></div>
+      <table id="table-source">
+        <caption>Native channel table</caption>
+        <thead><tr><th data-sortable>Channel</th><th>Requests</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td>openai</td><td>12</td><td>ok</td></tr>
+          <tr><td>claude</td><td>30</td><td>failed</td></tr>
+        </tbody>
+      </table>
+      <div id="table-enhanced"></div>
+    </section>
+  </div>
   <p id="unmounted-result" role="status"></p>
 </main>
 <script type="module">
@@ -107,6 +124,7 @@
   import { mountSpinner } from './components/spinner.js';
   import { mountKbd } from './components/kbd.js';
   import { mountSeparator } from './components/separator.js';
+  import { mountTable, enhanceTable } from './components/table.js';
 
   // `?theme=prism` (or light/dark) sets the document theme before any mount.
   const theme = new URLSearchParams(location.search).get('theme');
@@ -385,6 +403,50 @@
   mountSpinner(document.getElementById('spinner'), { label: 'Loading sample' });
   mountKbd(document.getElementById('kbd'), { text: 'Ctrl' });
   mountSeparator(document.getElementById('separator'));
+
+  // --- Table ------------------------------------------------------------------
+  const tableColumns = [
+    { key: 'channel', header: 'Channel', sortable: true },
+    { key: 'requests', header: 'Requests', sortable: true, align: 'right' },
+    { key: 'status', header: 'Status', sortable: true, type: 'badge', statusMap: { ok: 'success', warn: 'warning', failed: 'danger' } },
+  ];
+  const tableRows = [
+    { id: 'openai', channel: 'openai', requests: 12, status: 'ok' },
+    { id: 'claude', channel: 'claude', requests: 30, status: 'failed' },
+    { id: 'gemini', channel: 'gemini', requests: 7, status: 'warn' },
+  ];
+  const tableHandle = mountTable(document.getElementById('table'), {
+    caption: 'Request log',
+    columns: tableColumns,
+    rows: tableRows,
+    selectable: true,
+    onRowClick: (row) => { record(`table:row:${String(row.id)}`); },
+    onSortChange: (sort) => { record(`table:sort:${sort ? `${sort.key}:${sort.direction}` : 'none'}`); out('table-out', `Sort: ${sort ? `${sort.key} ${sort.direction}` : 'none'}`); },
+    onSelectionChange: (keys) => { record(`table:select:${keys.join(',')}`); out('table-out', `Selected: ${keys.join(',') || 'none'}`); },
+  });
+  document.getElementById('table-update').addEventListener('click', () => {
+    tableHandle.update({ rows: [...tableRows].reverse(), caption: 'Request log (updated)' });
+  });
+  mountTable(document.getElementById('table-compact'), {
+    caption: 'Compact log',
+    size: 'compact',
+    stickyHeader: true,
+    columns: tableColumns,
+    rows: tableRows,
+  });
+  mountTable(document.getElementById('table-empty'), {
+    columns: tableColumns,
+    rows: [],
+    empty: 'No requests yet.',
+  });
+  const sourceTable = document.getElementById('table-source');
+  const enhanced = enhanceTable(sourceTable, {
+    columns: [{ index: 2, type: 'badge', statusMap: { ok: 'success', failed: 'danger' } }],
+    observe: false,
+  });
+  document.getElementById('table-enhanced').addEventListener('click', () => {});
+  window.__tableEnhance = enhanced;
+  window.__tableSource = sourceTable;
 
   // --- Unmount lifecycle --------------------------------------------------------
   // Mounts are torn down by calling the returned function. The components that

@@ -52,6 +52,11 @@
       <p id="accordion-result" role="status"></p>
     </section>
     <section class="panel">
+      <h2>Table</h2>
+      <div id="table"></div>
+      <p id="table-result" role="status"></p>
+    </section>
+    <section class="panel">
       <h2>Display</h2>
       <div id="badge"></div>
       <div id="alert"></div>
@@ -81,6 +86,7 @@
   import { mountTextField } from './components/text-field.js';
   import { mountTextarea } from './components/textarea.js';
   import { mountTooltip } from './components/tooltip.js';
+  import { mountTable } from './components/table.js';
 
   const theme = document.querySelector('#theme');
   theme.addEventListener('change', () => {
@@ -154,6 +160,23 @@
   mountSeparator(document.querySelector('#separator'));
   mountCard(document.querySelector('#card'), { title: 'Sample workspace', description: 'A raised glass surface.', body: 'Body content.' });
   mountAvatar(document.querySelector('#avatar'), { fallback: 'AU' });
+
+  mountTable(document.querySelector('#table'), {
+    caption: 'Request log',
+    columns: [
+      { key: 'channel', header: 'Channel', sortable: true },
+      { key: 'requests', header: 'Requests', sortable: true, align: 'right' },
+      { key: 'status', header: 'Status', sortable: true, type: 'badge', statusMap: { ok: 'success', warn: 'warning', failed: 'danger' } },
+    ],
+    rows: [
+      { id: 'openai', channel: 'openai', requests: 12, status: 'ok' },
+      { id: 'claude', channel: 'claude', requests: 30, status: 'failed' },
+    ],
+    selectable: true,
+    onSortChange: (sort) => {
+      document.querySelector('#table-result').textContent = sort ? `Sort: ${sort.key} ${sort.direction}` : 'Sort: none';
+    },
+  });
 </script>
 </body>
 </html>
