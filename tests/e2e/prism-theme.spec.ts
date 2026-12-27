@@ -355,9 +355,17 @@ test('prism-light text keeps AA over the worst glass composite (white sheet over
 
   // The worst case for text inside a glass sheet: the sheet (a translucent
   // white fill) is itself laid over the brightest aurora stop, which in turn
-  // sits on `surface-app`. Composite that stack in-page and read the real
-  // computed colours of each ink.
-  const peak = 'rgba(86, 124, 255, 0.18)'; // the indigo aurora stop, over surface-app
+  // sits on `surface-app`. The peak is read from `--prism-app-aurora` (the
+  // stop with the largest alpha) so the assertion tracks the token instead of
+  // a hard-coded value that would silently go stale if the aurora is retuned.
+  const peak = await wrapper.evaluate((el) => {
+    const aurora = getComputedStyle(el).getPropertyValue('--prism-app-aurora').trim();
+    const stops = [...aurora.matchAll(/rgba?\(([^)]*)\)/g)].map((m) =>
+      m[1]!.split(',').map((part) => Number(part.trim())),
+    );
+    const best = stops.reduce((a, b) => ((b[3] ?? 0) > (a[3] ?? 0) ? b : a), [0, 0, 0, 0]);
+    return `rgba(${best[0]}, ${best[1]}, ${best[2]}, ${best[3] ?? 1})`;
+  });
   const glassFills = ['glass-surface', 'glass-surface-strong', 'control-surface'];
   const inks = ['text-1', 'text-2', 'text-3', 'text-link'];
 
