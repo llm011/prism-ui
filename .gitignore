@@ -4,6 +4,8 @@ node_modules/
 # Build output
 dist/
 dist-examples/
+# GitHub Pages site assembled by scripts/assemble-pages.mjs (CI builds it)
+_site/
 
 # Test output
 test-results/
