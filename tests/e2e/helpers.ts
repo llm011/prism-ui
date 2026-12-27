@@ -11,9 +11,9 @@ import { expect, type Locator, type Page } from '@playwright/test';
  * an assertion can pin the exact sequence of calls, not only the final state.
  */
 
-export type Theme = 'light' | 'dark' | 'prism';
+export type Theme = 'light' | 'dark' | 'prism' | 'prism-light';
 
-export const THEMES: Theme[] = ['light', 'dark', 'prism'];
+export const THEMES: Theme[] = ['light', 'dark', 'prism', 'prism-light'];
 
 /** Records page errors so a test can assert the run stayed clean. */
 export function watchPageErrors(page: Page): string[] {

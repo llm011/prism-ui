@@ -55,6 +55,8 @@ const css = [
   block('[data-prism-theme="dark"], [data-prism-theme="charcoal-gold"]', themes.dark, themeEffects.dark),
   // The opt-in prism night-glass theme. It is never chosen by System.
   block('[data-prism-theme="prism"]', themes.prism, themeEffects.prism),
+  // The opt-in daylight glass theme; also never chosen by System.
+  block('[data-prism-theme="prism-light"]', themes['prism-light'], themeEffects['prism-light']),
   '',
   '/* Follow the OS when the host has not chosen a theme. */',
   '@media (prefers-color-scheme: dark) {',

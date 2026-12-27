@@ -67,7 +67,7 @@ const selectItems = [
 function App() {
   const [theme, setTheme] = useState<ThemePreference>(() => {
     const query = new URLSearchParams(location.search).get('theme');
-    return query === 'dark' || query === 'prism' || query === 'system' || query === 'light' ? query : 'light';
+    return query === 'dark' || query === 'prism' || query === 'prism-light' || query === 'system' || query === 'light' ? query : 'light';
   });
   useEffect(() => {
     (window as unknown as { __setTheme?: (next: ThemePreference) => void }).__setTheme = setTheme;
@@ -137,7 +137,7 @@ function App() {
       <header className="toolbar">
         <h1>Prism UI · component E2E (React)</h1>
         <div role="group" aria-label="Theme">
-          {(['light', 'dark', 'prism', 'system'] as const).map((option) => (
+          {(['light', 'dark', 'prism', 'prism-light', 'system'] as const).map((option) => (
             <Button key={option} size="sm" variant={theme === option ? 'primary' : 'secondary'}
               aria-pressed={theme === option} onClick={() => setTheme(option)}>
               {option}

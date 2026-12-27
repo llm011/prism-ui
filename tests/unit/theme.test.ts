@@ -82,6 +82,23 @@ describe('theme', () => {
     expect(window.localStorage.getItem(THEME_STORAGE_KEY)).toBe('dark');
   });
 
+  it('accepts prism-light as an explicit preference and never resolves System to it', () => {
+    // The daylight glass theme is opt-in exactly like prism: it normalises,
+    // persists and applies, but System still answers light/dark.
+    expect(normalizeThemePreference('prism-light')).toBe('prism-light');
+    expect(resolveTheme('prism-light')).toBe('prism-light');
+
+    installMatchMedia(false);
+    expect(resolveTheme('system')).toBe('light');
+    installMatchMedia(true);
+    expect(resolveTheme('system')).toBe('dark');
+
+    storeTheme('prism-light');
+    expect(window.localStorage.getItem(THEME_STORAGE_KEY)).toBe('prism-light');
+    expect(readStoredTheme()).toBe('prism-light');
+    expect(resolveTheme(readStoredTheme())).toBe('prism-light');
+  });
+
   it('keeps a stored dark choice independent of the OS', () => {
     installMatchMedia(false);
     storeTheme('dark');

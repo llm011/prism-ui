@@ -4,10 +4,10 @@ import { expect, test } from '@playwright/test';
 // signature colours on overlays and controls, and the compatibility mapping
 // for the retired "charcoal-gold" preference.
 
-test('the theme menu exposes Light, Dark, Prism and System', async ({ page }) => {
+test('the theme menu exposes Light, Dark, Prism, Prism Light and System', async ({ page }) => {
   await page.goto('/react-catalog/');
   const group = page.getByRole('group', { name: 'Theme' });
-  await expect(group.getByRole('button')).toHaveText(['Light', 'Dark', '棱镜', 'System']);
+  await expect(group.getByRole('button')).toHaveText(['Light', 'Dark', '棱镜', '日光棱镜', 'System']);
   await expect(page.getByRole('button', { name: '炭黑金', exact: true })).toHaveCount(0);
 });
 
