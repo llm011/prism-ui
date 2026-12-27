@@ -9,8 +9,10 @@
 //   node scripts/assemble-pages.mjs          -> _site/
 //   node scripts/assemble-pages.mjs <dir>    -> <dir>/
 //
-// The directory is replaced atomically enough for CI: it is removed first and
-// then recreated, so a failed build leaves no stale copy behind.
+// The directory is removed first and then recreated, so a failed copy leaves no
+// stale site behind. It is not an atomic swap: if the copy fails halfway the
+// directory is incomplete. CI never uploads it in that case — the step fails
+// first — so no partial site can be published.
 import { cpSync, existsSync, rmSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
