@@ -2,6 +2,12 @@
 
 All notable changes to `@llm011/prism-ui`. Entries are keyed by the released version; the version in `package.json` is the single source of truth and must equal the git tag `v<version>`.
 
+## Unreleased
+
+- Added the opt-in **Prism Light (日光棱镜)** day-glass theme (`data-prism-theme="prism-light"`, `ThemeProvider` preference `'prism-light'`). Like `prism` it is explicit only — System still resolves to `light`/`dark` — and it does not change the existing `light` theme. It reuses the prism layering (translucent glass fills, backdrop blur, a soft daylight aurora, a cyan→violet→amber spectral edge) over a bright indigo-tinted palette: `#edf2fb` app surface, translucent white glass (`rgba(255,255,255,0.72/0.88)`), cool indigo accent, a light indigo `--prism-scrim-strong` and a cool soft shadow.
+- `prefers-reduced-transparency` and `prefers-contrast: more` now collapse both glass themes (`prism` and `prism-light`) to the opaque semantic surfaces, and the reduced-transparency scrim comes from each theme's own `--prism-scrim-strong` instead of a hard-coded night veil. `prism-light` keeps `color-scheme: light`.
+- All prism-light text inks are verified WCAG AA against the opaque semantic surfaces and against the worst glass-over-aurora composite (white sheet over an aurora peak); the new assertions run in `tests/e2e/prism-theme.spec.ts`, and `tests/e2e/theme-matrix.spec.ts` covers prism-light interaction, hit-testing and reduced-transparency.
+
 ## 0.2.0 — 2026-12-26
 
 - Added the opt-in **Prism (棱镜)** night-glass theme (`data-prism-theme="prism"`, `ThemeProvider` preference `'prism'`). System never resolves to it. It layers translucent glass surfaces (`--prism-glass-*`, `--prism-control-surface*`), backdrop blur, an ambient aurora and a cyan→violet→amber spectral edge over an indigo palette; light and dark alias the glass tokens to their opaque surfaces.

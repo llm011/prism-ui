@@ -11,8 +11,8 @@ import {
   type Theme,
 } from './helpers.js';
 
-// Runs the core interactive components through the three themes. The prism
-// theme layers translucent glass over an aurora backdrop, which is the one
+// Runs the core interactive components through every theme. The two prism
+// themes layer translucent glass over an aurora backdrop, which is the pair
 // most likely to break clipping or hit-testing (backdrop-filter creates a
 // stacking context), so each theme must behave identically.
 
@@ -150,6 +150,25 @@ for (const theme of THEMES) {
 }
 
 test.describe('prism theme surfaces', () => {
+  test('glass surfaces are translucent and keep readable text (prism-light)', async ({ page }) => {
+    await gotoMounts(page, 'prism-light');
+    const contrast = await contrastRatio(page.locator('body'));
+    expect(contrast).toBeGreaterThanOrEqual(4.5);
+
+    // Same translucent glass layering as prism, but over a daylight palette:
+    // the sheet is translucent white rather than translucent indigo.
+    const trigger = page.getByRole('combobox', { name: 'Export format' });
+    await trigger.click();
+    const popupBackground = await page.locator('.prism-select-popup').evaluate((el) => getComputedStyle(el).backgroundColor);
+    expect(popupBackground).toMatch(/^rgba\(255, 255, 255, 0\.\d+\)$/);
+    const filter = await page.locator('.prism-select-popup').evaluate((el) => {
+      const cs = getComputedStyle(el) as CSSStyleDeclaration & { webkitBackdropFilter?: string };
+      return cs.backdropFilter || cs.webkitBackdropFilter || '';
+    });
+    expect(filter).toContain('blur');
+    await page.keyboard.press('Escape');
+  });
+
   test('glass surfaces are translucent and keep readable text', async ({ page }) => {
     await gotoMounts(page, 'prism');
     const contrast = await contrastRatio(page.locator('body'));
@@ -197,7 +216,7 @@ test.describe('prism theme surfaces', () => {
 });
 
 test.describe('reduced motion and transparency', () => {
-  for (const theme of ['light', 'prism'] as Theme[]) {
+  for (const theme of ['light', 'prism', 'prism-light'] as Theme[]) {
     test(`controls stay operable with prefers-reduced-motion and reduced transparency (${theme})`, async ({ page }) => {
       const cdp = await page.context().newCDPSession(page);
       await cdp.send('Emulation.setEmulatedMedia', {
@@ -239,7 +258,7 @@ test.describe('reduced motion and transparency', () => {
       await expect(dialog).not.toBeVisible();
 
       // Reduced transparency removes the prism backdrop blur.
-      if (theme === 'prism') {
+      if (theme === 'prism' || theme === 'prism-light') {
         const cs = await page.evaluate(() => {
           const el = document.createElement('div');
           el.className = 'prism-root';
@@ -270,7 +289,7 @@ test('React: theme buttons switch the resolved theme and the controls still work
   }
 });
 
-test('theme tokens differ between light, dark and prism', async ({ page }) => {
+test('theme tokens differ between every theme', async ({ page }) => {
   await gotoReact(page, 'light');
   const wrapper = page.getByTestId('app').locator('[data-prism-theme]').first();
   const tokens: Record<string, string> = {};
@@ -279,9 +298,14 @@ test('theme tokens differ between light, dark and prism', async ({ page }) => {
     await expect(wrapper).toHaveAttribute('data-prism-theme', theme);
     tokens[theme] = await wrapper.evaluate((el) => getComputedStyle(el).getPropertyValue('--prism-surface-app').trim());
   }
+  // Every theme must have its own app surface: prism-light shares the daylight
+  // family with light but is still a distinct palette (#edf2fb vs #f6f8fa).
+  const values = Object.values(tokens);
+  expect(new Set(values).size).toBe(THEMES.length);
   expect(tokens['light']).not.toBe(tokens['dark']);
   expect(tokens['dark']).not.toBe(tokens['prism']);
   expect(tokens['light']).not.toBe(tokens['prism']);
+  expect(tokens['prism-light']).not.toBe(tokens['light']);
 });
 
 test('unmount + remount a browser mount across themes', async ({ page }) => {

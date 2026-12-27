@@ -14,8 +14,8 @@ test('custom elements upgrade and render without React', async ({ page }) => {
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
   await page.goto('/vanilla-html/');
 
-  // 4 theme + 4 variants + 2 sizes + 1 dialog trigger + 2 dialog footer.
-  await expect(page.locator('prism-button')).toHaveCount(13);
+  // 5 theme + 4 variants + 2 sizes + 1 dialog trigger + 2 dialog footer.
+  await expect(page.locator('prism-button')).toHaveCount(14);
   const defined = await page.evaluate(() => ({
     button: !!customElements.get('prism-button'),
     dialog: !!customElements.get('prism-dialog'),
@@ -47,6 +47,19 @@ test('theme buttons switch the document theme and persist', async ({ page }) => 
   await expect(html).toHaveAttribute('data-prism-theme', 'dark');
   await page.locator('[data-theme="system"]').click();
   await expect(html).not.toHaveAttribute('data-prism-theme', /.*/);
+});
+
+test('prism-light is an explicit theme button and persists in the no-framework page', async ({ page }) => {
+  await page.goto('/vanilla-html/');
+  const html = page.locator('html');
+  await page.locator('[data-theme="prism-light"]').click();
+  await expect(html).toHaveAttribute('data-prism-theme', 'prism-light');
+  expect(await page.evaluate(() => localStorage.getItem('prism-ui.theme'))).toBe('prism-light');
+  await page.reload();
+  await expect(html).toHaveAttribute('data-prism-theme', 'prism-light');
+  // The daylight glass primary button is the light accent, not charcoal gold.
+  const primary = page.locator('.card prism-button[variant="primary"] button').first();
+  await expect(primary).toHaveCSS('background-color', 'rgb(74, 88, 200)');
 });
 
 test('legacy charcoal-gold storage maps to dark and shares the charcoal palette', async ({ page }) => {

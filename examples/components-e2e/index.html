@@ -110,7 +110,7 @@
 
   // `?theme=prism` (or light/dark) sets the document theme before any mount.
   const theme = new URLSearchParams(location.search).get('theme');
-  if (theme === 'light' || theme === 'dark' || theme === 'prism') document.documentElement.dataset.prismTheme = theme;
+  if (theme === 'light' || theme === 'dark' || theme === 'prism' || theme === 'prism-light') document.documentElement.dataset.prismTheme = theme;
 
   const out = (id, text) => { document.getElementById(id).textContent = text; };
   const log = [];

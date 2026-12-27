@@ -23,10 +23,21 @@
 [data-prism-theme='dark'] .prism-root,
 [data-prism-theme='charcoal-gold'] .prism-root,
 [data-prism-theme='prism'] .prism-root,
+[data-prism-theme='prism-light'] .prism-root,
 .prism-root[data-prism-theme='dark'],
 .prism-root[data-prism-theme='charcoal-gold'],
-.prism-root[data-prism-theme='prism'] {
+.prism-root[data-prism-theme='prism'],
+.prism-root[data-prism-theme='prism-light'] {
   color-scheme: dark;
+}
+
+/*
+ * prism-light is a daylight palette: native controls and scrollbars keep the
+ * light scheme even though it shares the prism glass layering.
+ */
+[data-prism-theme='prism-light'] .prism-root,
+.prism-root[data-prism-theme='prism-light'] {
+  color-scheme: light;
 }
 
 /* -------------------------------------------------------------------------- */
@@ -300,16 +311,22 @@
 }
 
 /*
- * The prism theme's glass is translucent by design. Under reduced
+ * The prism themes' glass is translucent by design. Under reduced
  * transparency or high contrast it collapses to the opaque semantic surfaces
  * (and drops backdrop filtering), so separation never depends on a
  * see-through layer. Selectors cover the document theme, a themed `.prism-root`
- * and a themed shadow root (:host-context, ignored by document sheets).
+ * and a themed shadow root (:host-context, ignored by document sheets). Both
+ * glass themes — the night `prism` and its daylight `prism-light` twin — are
+ * listed so the same fallback holds for either, with the scrim taken from the
+ * theme's own `--prism-scrim-strong` rather than a hard-coded night veil.
  */
 @media (prefers-reduced-transparency: reduce) {
   :root[data-prism-theme='prism'],
+  :root[data-prism-theme='prism-light'],
   [data-prism-theme='prism'] .prism-root,
-  .prism-root[data-prism-theme='prism'] {
+  [data-prism-theme='prism-light'] .prism-root,
+  .prism-root[data-prism-theme='prism'],
+  .prism-root[data-prism-theme='prism-light'] {
     --prism-glass-surface: var(--prism-surface-1);
     --prism-glass-surface-strong: var(--prism-surface-1);
     --prism-glass-border: var(--prism-border-1);
@@ -318,10 +335,11 @@
     --prism-backdrop-filter: none;
     --prism-glass-sheen: none;
     --prism-app-aurora: none;
-    --prism-scrim: rgba(5, 8, 22, 0.92);
+    --prism-scrim: var(--prism-scrim-strong);
   }
 
-  :host-context([data-prism-theme='prism']) .prism-root {
+  :host-context([data-prism-theme='prism']) .prism-root,
+  :host-context([data-prism-theme='prism-light']) .prism-root {
     --prism-glass-surface: var(--prism-surface-1);
     --prism-glass-surface-strong: var(--prism-surface-1);
     --prism-glass-border: var(--prism-border-1);
@@ -363,8 +381,11 @@
 
   /* High contrast: remove glass translucency, sheen and ambient aurora. */
   :root[data-prism-theme='prism'],
+  :root[data-prism-theme='prism-light'],
   [data-prism-theme='prism'] .prism-root,
-  .prism-root[data-prism-theme='prism'] {
+  [data-prism-theme='prism-light'] .prism-root,
+  .prism-root[data-prism-theme='prism'],
+  .prism-root[data-prism-theme='prism-light'] {
     --prism-glass-surface: var(--prism-surface-1);
     --prism-glass-surface-strong: var(--prism-surface-1);
     --prism-glass-border: var(--prism-border-1);
@@ -375,7 +396,8 @@
     --prism-app-aurora: none;
   }
 
-  :host-context([data-prism-theme='prism']) .prism-root {
+  :host-context([data-prism-theme='prism']) .prism-root,
+  :host-context([data-prism-theme='prism-light']) .prism-root {
     --prism-glass-surface: var(--prism-surface-1);
     --prism-glass-surface-strong: var(--prism-surface-1);
     --prism-glass-border: var(--prism-border-1);
