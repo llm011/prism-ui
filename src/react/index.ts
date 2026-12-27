@@ -32,3 +32,4 @@ export { Spinner, type SpinnerProps, type SpinnerSize } from '../kit/spinner.js'
 export { Alert, type AlertProps, type AlertVariant } from '../kit/alert.js';
 export { Kbd, type KbdProps } from '../kit/kbd.js';
 export { Separator, type SeparatorProps } from '../kit/separator.js';
+export { Table, DataTable, type TableProps, type TableSize, type TableAlign, type TableSortDirection, type TableSortState, type TableRowProps, type TableHeadProps, type TableCellProps, type DataTableColumn, type DataTableProps, type DataTableSelection } from '../kit/table.js';

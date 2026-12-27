@@ -7,7 +7,7 @@ Two ways to consume a component:
 - **React** — `@llm011/prism-ui/react/<name>` (or the barrel `@llm011/prism-ui/react`).
 - **Browser mount** — `@llm011/prism-ui/browser/<name>` exports `mount<Name>(el, options)`; no bundler or host React needed. The optional `@llm011/prism-ui/browser/elements` light tag shell (`<prism-x-*>` custom elements) is a thin layer over the same mounts.
 
-Every React component has a matching browser mount, so the two entries cover the same 27 components:
+Every React component has a matching browser mount, so the two entries cover the same 28 components:
 
 | Area | React entry (suffix after `/react`) | Browser mount (`/browser`) |
 | --- | --- | --- |
@@ -18,12 +18,13 @@ Every React component has a matching browser mount, so the two entries cover the
 | Layout | `/accordion`, `/card`, `/separator` | `/accordion` (`mountAccordion`), `/card` (`mountCard`), `/separator` (`mountSeparator`) |
 | Display | `/avatar`, `/badge`, `/kbd` | `/avatar` (`mountAvatar`), `/badge` (`mountBadge`), `/kbd` (`mountKbd`) |
 | Feedback | `/progress`, `/alert`, `/spinner` | `/progress` (`mountProgress`), `/alert` (`mountAlert`), `/spinner` (`mountSpinner`) |
+| Data | `/table` (`Table` + `DataTable`) | `/table` (`mountTable`, plus `enhanceTable`) |
 
 The displayed components render the same shared stylesheet classes (`.prism-badge`, `.prism-card__*`, `.prism-alert__*`, `.prism-spinner`, `.prism-kbd`, `.prism-separator`) through their `mount*` functions; those classes exist only as the styling behind the components, not as a separate usage route.
 
 ### Light tag shell (`/browser/elements`)
 
-`/browser/elements` registers Shadow-DOM-free `<prism-x-*>` custom elements that mount the same `mount*` functions into their own light DOM. Tags dispatch bubbling `prism-*` events and accept JS callbacks as properties. It is an optional layer over the browser mounts; the 27 `mount*` functions remain the direct API.
+`/browser/elements` registers Shadow-DOM-free `<prism-x-*>` custom elements that mount the same `mount*` functions into their own light DOM. Tags dispatch bubbling `prism-*` events and accept JS callbacks as properties. It is an optional layer over the browser mounts; the 28 `mount*` functions remain the direct API.
 
 ### Legacy draft elements (frozen)
 
@@ -75,6 +76,7 @@ emulation).
 | Avatar | 404 → fallback, loaded image | broken image fallback | |
 | Progress | progressbar semantics, indicator width | progressbar semantics | |
 | Badge / Card / Alert / Spinner / Kbd / Separator | semantics only | semantics only | |
+| Table / DataTable | sort cycle + aria-sort, row selection, compact ≤32px, enhanceTable refresh/restore, all themes | controlled sort, selection, keyboard header, sticky header, horizontal scroll | ✓ |
 
 Unmounting a mount (the returned function) tears down portals: the suite opens a dialog and
 a select, calls unmount, and asserts no popup or backdrop remains.

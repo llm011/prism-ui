@@ -19,6 +19,7 @@ import {
   Button,
   Card,
   Checkbox,
+  DataTable,
   Dialog,
   DropdownMenu,
   Input,
@@ -32,6 +33,7 @@ import {
   Slider,
   Spinner,
   Switch,
+  Table,
   Tabs,
   Textarea,
   TextField,
@@ -131,6 +133,10 @@ function App() {
   const [name, setName] = useState('');
   const [notes, setNotes] = useState('');
   const [fieldValue, setFieldValue] = useState('');
+
+  // Table
+  const [tableSort, setTableSort] = useState<{ key: string; direction: 'asc' | 'desc' } | null>(null);
+  const [tableSelected, setTableSelected] = useState<Array<string | number>>([]);
 
   return (
     <div data-testid="app">
@@ -401,6 +407,43 @@ function App() {
             <TextField label="Display name" value={fieldValue} onChange={(value) => { setFieldValue(value); record(`text-field:${value}`); }} description="Shown in the workspace switcher." />
             <TextField label="Email" type="email" value="" onChange={() => {}} invalid description="Enter a valid email address." />
             <p className="status">Name: {name || '(empty)'} · Notes: {notes || '(empty)'} · Field: {fieldValue || '(empty)'}</p>
+          </Case>
+
+          <Case id="table" title="Table" column>
+            <Table size="compact" stickyHeader caption="Primitive request log" style={{ width: '100%', maxWidth: '34rem' }}>
+              <Table.Header>
+                <Table.Row>
+                  <Table.Head sortable sortDirection="asc">Time</Table.Head>
+                  <Table.Head>Channel</Table.Head>
+                  <Table.Head align="right">Latency</Table.Head>
+                </Table.Row>
+              </Table.Header>
+              <Table.Body>
+                <Table.Row><Table.Cell>12:01:00</Table.Cell><Table.Cell>openai</Table.Cell><Table.Cell align="right">412 ms</Table.Cell></Table.Row>
+                <Table.Row selected><Table.Cell>12:00:30</Table.Cell><Table.Cell>claude</Table.Cell><Table.Cell align="right">1.2 s</Table.Cell></Table.Row>
+                <Table.Row><Table.Cell>12:02:00</Table.Cell><Table.Cell>gemini</Table.Cell><Table.Cell align="right">—</Table.Cell></Table.Row>
+              </Table.Body>
+            </Table>
+            <DataTable<{ id: string; channel: string; requests: number; status: string }>
+              caption="Channel usage"
+              columns={[
+                { key: 'channel', header: 'Channel', sortable: true },
+                { key: 'requests', header: 'Requests', sortable: true, align: 'right' },
+                { key: 'status', header: 'Status', sortable: true, render: (row: { status: string }) => <Badge variant={row.status === 'ok' ? 'success' : row.status === 'warn' ? 'warning' : 'danger'}>{row.status}</Badge> },
+              ]}
+              rows={[
+                { id: 'openai', channel: 'openai', requests: 12, status: 'ok' },
+                { id: 'claude', channel: 'claude', requests: 30, status: 'warn' },
+                { id: 'gemini', channel: 'gemini', requests: 7, status: 'error' },
+              ]}
+              selectable
+              sort={tableSort}
+              onSortChange={(next) => { setTableSort(next as { key: string; direction: 'asc' | 'desc' } | null); record(`table:sort:${next ? `${next.key}:${next.direction}` : 'none'}`); }}
+              selectedKeys={tableSelected}
+              onSelectionChange={(keys) => { setTableSelected(keys); record(`table:select:${keys.join(',')}`); }}
+              style={{ width: '100%', maxWidth: '34rem' }}
+            />
+            <p className="status">Table selected: {tableSelected.join(',') || 'none'} · sort: {tableSort ? `${tableSort.key} ${tableSort.direction}` : 'none'}</p>
           </Case>
 
           <Case id="display" title="Display" column>

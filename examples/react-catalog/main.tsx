@@ -1,6 +1,6 @@
 import { StrictMode, useEffect, useState, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { Accordion, Alert, AlertDialog, Avatar, Badge, Button, Card, Checkbox, Dialog, DropdownMenu, Input, Kbd, Popover, PreviewCard, Progress, RadioGroup, Select, Separator, Slider, Spinner, Textarea, Tooltip, Tabs, Switch, TextField, ThemeProvider, Toggle, ToggleGroup, useTheme } from '../../src/react/index.js';
+import { Accordion, Alert, AlertDialog, Avatar, Badge, Button, Card, Checkbox, DataTable, Dialog, DropdownMenu, Input, Kbd, Popover, PreviewCard, Progress, RadioGroup, Select, Separator, Slider, Spinner, Table, Textarea, Tooltip, Tabs, Switch, TextField, ThemeProvider, Toggle, ToggleGroup, useTheme } from '../../src/react/index.js';
 
 const sections = [
   { id: 'button', group: 'Actions', name: 'Button' },
@@ -26,6 +26,7 @@ const sections = [
   { id: 'alert', group: 'Feedback', name: 'Alert' },
   { id: 'badge', group: 'Display', name: 'Badge' },
   { id: 'card', group: 'Layout', name: 'Card' },
+  { id: 'table', group: 'Display', name: 'Table' },
   { id: 'spinner', group: 'Feedback', name: 'Spinner' },
   { id: 'kbd', group: 'Display', name: 'Kbd' },
   { id: 'separator', group: 'Layout', name: 'Separator' },
@@ -109,6 +110,7 @@ function Catalog() {
           <FormDemos />
           <ActionDemos />
           <DisplayDemos />
+          <TableDemos />
           </div>
         </main>
       </div>
@@ -438,6 +440,116 @@ function DisplayDemos() {
         <span>Right</span>
       </div>
       <Separator />
+    </Demo>
+  </>;
+}
+
+
+type ChannelRow = {
+  id: number;
+  channel: string;
+  model: string;
+  latency: string;
+  status: 'ok' | 'warn' | 'error';
+  at: string;
+};
+
+const channelRows: ChannelRow[] = [
+  { id: 1, channel: 'openai', model: 'gpt-4.1', latency: '412 ms', status: 'ok', at: '12:01:00' },
+  { id: 2, channel: 'claude', model: 'claude-sonnet', latency: '1.2 s', status: 'warn', at: '12:00:30' },
+  { id: 3, channel: 'gemini', model: 'gemini-2.5', latency: '—', status: 'error', at: '12:02:00' },
+  { id: 4, channel: 'openai', model: 'gpt-4o-mini', latency: '220 ms', status: 'ok', at: '12:03:10' },
+];
+
+const statusVariant = { ok: 'success', warn: 'warning', error: 'danger' } as const;
+
+function TableDemos() {
+  const [selected, setSelected] = useState<Array<string | number>>([2]);
+  const [primitiveSort, setPrimitiveSort] = useState<{ key: string; direction: 'asc' | 'desc' } | null>({ key: 'at', direction: 'asc' });
+  const reportStatus = ['ok', 'ok', 'warn', 'error'] as const;
+  const logRows = Array.from({ length: 24 }, (_, index) => ({
+    id: index + 1,
+    time: `12:${String(index).padStart(2, '0')}:00`,
+    channel: ['openai', 'claude', 'gemini', 'openai'][index % 4]!,
+    tokens: 120 + index * 37,
+    status: reportStatus[index % 4]!,
+  }));
+  const [sort, setSort] = useState<{ key: string; direction: 'asc' | 'desc' } | null>({ key: 'at', direction: 'asc' });
+  return <>
+    <Demo id="table" name="Table" meta="<Table> · <DataTable>" column>
+      <p className="demo__note">Primitive table with a sortable header, zebra rows and compact density.</p>
+      <Table size="compact" stickyHeader zebra caption="Request log" style={{ width: '100%' }}>
+        <Table.Header>
+          <Table.Row>
+            <Table.Head
+              sortable
+              sortDirection={primitiveSort?.key === 'at' ? primitiveSort.direction : false}
+              onSortChange={() => setPrimitiveSort((current) => (current?.key === 'at' ? (current.direction === 'asc' ? { key: 'at', direction: 'desc' } : null) : { key: 'at', direction: 'asc' }))}
+            >
+              Time
+            </Table.Head>
+            <Table.Head>Channel</Table.Head>
+            <Table.Head align="right">Latency</Table.Head>
+            <Table.Head>Status</Table.Head>
+          </Table.Row>
+        </Table.Header>
+        <Table.Body>
+          {channelRows.map((row) => (
+            <Table.Row key={row.id}>
+              <Table.Cell>{row.at}</Table.Cell>
+              <Table.Cell>{row.channel}</Table.Cell>
+              <Table.Cell align="right">{row.latency}</Table.Cell>
+              <Table.Cell><Badge variant={statusVariant[row.status]}>{row.status}</Badge></Table.Cell>
+            </Table.Row>
+          ))}
+        </Table.Body>
+      </Table>
+
+      <p className="demo__note">DataTable: controlled sort + row selection with a header checkbox, custom render and status badges.</p>
+      <DataTable
+        caption="Channel usage"
+        columns={[
+          { key: 'channel', header: 'Channel', sortable: true },
+          { key: 'model', header: 'Model', sortable: true, hideBelow: 'md' },
+          { key: 'latency', header: 'Latency', sortable: true, align: 'right' },
+          {
+            key: 'status',
+            header: 'Status',
+            sortable: true,
+            render: (row: ChannelRow) => <Badge variant={statusVariant[row.status]}>{row.status}</Badge>,
+          },
+        ]}
+        rows={channelRows}
+        selectable
+        sort={sort}
+        onSortChange={setSort}
+        selectedKeys={selected}
+        onSelectionChange={setSelected}
+        style={{ width: '100%' }}
+      />
+      <p role="status" className="demo__status">
+        Selected: {selected.length ? selected.join(', ') : 'none'} · Sorted by {sort ? `${sort.key} ${sort.direction}` : 'default'}
+      </p>
+
+      <p className="demo__note">Compact high-density log table (24 rows, 28px rows) for the buddy-proxy style log view.</p>
+      <DataTable
+        caption="Recent requests (compact)"
+        size="compact"
+        stickyHeader
+        columns={[
+          { key: 'time', header: 'Time', sortable: true },
+          { key: 'channel', header: 'Channel', sortable: true },
+          { key: 'tokens', header: 'Tokens', sortable: true, align: 'right' },
+          {
+            key: 'status',
+            header: 'Status',
+            sortable: true,
+            render: (row: { status: 'ok' | 'warn' | 'error' }) => <Badge variant={statusVariant[row.status]}>{row.status}</Badge>,
+          },
+        ]}
+        rows={logRows}
+        style={{ width: '100%', maxWidth: '38rem' }}
+      />
     </Demo>
   </>;
 }

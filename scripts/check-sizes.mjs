@@ -24,7 +24,7 @@ const mounts = [
   'radio-group', 'slider', 'toggle', 'toggle-group',
   'accordion', 'alert', 'avatar', 'badge', 'card', 'checkbox', 'dropdown-menu',
   'input', 'kbd', 'progress', 'separator', 'spinner', 'switch', 'text-field',
-  'textarea', 'tooltip',
+  'textarea', 'tooltip', 'table',
 ];
 const closures = Object.fromEntries(mounts.map((part) => [part, browser(part)]));
 const shared = [...closures.button].filter((f) => closures.dialog.has(f));
