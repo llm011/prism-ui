@@ -257,7 +257,7 @@ Server-less hosts (for example the buddy-proxy admin log) use the prebundled ESM
 </script>
 ```
 
-`Table` / `DataTable` support controlled or uncontrolled sort (click cycles ascending → descending → none; numeric, string, date and empty-value comparison), row selection with a header checkbox (indeterminate) via Prism Checkbox, `size="compact"` rows at 28 px so a log screen fits 20+ rows, custom cell renderers, `empty`, `loading` skeletons, `stickyHeader`, `zebra`, horizontal scrolling and `hideBelow` columns. `enhanceTable` reads `<thead>`/`<tbody>`, honours `data-sortable` headers, can batch column options by position (`{ index: 2, type: 'badge', statusMap }`), observes DOM rewrites by default (or use `.refresh()`), and never hides the source table if mounting fails.
+`Table` / `DataTable` support controlled or uncontrolled sort (click cycles ascending → descending → none; numeric, string, date and empty-value comparison), row selection with a header checkbox (indeterminate) via Prism Checkbox, `size="compact"` rows at 28 px so a log screen fits 20+ rows, custom cell renderers, `empty`, `loading` skeletons, `stickyHeader`, `zebra`, horizontal scrolling and `hideBelow` columns. `enhanceTable` reads `<thead>`/`<tbody>`, honours `data-sortable` headers, can supply column options by position (`{ index: 2, type: 'badge', statusMap }`), observes DOM rewrites by default (or use `.refresh()`), and never hides the source table if mounting fails.
 
 ## Coverage and design
 
