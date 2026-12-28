@@ -82,6 +82,7 @@
     <section data-case="table"><h2>Table</h2>
       <div id="table"></div><output id="table-out"></output>
       <p><button id="table-update" type="button">Update rows</button></p>
+      <div id="table-dividers"></div>
       <div id="table-compact"></div>
       <div id="table-empty"></div>
       <table id="table-source">
@@ -428,6 +429,14 @@
   document.getElementById('table-update').addEventListener('click', () => {
     tableHandle.update({ rows: [...tableRows].reverse(), caption: 'Request log (updated)' });
   });
+  // Called with option overrides to demonstrate the divider modes.
+  window.__mountDividers = (dividers) => mountTable(document.getElementById('table-dividers'), {
+    caption: `Dividers: ${dividers}`,
+    columns: tableColumns,
+    rows: tableRows,
+    dividers,
+  });
+  window.__mountDividers('grid');
   mountTable(document.getElementById('table-compact'), {
     caption: 'Compact log',
     size: 'compact',

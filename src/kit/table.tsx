@@ -17,6 +17,8 @@ import { Checkbox as BaseCheckbox } from '@base-ui/react/checkbox';
 /* -------------------------------------------------------------------------- */
 
 export type TableSize = 'default' | 'compact';
+/** Which cell dividers to draw: horizontal rows (default), a full grid, or none. */
+export type TableDividers = 'rows' | 'grid' | 'none';
 export type TableAlign = 'left' | 'center' | 'right';
 export type TableSortDirection = 'asc' | 'desc';
 /** `false` means "not sorted"; `null` is accepted as a plain alias for it. */
@@ -46,6 +48,8 @@ export interface TableProps extends HTMLAttributes<HTMLDivElement> {
   zebra?: boolean;
   /** Highlight the hovered row (default true). */
   hover?: boolean;
+  /** Cell dividers: 'rows' (default) draws horizontal rules, 'grid' adds vertical ones, 'none' removes them. */
+  dividers?: TableDividers;
   /** Draw skeleton rows and block interaction while the data loads. */
   loading?: boolean;
   /** Shown in place of the body when there are no rows. */
@@ -210,7 +214,7 @@ function TableSkeletonRows({ colCount = 3 }: { colCount?: number }) {
 /** Accessible table primitives. Plain HTML uses the same `.prism-table__*` classes. */
 export const Table = Object.assign(
   forwardRef<HTMLDivElement, TableProps>(function TableRoot(
-    { className, size = 'default', stickyHeader, zebra, hover = true, loading, empty, caption, edge = true, tableProps, skeletonCols, children, ...props },
+    { className, size = 'default', stickyHeader, zebra, hover = true, dividers = 'rows', loading, empty, caption, edge = true, tableProps, skeletonCols, children, ...props },
     ref,
   ) {
     const { className: tableClassName, ...restTableProps } = tableProps ?? {};
@@ -225,6 +229,7 @@ export const Table = Object.assign(
           stickyHeader ? 'is-sticky' : undefined,
           zebra ? 'is-zebra' : undefined,
           hover ? 'is-hover' : undefined,
+          dividers === 'grid' ? 'is-grid' : dividers === 'none' ? 'is-plain' : undefined,
           loading ? 'is-loading' : undefined,
           className,
         )}
@@ -232,6 +237,7 @@ export const Table = Object.assign(
         data-sticky={stickyHeader || undefined}
         data-zebra={zebra || undefined}
         data-hover={hover || undefined}
+        data-dividers={dividers}
         data-loading={loading || undefined}
         aria-busy={loading || undefined}
       >
@@ -388,6 +394,7 @@ export function DataTable<T extends TableRowData = Record<string, unknown>>({
   stickyHeader,
   zebra,
   hover = true,
+  dividers = 'rows',
   loading,
   empty = 'No rows.',
   caption,
@@ -500,6 +507,7 @@ export function DataTable<T extends TableRowData = Record<string, unknown>>({
       stickyHeader={stickyHeader}
       zebra={zebra}
       hover={hover}
+      dividers={dividers}
       edge={edge}
       caption={caption}
       loading={loading}

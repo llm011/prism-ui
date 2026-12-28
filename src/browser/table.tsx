@@ -19,6 +19,8 @@ export interface BrowserTableOptions {
   stickyHeader?: boolean;
   zebra?: boolean;
   hover?: boolean;
+  /** Cell dividers: 'rows' (default) horizontal rules, 'grid' adds vertical ones, 'none' removes them. */
+  dividers?: 'rows' | 'grid' | 'none';
   loading?: boolean;
   /** Text shown when `rows` is empty. */
   empty?: string;
@@ -115,6 +117,7 @@ export function mountTable(container: HTMLElement, options: BrowserTableOptions)
         stickyHeader={current.stickyHeader}
         zebra={current.zebra}
         hover={current.hover}
+        dividers={current.dividers}
         loading={current.loading}
         empty={current.empty}
         edge={current.edge}

@@ -960,6 +960,22 @@
 .prism-table__row:last-child > .prism-table__td { border-bottom: 0; }
 .prism-table__td[data-align='right'], .prism-table__th[data-align='right'] { font-variant-numeric: tabular-nums; }
 
+/*
+ * Dividers. The default draws only horizontal row rules. `data-dividers="grid"`
+ * adds vertical rules between columns; `data-dividers="none"` removes them all
+ * (the sticky header keeps its bottom rule so scrolled content never blends
+ * into the header).
+ */
+.prism-table[data-dividers='grid'] > .prism-table__scroll > .prism-table__table > :is(.prism-table__head, .prism-table__body) > .prism-table__row > :is(.prism-table__th, .prism-table__td):not(:last-child) {
+  border-right: 1px solid var(--prism-border-1);
+}
+.prism-table[data-dividers='grid'] > .prism-table__scroll > .prism-table__table > .prism-table__head > .prism-table__row > .prism-table__th:not(:last-child) {
+  border-right-color: var(--prism-border-2);
+}
+.prism-table[data-dividers='none'] > .prism-table__scroll > .prism-table__table > .prism-table__body > .prism-table__row > .prism-table__td {
+  border-bottom-color: transparent;
+}
+
 /* Density: default rows are 40px tall; compact rows are 28px tall (log screens). */
 .prism-table[data-size='compact'] .prism-table__th,
 .prism-table[data-size='compact'] .prism-table__td { padding: .25rem .5rem; font-size: var(--prism-type-size-sm); }

@@ -80,7 +80,7 @@ emulation).
 | Avatar | 404 → fallback, loaded image | broken image fallback | |
 | Progress | progressbar semantics, indicator width | progressbar semantics | |
 | Badge / Card / Alert / Spinner / Kbd / Separator | semantics only | semantics only | |
-| Table / DataTable | sort cycle + aria-sort, row selection, compact ≤32px, enhanceTable refresh/restore, all themes | controlled sort, selection, keyboard header, sticky header, horizontal scroll | ✓ |
+| Table / DataTable | sort cycle + aria-sort, row selection, compact ≤32px, dividers rows/grid/none, enhanceTable refresh/restore, all themes | controlled sort, selection, keyboard header, sticky header, horizontal scroll, divider toggle | ✓ |
 
 Unmounting a mount (the returned function) tears down portals: the suite opens a dialog and
 a select, calls unmount, and asserts no popup or backdrop remains.

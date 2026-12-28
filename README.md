@@ -18,6 +18,12 @@ Prism Light (day glass) is the fourth theme: `data-prism-theme="prism-light"` �
 | --- | --- |
 | ![DataTable and compact log table in the charcoal-gold dark theme](assets/screenshots/table-dark.png) | ![DataTable and compact log table in the prism-light theme](assets/screenshots/table-prism-light.png) |
 
+Cell dividers are switchable: `dividers="rows"` (default) draws horizontal rules, `dividers="grid"` adds vertical rules between columns, and `dividers="none"` removes them.
+
+| Table — grid dividers (dark) | Table — grid dividers (prism-light) |
+| --- | --- |
+| ![Table with grid dividers between every cell in the dark theme](assets/screenshots/table-dividers-grid-dark.png) | ![Table with grid dividers between every cell in the prism-light theme](assets/screenshots/table-dividers-grid-prism-light.png) |
+
 Composed overlays keep the same token scope through portals and focus management; selects, fields and menus share the same surfaces and edge language.
 
 ![Select dropdown with long option labels](assets/screenshots/select-dark.png)
@@ -130,7 +136,7 @@ Prism has two entry points, and they cover the same 28 components one-to-one: th
 | `kbd` | `mountKbd` | `{ text | label }` |
 | `progress` | `mountProgress` | `{ value, label, max }` |
 | `separator` | `mountSeparator` | `{ orientation: 'horizontal' | 'vertical' }` |
-| `table` | `mountTable` | `{ columns: [{ key, header, sortable?, type?, statusMap?, labelMap?, format?, align?, width?, sticky?, hideBelow? }], rows, caption?, size?, stickyHeader?, zebra?, hover?, loading?, empty?, selectable?, defaultSort?, sort?, onSortChange?, selectedKeys?, defaultSelectedKeys?, onSelectionChange?, onRowClick? }`; returns a handle with `.update(options)` |
+| `table` | `mountTable` | `{ columns: [{ key, header, sortable?, type?, statusMap?, labelMap?, format?, align?, width?, sticky?, hideBelow? }], rows, caption?, size?, stickyHeader?, zebra?, hover?, dividers?, loading?, empty?, selectable?, defaultSort?, sort?, onSortChange?, selectedKeys?, defaultSelectedKeys?, onSelectionChange?, onRowClick? }`; returns a handle with `.update(options)` |
 | `table` | `enhanceTable` | `enhanceTable(tableElement, { columns?, hideSource?, observe?, ...tableOptions })` — parses a native `<table>` in place; returns `.refresh()`, `.setRows(rows)` and an unmount that restores the original table |
 | `spinner` | `mountSpinner` | `{ size: 'sm' | 'md' | 'lg', label }` |
 | `switch` | `mountSwitch` | `{ label, checked, defaultChecked, disabled, onCheckedChange }` |
@@ -294,7 +300,7 @@ Server-less hosts (for example the buddy-proxy admin log) use the prebundled ESM
 </script>
 ```
 
-`Table` / `DataTable` support controlled or uncontrolled sort (click cycles ascending → descending → none; numeric, string, date and empty-value comparison), row selection with a header checkbox (indeterminate) via Prism Checkbox, `size="compact"` rows at 28 px so a log screen fits 20+ rows, custom cell renderers, `empty`, `loading` skeletons, `stickyHeader`, `zebra`, horizontal scrolling and `hideBelow` columns. `enhanceTable` reads `<thead>`/`<tbody>`, honours `data-sortable` headers, can supply column options by position (`{ index: 2, type: 'badge', statusMap }`), observes DOM rewrites by default (or use `.refresh()`), and never hides the source table if mounting fails.
+`Table` / `DataTable` support controlled or uncontrolled sort (click cycles ascending → descending → none; numeric, string, date and empty-value comparison), row selection with a header checkbox (indeterminate) via Prism Checkbox, `size="compact"` rows at 28 px so a log screen fits 20+ rows, custom cell renderers, `empty`, `loading` skeletons, `stickyHeader`, `zebra`, `dividers` (`'rows'` default horizontal rules, `'grid'` adds vertical rules between columns, `'none'` removes them), horizontal scrolling and `hideBelow` columns. `enhanceTable` reads `<thead>`/`<tbody>`, honours `data-sortable` headers, can supply column options by position (`{ index: 2, type: 'badge', statusMap }`), observes DOM rewrites by default (or use `.refresh()`), and never hides the source table if mounting fails.
 
 ## Coverage and design
 
