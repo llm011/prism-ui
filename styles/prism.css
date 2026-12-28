@@ -675,8 +675,39 @@
 .prism-menu-item { padding: .375rem .625rem; border-radius: var(--prism-radius-sm); cursor: default; }
 .prism-menu-item[data-highlighted] { background: var(--prism-accent-soft); }
 .prism-menu-item[data-disabled] { opacity: .55; }
+.prism-sub-positioner { z-index: 120; }
+.prism-menu-label { padding: .375rem .625rem; font-size: var(--prism-type-size-xs, .75rem); font-weight: 600; color: var(--prism-text-2); }
+.prism-menu-item[data-variant='destructive'] { color: var(--prism-danger); }
+.prism-menu-item[data-variant='destructive'][data-highlighted] { background: var(--prism-danger-soft); color: var(--prism-danger); }
+.prism-menu-item[data-inset], .prism-menu-label[data-inset] { padding-left: 1.75rem; }
+.prism-menu-item { box-sizing: border-box; outline: none; user-select: none; }
+.prism-menu-sub-trigger, .prism-menu-choice-item { display: flex; align-items: center; gap: .5rem; }
+.prism-menu-sub-trigger { justify-content: space-between; }
+.prism-menu-chevron { margin-left: auto; padding-left: .5rem; flex-shrink: 0; color: var(--prism-text-2); }
+.prism-menu-choice-item { padding-left: .375rem; }
+.prism-menu-indicator-slot { display: inline-flex; align-items: center; justify-content: center; width: 1rem; flex-shrink: 0; }
+.prism-menu-shortcut { margin-left: auto; padding-left: .75rem; font-size: var(--prism-type-size-xs, .75rem); color: var(--prism-text-2); letter-spacing: .04em; }
+.prism-menu-item:not(.prism-menu-choice-item):not(.prism-menu-sub-trigger) > .prism-menu-shortcut { float: right; }
+.prism-menu-item[data-disabled] .prism-menu-chevron,
+.prism-menu-item[data-disabled] .prism-menu-shortcut { color: inherit; }
+.prism-arrow {
+  position: absolute;
+  display: block;
+  width: 10px;
+  height: 10px;
+  box-sizing: border-box;
+  background: var(--prism-glass-surface-strong, var(--prism-surface-1));
+  border: 1px solid var(--prism-border-2);
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+.prism-arrow[data-side='top'] { bottom: -5px; }
+.prism-arrow[data-side='bottom'] { top: -5px; }
+.prism-arrow[data-side='left'] { right: -5px; }
+.prism-arrow[data-side='right'] { left: -5px; }
 @media (forced-colors: active) {
   .prism-menu-item[data-highlighted] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+  .prism-arrow { background: Canvas; border-color: ButtonText; }
 }
 
 /* -------------------------------------------------------------------------- */

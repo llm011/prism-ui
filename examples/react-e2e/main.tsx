@@ -341,6 +341,56 @@ function App() {
             <p className="status">Popover: {popoverState}</p>
           </Case>
 
+          <Case id="tooltip-ext" title="Tooltip positioning and arrow">
+            <Tooltip.Provider delay={50}>
+              <Tooltip.Root>
+                <Tooltip.Trigger aria-describedby="tip-ext-pos" render={<Button />}>Positioned tooltip</Tooltip.Trigger>
+                <Tooltip.Content
+                  id="tip-ext-pos"
+                  side="right"
+                  align="center"
+                  sideOffset={16}
+                  className="tip-wide"
+                  positionerClassName="tip-pos-extra"
+                  arrow
+                  style={{ maxWidth: '20rem' }}
+                >
+                  Timeline event details with extended width and arrow.
+                </Tooltip.Content>
+              </Tooltip.Root>
+            </Tooltip.Provider>
+          </Case>
+
+          <Case id="dropdown-menu-ext" title="Dropdown Menu composite" column>
+            <DropdownMenu.Root>
+              <DropdownMenu.Trigger render={<Button />}>Composite menu</DropdownMenu.Trigger>
+              <DropdownMenu.Content side="top" align="start" sideOffset={8} className="menu-fixed-w" arrow>
+                <DropdownMenu.Group>
+                  <DropdownMenu.Label>Appearance</DropdownMenu.Label>
+                  <DropdownMenu.CheckboxItem defaultChecked onCheckedChange={(v) => record(`cb:${v}`)}>
+                    Compact mode
+                  </DropdownMenu.CheckboxItem>
+                  <DropdownMenu.RadioGroup defaultValue="list" onValueChange={(v) => record(`radio:${v}`)}>
+                    <DropdownMenu.RadioItem value="list">List view</DropdownMenu.RadioItem>
+                    <DropdownMenu.RadioItem value="grid">Grid view</DropdownMenu.RadioItem>
+                  </DropdownMenu.RadioGroup>
+                </DropdownMenu.Group>
+                <DropdownMenu.Separator />
+                <DropdownMenu.Sub>
+                  <DropdownMenu.SubTrigger>Server switcher</DropdownMenu.SubTrigger>
+                  <DropdownMenu.SubContent>
+                    <DropdownMenu.Item onClick={() => record('server:prod')}>Production</DropdownMenu.Item>
+                    <DropdownMenu.Item onClick={() => record('server:staging')}>Staging</DropdownMenu.Item>
+                  </DropdownMenu.SubContent>
+                </DropdownMenu.Sub>
+                <DropdownMenu.Item onClick={(e) => { e.stopPropagation(); record('plain-click'); }}>
+                  Inline action
+                  <DropdownMenu.Shortcut>⌘K</DropdownMenu.Shortcut>
+                </DropdownMenu.Item>
+              </DropdownMenu.Content>
+            </DropdownMenu.Root>
+          </Case>
+
           <Case id="dropdown-menu" title="Dropdown Menu" column>
             <DropdownMenu.Root>
               <DropdownMenu.Trigger render={<Button />}>Workspace actions</DropdownMenu.Trigger>

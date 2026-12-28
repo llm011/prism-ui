@@ -8,6 +8,11 @@ export interface BrowserTooltipOptions {
   /** Tooltip text. */
   content: string;
   side?: 'top' | 'bottom' | 'left' | 'right';
+  align?: 'start' | 'center' | 'end';
+  sideOffset?: number;
+  /** Render the arrow pointing back to the trigger. */
+  arrow?: boolean;
+  className?: string;
   /** Description id; generated when omitted. */
   id?: string;
 }
@@ -15,7 +20,7 @@ export interface BrowserTooltipOptions {
 /** Mount a Prism Tooltip into an application-owned container. */
 export function mountTooltip(container: HTMLElement, options: BrowserTooltipOptions) {
   const root = createRoot(container);
-  const { trigger, content, side, id: idProp } = options;
+  const { trigger, content, side, align, sideOffset, arrow, className, id: idProp } = options;
 
   function Mounted() {
     const autoId = useId();
@@ -27,6 +32,10 @@ export function mountTooltip(container: HTMLElement, options: BrowserTooltipOpti
           <Tooltip.Content
             id={id}
             side={side}
+            align={align}
+            sideOffset={sideOffset}
+            arrow={arrow}
+            className={className}
             container={container.closest<HTMLElement>('[data-prism-theme]') ?? undefined}
           >
             {content}

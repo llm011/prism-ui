@@ -70,10 +70,10 @@ emulation).
 | AlertDialog | cancel / confirm | cancel / confirm | |
 | Tabs | click, arrow keys, disabled tab | click, arrow keys, disabled tab | ✓ |
 | Accordion | expand / collapse, multiple | expand / collapse | |
-| Tooltip | hover / focus / Escape | hover / focus / Escape | ✓ |
+| Tooltip | hover / focus / Escape, side/align/sideOffset + Arrow | hover / focus / Escape | ✓ |
 | PreviewCard | hover + delay, leave | hover, leave | |
 | Popover | close button / Escape / trigger, no blocker | same | ✓ |
-| DropdownMenu | pointer, arrows, Escape, disabled item | pointer, arrows, outside click | ✓ |
+| DropdownMenu | pointer, arrows, Escape, disabled item, Group/Label, Checkbox/Radio, Submenu | pointer, arrows, outside click, checkbox/radio/submenu keyboard | ✓ |
 | RadioGroup | single choice, label click, disabled group | single choice, label, arrows | |
 | Slider | keyboard, click, min/max clamp | keyboard, click, clamp | |
 | Input / Textarea / TextField | typing echoes, description linking | controlled value echo, invalid state | ✓ (Input) |
