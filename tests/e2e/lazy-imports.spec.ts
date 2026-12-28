@@ -64,6 +64,11 @@ test('enhance() upgrades the native select and keeps it the source of truth', as
   await expect(page.locator('#native-result')).toHaveText('Native value: json');
   // The original <select> still owns the value.
   expect(await native.inputValue()).toBe('json');
+  // A selection must not remount the control: Base UI returns focus to the
+  // trigger, and there is still exactly one trigger / host after choosing.
+  await expect(trigger).toBeFocused();
+  await expect(page.locator('.prism-select-trigger')).toHaveCount(1);
+  await expect(page.locator('.prism-select-host')).toHaveCount(1);
 
   // Host-side writes reach the Prism control too.
   await page.evaluate(() => {
@@ -71,6 +76,25 @@ test('enhance() upgrades the native select and keeps it the source of truth', as
     el.value = 'csv';
   });
   await expect(trigger).toContainText('CSV spreadsheet');
+});
+
+test('after dispose() the enhanced select is not resurrected by a value write', async ({ page }) => {
+  await page.goto('/lazy-imports/');
+  await page.getByRole('button', { name: 'Enhance the native select' }).click();
+  const native = page.locator('#native-select');
+  await expect(native).toBeHidden();
+  await page.evaluate(() => {
+    (window as unknown as { __nativeHandle: { dispose: () => void } }).__nativeHandle.dispose();
+  });
+  await expect(native).toBeVisible();
+  await expect(page.locator('.prism-select-host')).toHaveCount(0);
+  // Writing .value after dispose must leave the native control alone.
+  await page.evaluate(() => {
+    document.querySelector('#native-select')!.setAttribute('value', 'csv');
+    (document.querySelector('#native-select') as HTMLSelectElement).value = 'csv';
+  });
+  await expect(page.locator('.prism-select-host')).toHaveCount(0);
+  await expect(page.locator('.prism-select-trigger')).toHaveCount(0);
 });
 
 test('the lazy select follows the theme and has no horizontal overflow at 320px', async ({ page }) => {

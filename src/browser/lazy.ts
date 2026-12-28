@@ -170,24 +170,43 @@ export function definePrismLazy(options: LazyOptions = {}): PrismLazy {
     let host: HTMLElement | null = null;
     let dispose: (() => void) | null = null;
     let failed = false;
+    let disposed = false;
     const state = { value: el.value };
+    // The mount handle (mountSelect exposes `update()`); kept so a value change
+    // can go straight to the controlled React select instead of remounting it.
+    let pushValue: ((value: string) => void) | null = null;
 
     const teardown = () => {
+      disposed = true;
       if (dispose) {
         try { dispose(); } catch { /* root may already be gone */ }
         dispose = null;
       }
       if (host?.parentNode) host.parentNode.removeChild(host);
       host = null;
+      pushValue = null;
       el.hidden = false;
+      // Drop our `.value` override so the element goes back to the native
+      // property (and a later `el.value = x` cannot reach this closed-over
+      // mountNow and resurrect the control after dispose).
+      try { delete (el as Partial<HTMLSelectElement>).value; } catch { /* not configurable: ignore */ }
       delete marked.__prismLazy;
     };
 
     let mountedKey = '';
+    // Native prototype setter/getter captured before we override `.value`, so
+    // our own writes never re-enter the overridden setter.
+    const nativeValue = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value');
+
     const applyValue = (value: string | null | undefined) => {
       const next = value == null ? '' : String(value);
       state.value = next;
-      el.value = next;
+      // Write the native value directly (never through our overridden setter,
+      // which would call mountNow() and remount the React root — dropping focus
+      // right after a selection). Push the same value into the controlled
+      // select through its update() when available.
+      try { nativeValue?.set?.call(el, next); } catch { /* detached option list */ }
+      pushValue?.(next);
       // Real browsers fire `change` on a native select; simulate it so inline
       // `onchange="..."` on the original element keeps working.
       if (typeof el.onchange === 'function') el.onchange.call(el, { type: 'change', target: el } as unknown as Event);
@@ -195,7 +214,7 @@ export function definePrismLazy(options: LazyOptions = {}): PrismLazy {
     };
 
     const mountNow = () => {
-      if (failed || !el.isConnected) return;
+      if (failed || disposed || !el.isConnected) return;
       const items = readItems();
       if (!items.length) {
         // Nothing to show: put the native control back instead of an empty skin.
@@ -208,7 +227,11 @@ export function definePrismLazy(options: LazyOptions = {}): PrismLazy {
         }
         return;
       }
-      const key = `${JSON.stringify(items)}\u0002${el.value}\u0002${el.disabled ? 1 : 0}`;
+      // `disabled` and `items` decide the DOM; `value` is a controlled prop
+      // that the mounted select already owns, so it is not part of the key.
+      // (Including it made every user selection look like a new mount and
+      // remounted the control, losing focus.)
+      const key = `${JSON.stringify(items)}\u0002${el.disabled ? 1 : 0}`;
       if (key === mountedKey && dispose) return;
       dispose?.();
       dispose = null;
@@ -222,15 +245,20 @@ export function definePrismLazy(options: LazyOptions = {}): PrismLazy {
         .then((mod) => {
           if (!el.isConnected) return;
           const fn = mod.mountSelect as MountFn;
-          const unmount = fn(host as HTMLElement, {
+          const handle = fn(host as HTMLElement, {
             items,
             value: state.value,
             name: el.name || undefined,
             disabled: el.disabled,
             placeholder: el.getAttribute('title') || undefined,
             onValueChange: applyValue,
-          });
-          if (typeof unmount === 'function') dispose = unmount as () => void;
+          }) as unknown as { (): void; update?: (next: { value?: string }) => void };
+          dispose = () => {
+            if (typeof handle === 'function') handle();
+          };
+          pushValue = (value) => {
+            if (typeof handle?.update === 'function') handle.update({ value });
+          };
           el.hidden = true; // hide the native control only once the skin is mounted
         })
         .catch(() => {
@@ -249,7 +277,11 @@ export function definePrismLazy(options: LazyOptions = {}): PrismLazy {
           const value = next == null ? '' : String(next);
           state.value = value;
           proto?.set?.call(this, value);
-          mountNow();
+          // Host-initiated writes push into the mounted select without a
+          // remount when its handle supports update(); otherwise fall back to
+          // mountNow (the mount is keyed on items + disabled only).
+          if (pushValue) pushValue(value);
+          else mountNow();
         },
       });
     } catch {

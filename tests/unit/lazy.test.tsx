@@ -95,6 +95,46 @@ describe('definePrismLazy', () => {
     expect(document.querySelector('.prism-select-host')).toBeNull();
   });
 
+  it('does not resurrect the control when the value is written after dispose()', async () => {
+    const lazy = definePrismLazy();
+    const select = document.createElement('select');
+    select.innerHTML = '<option value="a">Alpha</option><option value="b">Beta</option>';
+    host.append(select);
+    const handle = lazy.enhance(select);
+    await vi.waitFor(() => expect(select.hidden).toBe(true));
+
+    handle?.dispose();
+    expect(select.hidden).toBe(false);
+    expect(document.querySelector('.prism-select-host')).toBeNull();
+
+    // The overridden `.value` setter used to keep a closed-over mountNow and
+    // re-insert the host on the next write; the override is dropped at dispose.
+    select.value = 'b';
+    await Promise.resolve();
+    expect(document.querySelector('.prism-select-host')).toBeNull();
+    expect(select.hidden).toBe(false);
+  });
+
+  it('a user selection does not remount the mounted select (no focus loss)', async () => {
+    const lazy = definePrismLazy();
+    const select = document.createElement('select');
+    select.innerHTML = '<option value="a">Alpha</option><option value="b">Beta</option>';
+    host.append(select);
+    lazy.enhance(select);
+    await vi.waitFor(() => expect(select.hidden).toBe(true));
+    const trigger = document.querySelector('.prism-select-trigger');
+    expect(trigger).not.toBeNull();
+
+    // Selecting an option drives the mounted select's own onValueChange; it
+    // must not dispose + remount the React root (trigger identity is stable).
+    const [item] = Array.from(document.querySelectorAll('[role="option"]'));
+    if (item) {
+      (item as HTMLElement).click();
+    }
+    await Promise.resolve();
+    expect(document.querySelector('.prism-select-trigger')).toBe(trigger);
+  });
+
   it('leaves the native select alone when it has no options', async () => {
     const lazy = definePrismLazy();
     const select = document.createElement('select');
