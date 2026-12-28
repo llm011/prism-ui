@@ -1,4 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 
 afterEach(() => cleanup());
@@ -590,5 +592,64 @@ describe('isRowSelected stays separate from selection state', () => {
     fireEvent.click(header);
     expect(header).toHaveAttribute('aria-checked', 'true');
     expect([...container.querySelectorAll<HTMLElement>('tbody [role="checkbox"]')].every((b) => b.getAttribute('aria-checked') === 'true')).toBe(true);
+  });
+});
+
+describe('dividers', () => {
+  it('defaults to row dividers and exposes grid / none through classes and data attributes', () => {
+    const { container, rerender } = render(
+      <Table>
+        <Table.Header><Table.Row><Table.Head>Name</Table.Head><Table.Head>Age</Table.Head></Table.Row></Table.Header>
+        <Table.Body><Table.Row><Table.Cell>Ada</Table.Cell><Table.Cell>36</Table.Cell></Table.Row></Table.Body>
+      </Table>,
+    );
+    const root = () => container.querySelector('.prism-table')!;
+    expect(root()).toHaveAttribute('data-dividers', 'rows');
+
+    rerender(
+      <Table dividers="grid">
+        <Table.Header><Table.Row><Table.Head>Name</Table.Head><Table.Head>Age</Table.Head></Table.Row></Table.Header>
+        <Table.Body><Table.Row><Table.Cell>Ada</Table.Cell><Table.Cell>36</Table.Cell></Table.Row></Table.Body>
+      </Table>,
+    );
+    expect(root()).toHaveAttribute('data-dividers', 'grid');
+
+    rerender(
+      <Table dividers="none">
+        <Table.Header><Table.Row><Table.Head>Name</Table.Head><Table.Head>Age</Table.Head></Table.Row></Table.Header>
+        <Table.Body><Table.Row><Table.Cell>Ada</Table.Cell><Table.Cell>36</Table.Cell></Table.Row></Table.Body>
+      </Table>,
+    );
+    expect(root()).toHaveAttribute('data-dividers', 'none');
+  });
+
+  it('DataTable forwards dividers, and mountTable accepts it in options', async () => {
+    const { container } = render(
+      <DataTable columns={[{ key: 'name', header: 'Name' }]} rows={[{ id: 1, name: 'Ada' }]} dividers="grid" />,
+    );
+    expect(container.querySelector('.prism-table')).toHaveAttribute('data-dividers', 'grid');
+
+    const host = document.createElement('div');
+    document.body.append(host);
+    (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+    let unmount: (() => void) | undefined;
+    await act(async () => {
+      unmount = mountTable(host, {
+        columns: [{ key: 'name', header: 'Name' }],
+        rows: [{ id: 1, name: 'Ada' }],
+        dividers: 'none',
+      });
+    });
+    expect(host.querySelector('.prism-table')).toHaveAttribute('data-dividers', 'none');
+    await act(async () => { unmount?.(); });
+    host.remove();
+  });
+
+  it('grid dividers are actually painted between cells in the browser stylesheet', () => {
+    // The stylesheet is compiled into dist/styles.css; inspect the rule text so
+    // a future selector refactor cannot silently drop the vertical border.
+    const css = readFileSync(resolve(process.cwd(), 'dist/styles.css'), 'utf8');
+    expect(css).toMatch(/data-dividers='grid'\][^{]*\{[^}]*border-right:\s*1px solid/);
+    expect(css).toMatch(/data-dividers='none'\][^{]*\{[^}]*border-bottom:\s*0/);
   });
 });

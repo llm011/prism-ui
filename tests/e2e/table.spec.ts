@@ -97,6 +97,41 @@ test.describe('React catalog', () => {
     expect(Math.abs(after.y - before.y)).toBeLessThan(2);
     expect(await log.locator('.prism-table__scroll').evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
   });
+
+  test('cell dividers toggle between rows, grid and none while painting real borders', async ({ page }) => {
+    await page.goto('/react-catalog/#table');
+    const table = page.locator('#table .prism-table').first();
+    const group = page.locator('#table .demo__row').first();
+    const bodyRow = table.locator('tbody tr').first();
+    const firstCell = bodyRow.locator('td').first();
+    const secondCell = bodyRow.locator('td').nth(1);
+    const cellBorder = (locator: ReturnType<Page['locator']>) => locator.evaluate((el) => {
+      const cs = getComputedStyle(el);
+      return { rightWidth: cs.borderRightWidth, bottomColor: cs.borderBottomColor, rightColor: cs.borderRightColor, bottomWidth: cs.borderBottomWidth };
+    });
+
+    // Default: horizontal row rules only.
+    await expect(table).toHaveAttribute('data-dividers', 'rows');
+    expect((await cellBorder(firstCell)).rightWidth).toBe('0px');
+    expect((await cellBorder(firstCell)).bottomWidth).toBe('1px');
+    expect((await cellBorder(firstCell)).bottomColor).not.toBe('rgba(0, 0, 0, 0)');
+
+    // Grid: vertical rules between cells plus row rules.
+    await group.getByRole('button', { name: 'Grid dividers' }).click();
+    await expect(table).toHaveAttribute('data-dividers', 'grid');
+    expect((await cellBorder(firstCell)).rightWidth).toBe('1px');
+    expect((await cellBorder(secondCell)).rightWidth).toBe('1px');
+    expect((await cellBorder(bodyRow.locator('td').last())).rightWidth).toBe('0px');
+    expect((await cellBorder(firstCell)).bottomWidth).toBe('1px');
+    expect((await cellBorder(table.locator('thead th').first())).rightWidth).toBe('1px');
+
+    // None: the body rules disappear, the sticky header keeps its bottom rule.
+    await group.getByRole('button', { name: 'No dividers' }).click();
+    await expect(table).toHaveAttribute('data-dividers', 'none');
+    expect((await cellBorder(firstCell)).rightWidth).toBe('0px');
+    expect((await cellBorder(firstCell)).bottomWidth).toBe('0px');
+    expect((await cellBorder(table.locator('thead th').first())).bottomWidth).toBe('1px');
+  });
 });
 
 test.describe('React harness', () => {
@@ -161,6 +196,12 @@ for (const theme of THEMES) {
     const compactRow = await box(compact.locator('tbody tr').first());
     expect(compactRow.height).toBeLessThanOrEqual(32);
     expect(compactRow.height).toBeGreaterThanOrEqual(24);
+
+    // Dividers: the browser mount passes `dividers` through and paints the grid.
+    const dividers = host.locator('#table-dividers .prism-table');
+    await expect(dividers).toHaveAttribute('data-dividers', 'grid');
+    const gridCell = dividers.locator('tbody tr').first().locator('td').first();
+    expect(await gridCell.evaluate((el) => getComputedStyle(el).borderRightWidth)).toBe('1px');
 
     // Empty state.
     await expect(host.locator('#table-empty .prism-table')).toContainText('No requests yet.');

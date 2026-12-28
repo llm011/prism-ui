@@ -19,6 +19,8 @@ export interface BrowserTableOptions {
   stickyHeader?: boolean;
   zebra?: boolean;
   hover?: boolean;
+  /** Cell dividers: 'rows' (default) horizontal rules, 'grid' adds vertical ones, 'none' removes them. */
+  dividers?: 'rows' | 'grid' | 'none';
   loading?: boolean;
   /** Text shown when `rows` is empty. */
   empty?: string;
@@ -115,6 +117,7 @@ export function mountTable(container: HTMLElement, options: BrowserTableOptions)
         stickyHeader={current.stickyHeader}
         zebra={current.zebra}
         hover={current.hover}
+        dividers={current.dividers}
         loading={current.loading}
         empty={current.empty}
         edge={current.edge}
@@ -160,6 +163,13 @@ export function mountTable(container: HTMLElement, options: BrowserTableOptions)
 /* enhanceTable — progressive enhancement for a real <table>                   */
 /* -------------------------------------------------------------------------- */
 
+/**
+ * Options for `enhanceTable`. Besides `columns` (overrides by position),
+ * `hideSource`, `observe` and `onRefresh`, every presentational option of
+ * `BrowserTableOptions` is forwarded too (`size`, `stickyHeader`, `zebra`,
+ * `hover`, `dividers`, `loading`, `empty`, `edge`, `sortable`, `selectable`,
+ * the sort/selection callbacks and `onRowClick`).
+ */
 export interface EnhanceTableOptions extends Partial<Omit<BrowserTableOptions, 'columns' | 'rows' | 'data'>> {
   /** Override columns by position; when omitted the header row is read from the DOM. */
   columns?: BrowserTablePartialColumn[];

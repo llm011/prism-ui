@@ -465,6 +465,7 @@ const statusVariant = { ok: 'success', warn: 'warning', error: 'danger' } as con
 
 function TableDemos() {
   const [selected, setSelected] = useState<Array<string | number>>([2]);
+  const [tableDividers, setTableDividers] = useState<'rows' | 'grid' | 'none'>('rows');
   const [primitiveSort, setPrimitiveSort] = useState<{ key: string; direction: 'asc' | 'desc' } | null>({ key: 'at', direction: 'asc' });
   const reportStatus = ['ok', 'ok', 'warn', 'error'] as const;
   const logRows = Array.from({ length: 24 }, (_, index) => ({
@@ -478,7 +479,21 @@ function TableDemos() {
   return <>
     <Demo id="table" name="Table" meta="<Table> · <DataTable>" column>
       <p className="demo__note">Primitive table with a sortable header, zebra rows and compact density.</p>
-      <Table size="compact" stickyHeader zebra caption="Request log" style={{ width: '100%' }}>
+      <div className="demo__row" role="group" aria-label="Cell dividers">
+        {(['rows', 'grid', 'none'] as const).map((option) => (
+          <Button key={option} size="sm" variant={tableDividers === option ? 'primary' : 'secondary'} aria-pressed={tableDividers === option} onClick={() => setTableDividers(option)}>
+            {option === 'rows' ? 'Row dividers' : option === 'grid' ? 'Grid dividers' : 'No dividers'}
+          </Button>
+        ))}
+      </div>
+      <Table
+        size="compact"
+        stickyHeader
+        zebra
+        dividers={tableDividers}
+        caption="Request log"
+        style={{ width: '100%' }}
+      >
         <Table.Header>
           <Table.Row>
             <Table.Head
