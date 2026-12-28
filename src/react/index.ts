@@ -38,6 +38,7 @@ export { Toggle, type ToggleProps } from '../kit/toggle.js';
 export { ToggleGroup, type ToggleGroupProps, type ToggleGroupItemProps } from '../kit/toggle-group.js';
 export { Badge, type BadgeProps, type BadgeVariant } from '../kit/badge.js';
 export { Card, type CardProps } from '../kit/card.js';
+export { Panel, type PanelProps, type PanelVariant, type PanelSize } from '../kit/panel.js';
 export { Spinner, type SpinnerProps, type SpinnerSize } from '../kit/spinner.js';
 export { Alert, type AlertProps, type AlertVariant } from '../kit/alert.js';
 export { Kbd, type KbdProps } from '../kit/kbd.js';

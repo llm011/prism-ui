@@ -16,6 +16,8 @@ test('browser mounts render without page errors and stay independent of each oth
   await expect(page.getByRole('checkbox', { name: 'Include archived items' })).toBeVisible();
   await expect(page.locator('.prism-badge').filter({ hasText: 'New' })).toBeVisible();
   await expect(page.locator('.prism-card')).toBeVisible();
+  await expect(page.locator('#panel .prism-panel')).toBeVisible();
+  await expect(page.locator('#panel .prism-panel__title')).toHaveText('Schedule');
   await expect(page.locator('.prism-progress-indicator')).toBeVisible();
   await expect(page.locator('.prism-separator')).toBeVisible();
 

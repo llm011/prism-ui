@@ -139,6 +139,10 @@
       "types": "./dist/react/card.d.ts",
       "import": "./dist/react/card.js"
     },
+    "./react/panel": {
+      "types": "./dist/react/panel.d.ts",
+      "import": "./dist/react/panel.js"
+    },
     "./react/spinner": {
       "types": "./dist/react/spinner.d.ts",
       "import": "./dist/react/spinner.js"
@@ -170,6 +174,7 @@
     "./browser/avatar": "./dist/browser/avatar.js",
     "./browser/badge": "./dist/browser/badge.js",
     "./browser/card": "./dist/browser/card.js",
+    "./browser/panel": "./dist/browser/panel.js",
     "./browser/checkbox": "./dist/browser/checkbox.js",
     "./browser/dropdown-menu": "./dist/browser/dropdown-menu.js",
     "./browser/input": "./dist/browser/input.js",

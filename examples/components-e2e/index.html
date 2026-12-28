@@ -79,6 +79,19 @@
     </section>
   </div>
   <div class="row">
+    <section data-case="panel"><h2>Panel</h2>
+      <div id="panel"></div>
+      <div id="panel-inset"></div>
+      <div id="panel-plain" class="prism-panel prism-root prism-edge" data-variant="accent" data-size="sm">
+        <header class="prism-panel__header">
+          <h3 class="prism-panel__title">Plain HTML panel</h3>
+          <p class="prism-panel__description">Composed with classes only.</p>
+          <div class="prism-panel__actions"><button class="prism-button" data-size="sm" type="button">Sync</button></div>
+        </header>
+        <div class="prism-panel__body">Class-only body content.</div>
+        <footer class="prism-panel__footer"><button class="prism-button" data-variant="primary" data-size="sm" type="button">Open</button></footer>
+      </div>
+    </section>
     <section data-case="table"><h2>Table</h2>
       <div id="table"></div><output id="table-out"></output>
       <p><button id="table-update" type="button">Update rows</button></p>
@@ -122,6 +135,7 @@
   import { mountProgress } from './components/progress.js';
   import { mountBadge } from './components/badge.js';
   import { mountCard } from './components/card.js';
+  import { mountPanel } from './components/panel.js';
   import { mountAlert } from './components/alert.js';
   import { mountSpinner } from './components/spinner.js';
   import { mountKbd } from './components/kbd.js';
@@ -401,6 +415,18 @@
   mountProgress(document.getElementById('progress'), { value: 55, label: 'Sample import' });
   mountBadge(document.getElementById('badge'), { text: 'New', variant: 'primary' });
   mountCard(document.getElementById('card'), { title: 'Sample workspace', description: 'A raised glass surface.', body: 'Body content.', footer: 'Footer note' });
+  mountPanel(document.getElementById('panel'), {
+    title: 'Schedule',
+    description: 'Next events at a glance.',
+    actions: 'Today',
+    body: 'No events left today.',
+    footer: 'Open',
+  });
+  mountPanel(document.getElementById('panel-inset'), {
+    variant: 'inset',
+    size: 'sm',
+    body: 'Nested inner well.',
+  });
   mountAlert(document.getElementById('alert'), { variant: 'warning', title: 'Check your input', description: 'Some fields still need attention.' });
   mountSpinner(document.getElementById('spinner'), { label: 'Loading sample' });
   mountKbd(document.getElementById('kbd'), { text: 'Ctrl' });

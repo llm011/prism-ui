@@ -66,6 +66,10 @@ jobs:
             browser-parity/index.html \
             browser-parity/styles.css \
             browser-parity/components/button.js \
+            panels/index.html \
+            panels/styles.css \
+            panels/components/panel.js \
+            panels/components/elements.js \
             vanilla-html/index.html \
             vanilla-html/main.js \
             vanilla-html/prism/styles.css \

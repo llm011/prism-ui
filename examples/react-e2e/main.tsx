@@ -24,6 +24,7 @@ import {
   DropdownMenu,
   Input,
   Kbd,
+  Panel,
   Popover,
   PreviewCard,
   Progress,
@@ -494,6 +495,28 @@ function App() {
               style={{ width: '100%', maxWidth: '34rem' }}
             />
             <p className="status">Table selected: {tableSelected.join(',') || 'none'} · sort: {tableSort ? `${tableSort.key} ${tableSort.direction}` : 'none'}</p>
+          </Case>
+
+          <Case id="panel" title="Panel" column>
+            <Panel style={{ width: 'min(100%, 22rem)' }}>
+              <Panel.Header>
+                <Panel.Title>Schedule<Badge variant="secondary">3</Badge></Panel.Title>
+                <Panel.Description>Next events at a glance.</Panel.Description>
+                <Panel.Actions>
+                  <Button size="sm" onClick={() => record('panel:action')}>Today</Button>
+                </Panel.Actions>
+              </Panel.Header>
+              <Panel.Body>No events left today.</Panel.Body>
+              <Panel.Footer>
+                <Button size="sm" variant="primary" onClick={() => record('panel:open')}>Open calendar</Button>
+              </Panel.Footer>
+            </Panel>
+            <Panel variant="accent" size="sm" interactive style={{ width: 'min(100%, 22rem)' }}>
+              <Panel.Header><Panel.Title>Inbox</Panel.Title><Panel.Description>Unread messages.</Panel.Description></Panel.Header>
+              <Panel.Body>
+                <Panel variant="inset" size="sm"><Panel.Body>2 messages need a reply.</Panel.Body></Panel>
+              </Panel.Body>
+            </Panel>
           </Case>
 
           <Case id="display" title="Display" column>

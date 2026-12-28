@@ -25,6 +25,7 @@ const result = await build({
     avatar: 'src/browser/avatar.tsx',
     badge: 'src/browser/badge.tsx',
     card: 'src/browser/card.tsx',
+    panel: 'src/browser/panel.tsx',
     checkbox: 'src/browser/checkbox.tsx',
     'dropdown-menu': 'src/browser/dropdown-menu.tsx',
     input: 'src/browser/input.tsx',

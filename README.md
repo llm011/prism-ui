@@ -28,6 +28,16 @@ Composed overlays keep the same token scope through portals and focus management
 
 ![Select dropdown with long option labels](assets/screenshots/select-dark.png)
 
+`Panel` is the dashboard container: header with title / description / actions, body and footer, in `default` (glass), `accent` (spectral frame) and `inset` (muted inner well) variants and three sizes. The same classes, `mountPanel` and `<prism-x-panel>` render it without a bundler.
+
+| Panel — prism (night glass) | Panel — prism-light (day glass) |
+| --- | --- |
+| ![Dashboard panels in the prism theme](assets/screenshots/panel-prism.png) | ![Dashboard panels in the prism-light theme](assets/screenshots/panel-prism-light.png) |
+
+| Panel — dark | Panel — light |
+| --- | --- |
+| ![Dashboard panels in the dark theme](assets/screenshots/panel-dark.png) | ![Dashboard panels in the light theme](assets/screenshots/panel-light.png) |
+
 The same design language is available without React or a bundler via the prebundled browser ESM mounts (`mount*` functions, the single non-React entry).
 
 ![Vanilla HTML entry with no framework](assets/screenshots/vanilla-html.png)
@@ -108,7 +118,7 @@ Copy **the whole** installed `dist/browser/` directory and `dist/styles.css` to 
 </script>
 ```
 
-Prism has two entry points, and they cover the same 28 components one-to-one: the React components (`/react/*`) and the browser mounts (`/browser/*`, `mount<Name>`). For Button only, import `mountButton` from `browser/button.js` and pass `{ label: 'Save', variant: 'primary', onClick }`. Incremental migration can start with a single mounted control; never mount over host-owned children you intend to keep.
+Prism has two entry points, and they cover the same 29 components one-to-one: the React components (`/react/*`) and the browser mounts (`/browser/*`, `mount<Name>`). For Button only, import `mountButton` from `browser/button.js` and pass `{ label: 'Save', variant: 'primary', onClick }`. Incremental migration can start with a single mounted control; never mount over host-owned children you intend to keep.
 
 #### Mount functions
 
@@ -130,6 +140,7 @@ Prism has two entry points, and they cover the same 28 components one-to-one: th
 | `avatar` | `mountAvatar` | `{ src, alt, fallback }` |
 | `badge` | `mountBadge` | `{ text | label, variant }` |
 | `card` | `mountCard` | `{ title, description, body, footer, edge }` |
+| `panel` | `mountPanel` | `{ title, description, actions, body, children, footer, variant: 'default' | 'accent' | 'inset', size: 'sm' | 'md' | 'lg', edge, interactive, className }` |
 | `checkbox` | `mountCheckbox` | `{ label, checked, indeterminate, defaultChecked, disabled, name, onCheckedChange }` |
 | `dropdown-menu` | `mountDropdownMenu` | `{ trigger, items: [{ label, value?, onSelect?, disabled? }], side, align, sideOffset, arrow, className, onSelect }` |
 | `input` | `mountInput` | `{ type, name, placeholder, value, defaultValue, disabled, ariaLabel, onChange }` |
@@ -186,6 +197,7 @@ Each tag observes its attributes (`items`, `label`, `placeholder`, `value`, `def
 | `<prism-x-popover>` | `mountPopover` | `prism-open-change` (`detail.value: boolean`) |
 | `<prism-x-alert-dialog>` | `mountAlertDialog` | `prism-open-change`; `onConfirm` |
 | `<prism-x-preview-card>` | `mountPreviewCard` | — |
+| `<prism-x-panel>` | `mountPanel` | — |
 | `<prism-x-radio-group>` | `mountRadioGroup` | `prism-change` (`detail.value: string`) |
 | `<prism-x-slider>` | `mountSlider` | `prism-change` (`detail.value: number`) |
 | `<prism-x-toggle>` | `mountToggle` | `prism-pressed-change` (`detail.value: boolean`) |
@@ -254,6 +266,51 @@ Static `import { mountSelect } from './browser/select.js'` loads the component *
 
 Variants: badge `secondary|primary|success|warning|danger|outline`; alert `info|success|warning|danger`; spinner `sm|md|lg`; separator `horizontal|vertical`. These mounts render the shared stylesheet classes (`.prism-badge`, `.prism-card__*`, `.prism-alert__*`, `.prism-spinner`, `.prism-kbd`, `.prism-separator`) exactly like their React counterparts.
 
+#### Panel — dashboard panels without a bundler
+
+`Panel` is the structural container for dashboards: a header (`Title`, `Description`, trailing `Actions`), a `Body` and an optional `Footer`. `Card` remains the small summary card; use `Panel` when a page needs titled panels that stay consistent across systems.
+
+```tsx
+import { Panel, Badge, Button } from '@llm011/prism-ui/react';
+import '@llm011/prism-ui/styles.css';
+
+export function SchedulePanel() {
+  return (
+    <Panel variant="default" size="md">
+      <Panel.Header>
+        <Panel.Title>Schedule<Badge variant="secondary">3</Badge></Panel.Title>
+        <Panel.Description>Next events at a glance.</Panel.Description>
+        <Panel.Actions><Button size="sm">Today</Button></Panel.Actions>
+      </Panel.Header>
+      <Panel.Body>No events left today.</Panel.Body>
+      <Panel.Footer><Button size="sm" variant="primary">Open calendar</Button></Panel.Footer>
+    </Panel>
+  );
+}
+```
+
+- `variant` — `default` (raised glass surface), `accent` (prism spectral frame in cool → mid → warm + faint accent wash), `inset` (muted inner well for nested sections; no glass, no shadow, no edge by default).
+- `size` — `sm` / `md` (default) / `lg`; changes padding, gap and title size.
+- `interactive` — `data-interactive` lifts the border to the accent and the shadow on hover / focus-within.
+- `edge` — the refraction hairline and glass sheen, on by default (off for `inset` unless `edge` is passed explicitly).
+
+Plain HTML uses the same classes and data attributes — no React, no bundler:
+
+```html
+<link rel="stylesheet" href="./prism/styles.css">
+<section class="prism-panel prism-root prism-edge" data-variant="accent" data-size="md" data-interactive>
+  <header class="prism-panel__header">
+    <h2 class="prism-panel__title">Inbox</h2>
+    <p class="prism-panel__description">Unread messages across channels.</p>
+    <div class="prism-panel__actions"><button class="prism-button" data-size="sm" type="button">Sync</button></div>
+  </header>
+  <div class="prism-panel__body">2 messages need a reply before noon.</div>
+  <footer class="prism-panel__footer"><button class="prism-button" data-variant="primary" data-size="sm" type="button">Open</button></footer>
+</section>
+```
+
+The same composition is available as `mountPanel(container, options)` from `browser/panel.js` and as `<prism-x-panel title="…" description="…" actions="…" body="…" footer="…" variant="accent" size="md">` from `browser/elements.js`. See `/panels/` for a full dashboard-style page (grid, nested inset, interactive, all themes).
+
 #### Table — high-density data, no framework required
 
 `Table` (React compound) and `DataTable` (data-driven) render a semantic `<table>` inside a scrollable, themed glass surface. `mountTable` is the browser mount for hosts without React, and `enhanceTable` upgrades an existing native `<table>` in place (the source table stays in the DOM, hidden, and is restored on unmount).
@@ -312,7 +369,7 @@ Load the shared stylesheet once. Use `ThemeProvider`/`useTheme` in React, or set
 npm run playground
 ```
 
-After `npm ci`, `npm run playground` builds and starts the existing catalog (no Storybook). If the preview server is already running, use `npm run build` to refresh its files. Open `/react-catalog/#select` to try Select. Choose **Dark** in the header for the charcoal-gold dark palette, **棱镜** for the night-glass prism theme, or **日光棱镜** for its daylight glass twin; **System** follows the OS light or dark preference (dark uses the same charcoal-gold palette). The Playground uses independently scrollable navigation and content on desktop, with a single horizontally scrollable row of component links on narrow screens. Tab to a link and press Enter to jump; URLs retain the section fragment. Open `/react-catalog/` for the interactive catalog (for example `/react-catalog/#table` for the table story), `/browser/?part=button`, `/browser/?part=dialog`, `/browser/?part=select` or `/browser/?part=tabs` for isolated browser loads, `/browser/` for all mounts, `/prism-tags/` for the pure-static light tag shell page (no bundler), `/browser-parity/` for every browser mount on one static page, `/lazy-imports/` for the on-demand loader (no component fetched until used), and `/vanilla-html/` for the frozen earlier draft. `/components-e2e/` (browser mounts) and `/react-e2e/` (React, real state owners) are the harness pages the Playwright component E2E drives; both take `?theme=light|dark|prism|prism-light`. `npm run check:sizes` measures gzip transfer sizes. The React figures exclude host React/React DOM; browser figures include the shared runtime. CSS is reported separately.
+After `npm ci`, `npm run playground` builds and starts the existing catalog (no Storybook). If the preview server is already running, use `npm run build` to refresh its files. Open `/react-catalog/#select` to try Select. Choose **Dark** in the header for the charcoal-gold dark palette, **棱镜** for the night-glass prism theme, or **日光棱镜** for its daylight glass twin; **System** follows the OS light or dark preference (dark uses the same charcoal-gold palette). The Playground uses independently scrollable navigation and content on desktop, with a single horizontally scrollable row of component links on narrow screens. Tab to a link and press Enter to jump; URLs retain the section fragment. Open `/react-catalog/` for the interactive catalog (for example `/react-catalog/#table` for the table story), `/browser/?part=button`, `/browser/?part=dialog`, `/browser/?part=select` or `/browser/?part=tabs` for isolated browser loads, `/browser/` for all mounts, `/prism-tags/` for the pure-static light tag shell page (no bundler), `/browser-parity/` for every browser mount on one static page, `/lazy-imports/` for the on-demand loader (no component fetched until used), `/panels/` for the dashboard panel compositions, and `/vanilla-html/` for the frozen earlier draft. `/components-e2e/` (browser mounts) and `/react-e2e/` (React, real state owners) are the harness pages the Playwright component E2E drives; both take `?theme=light|dark|prism|prism-light`. `npm run check:sizes` measures gzip transfer sizes. The React figures exclude host React/React DOM; browser figures include the shared runtime. CSS is reported separately.
 
 `npm run test:e2e` runs the full Playwright suite against `dist-examples` on port 4173 (Playwright reuses an existing server on that port if one is running). The component-level specs are `tests/e2e/mounts-components.spec.ts` (every `mount*`), `tests/e2e/react-components.spec.ts` (every React component) and `tests/e2e/theme-matrix.spec.ts` (light, dark, prism and prism-light including reduced-motion/reduced-transparency). Run `npm run build` first so the examples contain the current library output.
 
@@ -358,6 +415,7 @@ The catalog also ships these components. Each has an independent `/react/<name>`
 | `ToggleGroup` | `/react/toggle-group` | `Root` (single or `multiple`) / `Item` (`value`) |
 | `Badge` | `/react/badge` | `variant`: `secondary` / `primary` / `success` / `warning` / `danger` / `outline` |
 | `Card` | `/react/card` | `Card.Header` / `Title` / `Description` / `Content` / `Footer`; `edge` adds the refraction hairline |
+| `Panel` | `/react/panel` | `Panel.Header` / `Title` / `Description` / `Actions` / `Body` / `Footer`; `variant`: `default` / `accent` / `inset`, `size`: `sm` / `md` / `lg`, `edge`, `interactive` |
 | `Alert` | `/react/alert` | `variant`: `info` / `success` / `warning` / `danger`; `Alert.Title` / `Description` |
 | `Spinner` | `/react/spinner` | `size`: `sm` / `md` / `lg`; `label` (default "Loading"); honours `prefers-reduced-motion` |
 | `Kbd` | `/react/kbd` | Keyboard key styling for `<kbd>` |

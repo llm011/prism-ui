@@ -17,6 +17,7 @@
  * `prism-change` CustomEvents (`event.detail` carries `{ value }`).
  */
 import { mountAlertDialog } from './alert-dialog.js';
+import { mountPanel } from './panel.js';
 import { mountPopover } from './popover.js';
 import { mountPreviewCard } from './preview-card.js';
 import { mountRadioGroup } from './radio-group.js';
@@ -176,6 +177,27 @@ class PrismAlertDialogElement extends PrismMountElement {
   }
 }
 
+class PrismPanelElement extends PrismMountElement {
+  static observedAttributes = ['title', 'description', 'actions', 'body', 'footer', 'variant', 'size', 'interactive', 'edge'];
+
+  protected render(): Unmount {
+    const edge = this.attr('edge');
+    return mountPanel(this, {
+      title: this.attr('title') ?? undefined,
+      description: this.attr('description') ?? undefined,
+      actions: this.attr('actions') ?? undefined,
+      body: this.attr('body') ?? undefined,
+      footer: this.attr('footer') ?? undefined,
+      variant: (this.attr('variant') as 'default' | 'accent' | 'inset' | null) ?? undefined,
+      size: (this.attr('size') as 'sm' | 'md' | 'lg' | null) ?? undefined,
+      interactive: this.bool('interactive'),
+      // Edge stays unset unless the attribute is present, so an inset panel
+      // keeps its edge-free default; omit or "true" turns it on, "false" off.
+      edge: edge == null ? undefined : edge !== 'false',
+    });
+  }
+}
+
 class PrismPreviewCardElement extends PrismMountElement {
   static observedAttributes = ['trigger', 'href', 'title', 'description', 'body', 'delay', 'close-delay', 'side', 'align'];
 
@@ -277,6 +299,7 @@ export const TAG_NAMES = {
   'prism-x-popover': 'mountPopover',
   'prism-x-alert-dialog': 'mountAlertDialog',
   'prism-x-preview-card': 'mountPreviewCard',
+  'prism-x-panel': 'mountPanel',
   'prism-x-radio-group': 'mountRadioGroup',
   'prism-x-slider': 'mountSlider',
   'prism-x-toggle': 'mountToggle',
@@ -289,6 +312,7 @@ const registryEntries: Array<[string, CustomElementConstructor]> = [
   ['prism-x-popover', PrismPopoverElement],
   ['prism-x-alert-dialog', PrismAlertDialogElement],
   ['prism-x-preview-card', PrismPreviewCardElement],
+  ['prism-x-panel', PrismPanelElement],
   ['prism-x-radio-group', PrismRadioGroupElement],
   ['prism-x-slider', PrismSliderElement],
   ['prism-x-toggle', PrismToggleElement],

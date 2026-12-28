@@ -538,6 +538,33 @@ test.describe('react components', () => {
     expect((await readLog(page)).filter((e) => e.startsWith('text-field:'))).toContain('text-field:Local sample');
   });
 
+  test('Panel composes its parts and reports actions', async ({ page }) => {
+    await gotoReact(page);
+    await clearLog(page);
+    const host = section(page, 'panel');
+    const panel = host.locator('.prism-panel').first();
+    await expect(panel).toBeVisible();
+    await expect(panel).toHaveAttribute('data-variant', 'default');
+    await expect(panel).toHaveAttribute('data-size', 'md');
+    await expect(panel.locator('.prism-panel__title')).toContainText('Schedule');
+    await expect(panel.locator('.prism-panel__description')).toHaveText('Next events at a glance.');
+    await expect(panel.locator('.prism-panel__body')).toHaveText('No events left today.');
+
+    await panel.getByRole('button', { name: 'Today' }).click();
+    await panel.getByRole('button', { name: 'Open calendar' }).click();
+    await expect.poll(async () => (await readLog(page)).filter((entry) => entry.startsWith('panel:'))).toEqual([
+      'panel:action', 'panel:open',
+    ]);
+
+    // The nested inset panel keeps its own variant and size inside the accent panel.
+    const accent = host.locator('.prism-panel[data-variant="accent"]');
+    await expect(accent).toHaveAttribute('data-size', 'sm');
+    await expect(accent).toHaveAttribute('data-interactive', 'true');
+    const inset = accent.locator('.prism-panel[data-variant="inset"]');
+    await expect(inset).toHaveAttribute('data-size', 'sm');
+    await expect(inset.locator('.prism-panel__body')).toHaveText('2 messages need a reply.');
+  });
+
   test('display components carry their semantics and Avatar falls back on a broken image', async ({ page }) => {
     const errors = watchPageErrors(page);
     await page.route('**/missing-avatar.png', (route) => route.fulfill({ status: 404, body: 'missing' }));
