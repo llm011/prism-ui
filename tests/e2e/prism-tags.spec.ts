@@ -47,6 +47,25 @@ test('light DOM prism-x-select dispatches prism-change and follows the theme', a
   await page.keyboard.press('Escape');
 });
 
+test('prism-x-panel renders its attributes and re-renders when an observed attribute changes', async ({ page }) => {
+  await page.goto('/prism-tags/');
+  const tag = page.locator('prism-x-panel');
+  const panel = tag.locator('.prism-panel');
+  await expect(panel).toBeVisible();
+  await expect(panel).toHaveAttribute('data-variant', 'accent');
+  await expect(panel).toHaveAttribute('data-size', 'sm');
+  await expect(tag.locator('.prism-panel__title')).toHaveText('Schedule');
+  await expect(tag.locator('.prism-panel__description')).toHaveText('Next events at a glance.');
+  await expect(tag.locator('.prism-panel__actions')).toHaveText('Today');
+  await expect(tag.locator('.prism-panel__body')).toHaveText('No events left today.');
+  await expect(tag.locator('.prism-panel__footer')).toHaveText('Open');
+
+  await page.evaluate(() => {
+    document.querySelector('prism-x-panel')!.setAttribute('title', 'Updated schedule');
+  });
+  await expect(tag.locator('.prism-panel__title')).toHaveText('Updated schedule');
+});
+
 test('prism-x-tabs, prism-x-toggle and prism-x-slider are interactive through properties and events', async ({ page }) => {
   await page.goto('/prism-tags/');
   const tabs = page.locator('prism-x-tabs');

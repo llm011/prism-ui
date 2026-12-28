@@ -9,6 +9,7 @@ import { mountCheckbox } from '../../src/browser/checkbox.js';
 import { mountDropdownMenu } from '../../src/browser/dropdown-menu.js';
 import { mountInput } from '../../src/browser/input.js';
 import { mountKbd } from '../../src/browser/kbd.js';
+import { mountPanel } from '../../src/browser/panel.js';
 import { mountProgress } from '../../src/browser/progress.js';
 import { mountSeparator } from '../../src/browser/separator.js';
 import { mountSpinner } from '../../src/browser/spinner.js';
@@ -136,6 +137,42 @@ describe('mountCard', () => {
   it('renders the refraction edge by default', async () => {
     await act(async () => { mountCard(host, { title: 'Edge' }); });
     expect(host.querySelector('.prism-card')).toHaveClass('prism-edge');
+  });
+});
+
+describe('mountPanel', () => {
+  it('renders header, actions, body and footer with variant and size', async () => {
+    let unmount: () => void = () => {};
+    await act(async () => {
+      unmount = mountPanel(host, {
+        title: 'Schedule',
+        description: 'Next events',
+        actions: 'Today',
+        body: 'No events left today.',
+        footer: 'Open',
+        variant: 'accent',
+        size: 'lg',
+        interactive: true,
+      });
+    });
+    const panel = host.querySelector('.prism-panel')!;
+    expect(panel).toHaveAttribute('data-variant', 'accent');
+    expect(panel).toHaveAttribute('data-size', 'lg');
+    expect(panel).toHaveAttribute('data-interactive', 'true');
+    expect(host.querySelector('.prism-panel__title')).toHaveTextContent('Schedule');
+    expect(host.querySelector('.prism-panel__actions')).toHaveTextContent('Today');
+    expect(host.querySelector('.prism-panel__body')).toHaveTextContent('No events left today.');
+    expect(host.querySelector('.prism-panel__footer')).toHaveTextContent('Open');
+    await act(async () => { unmount(); });
+    expect(host.childElementCount).toBe(0);
+  });
+
+  it('renders the refraction edge by default and accepts children as body', async () => {
+    await act(async () => { mountPanel(host, { children: 'Nested content' }); });
+    const panel = host.querySelector('.prism-panel')!;
+    expect(panel).toHaveClass('prism-edge');
+    expect(panel).toHaveAttribute('data-variant', 'default');
+    expect(host.querySelector('.prism-panel__body')).toHaveTextContent('Nested content');
   });
 });
 

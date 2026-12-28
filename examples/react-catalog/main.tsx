@@ -1,6 +1,6 @@
 import { StrictMode, useEffect, useState, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { Accordion, Alert, AlertDialog, Avatar, Badge, Button, Card, Checkbox, DataTable, Dialog, DropdownMenu, Input, Kbd, Popover, PreviewCard, Progress, RadioGroup, Select, Separator, Slider, Spinner, Table, Textarea, Tooltip, Tabs, Switch, TextField, ThemeProvider, Toggle, ToggleGroup, useTheme } from '../../src/react/index.js';
+import { Accordion, Alert, AlertDialog, Avatar, Badge, Button, Card, Checkbox, DataTable, Dialog, DropdownMenu, Input, Kbd, Panel, Popover, PreviewCard, Progress, RadioGroup, Select, Separator, Slider, Spinner, Table, Textarea, Tooltip, Tabs, Switch, TextField, ThemeProvider, Toggle, ToggleGroup, useTheme } from '../../src/react/index.js';
 
 const sections = [
   { id: 'button', group: 'Actions', name: 'Button' },
@@ -26,6 +26,7 @@ const sections = [
   { id: 'alert', group: 'Feedback', name: 'Alert' },
   { id: 'badge', group: 'Display', name: 'Badge' },
   { id: 'card', group: 'Layout', name: 'Card' },
+  { id: 'panel', group: 'Layout', name: 'Panel' },
   { id: 'table', group: 'Display', name: 'Table' },
   { id: 'spinner', group: 'Feedback', name: 'Spinner' },
   { id: 'kbd', group: 'Display', name: 'Kbd' },
@@ -424,6 +425,44 @@ function DisplayDemos() {
           <Button size="sm" variant="primary">Open</Button>
         </Card.Footer>
       </Card>
+    </Demo>
+    <Demo id="panel" name="Panel" meta="<Panel><Panel.Header/><Panel.Body/><Panel.Footer/></Panel>" column
+      note="Variants: default / accent / inset · sizes: sm / md / lg · interactive lifts the border and shadow on hover.">
+      <div className="panel-sample">
+        <Panel style={{ width: 'min(100%, 22rem)' }}>
+          <Panel.Header>
+            <Panel.Title>Schedule<Badge variant="secondary">3</Badge></Panel.Title>
+            <Panel.Description>Next events at a glance.</Panel.Description>
+            <Panel.Actions>
+              <Button size="sm">Today</Button>
+            </Panel.Actions>
+          </Panel.Header>
+          <Panel.Body>No events left today.</Panel.Body>
+          <Panel.Footer>
+            <Button size="sm" variant="primary">Open calendar</Button>
+          </Panel.Footer>
+        </Panel>
+        <Panel variant="accent" style={{ width: 'min(100%, 22rem)' }}>
+          <Panel.Header>
+            <Panel.Title>Inbox</Panel.Title>
+            <Panel.Description>Unread messages across channels.</Panel.Description>
+            <Panel.Actions><Button size="sm">Sync</Button></Panel.Actions>
+          </Panel.Header>
+          <Panel.Body>
+            <Panel variant="inset" size="sm">
+              <Panel.Body>2 messages need a reply before noon.</Panel.Body>
+            </Panel>
+            <span>Mention from the review channel, 12:01.</span>
+          </Panel.Body>
+        </Panel>
+        <Panel variant="accent" size="lg" interactive style={{ width: 'min(100%, 22rem)' }}>
+          <Panel.Header>
+            <Panel.Title>Agents</Panel.Title>
+            <Panel.Description>Interactive panel — hover or focus to lift.</Panel.Description>
+          </Panel.Header>
+          <Panel.Body>3 tasks running · 1 waiting for review.</Panel.Body>
+        </Panel>
+      </div>
     </Demo>
     <Demo id="spinner" name="Spinner" meta="<Spinner size>" note="Uses prefers-reduced-motion.">
       <Spinner size="sm" label="Loading small" />

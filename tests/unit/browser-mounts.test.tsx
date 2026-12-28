@@ -87,7 +87,7 @@ describe('definePrismMountElements', () => {
   it('registers the prism-x-* light DOM tags idempotently', () => {
     definePrismMountElements();
     definePrismMountElements();
-    for (const tag of ['prism-x-select', 'prism-x-tabs', 'prism-x-popover', 'prism-x-slider', 'prism-x-toggle']) {
+    for (const tag of ['prism-x-select', 'prism-x-tabs', 'prism-x-popover', 'prism-x-slider', 'prism-x-toggle', 'prism-x-panel']) {
       expect(customElements.get(tag)).toBeDefined();
     }
     // The legacy draft tags are not redefined here.

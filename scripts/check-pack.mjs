@@ -57,6 +57,8 @@ for (const required of [
   'dist/browser/avatar.js',
   'dist/browser/badge.js',
   'dist/browser/card.js',
+  'dist/browser/panel.js',
+  'dist/react/panel.js',
   'dist/browser/checkbox.js',
   'dist/browser/dropdown-menu.js',
   'dist/browser/input.js',

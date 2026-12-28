@@ -65,6 +65,7 @@
       <div id="kbd"></div>
       <div id="separator"></div>
       <div id="card"></div>
+      <div id="panel"></div>
       <div id="avatar"></div>
     </section>
   </div>
@@ -75,6 +76,7 @@
   import { mountAvatar } from './components/avatar.js';
   import { mountBadge } from './components/badge.js';
   import { mountCard } from './components/card.js';
+  import { mountPanel } from './components/panel.js';
   import { mountCheckbox } from './components/checkbox.js';
   import { mountDropdownMenu } from './components/dropdown-menu.js';
   import { mountInput } from './components/input.js';
@@ -159,6 +161,13 @@
   mountKbd(document.querySelector('#kbd'), { text: 'Ctrl' });
   mountSeparator(document.querySelector('#separator'));
   mountCard(document.querySelector('#card'), { title: 'Sample workspace', description: 'A raised glass surface.', body: 'Body content.' });
+  mountPanel(document.querySelector('#panel'), {
+    title: 'Schedule',
+    description: 'Next events at a glance.',
+    actions: 'Today',
+    body: 'No events left today.',
+    footer: 'Open',
+  });
   mountAvatar(document.querySelector('#avatar'), { fallback: 'AU' });
 
   mountTable(document.querySelector('#table'), {

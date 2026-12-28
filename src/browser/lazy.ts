@@ -45,6 +45,7 @@ export const MOUNT_EXPORTS = {
   'dropdown-menu': 'mountDropdownMenu',
   input: 'mountInput',
   kbd: 'mountKbd',
+  panel: 'mountPanel',
   popover: 'mountPopover',
   'preview-card': 'mountPreviewCard',
   progress: 'mountProgress',

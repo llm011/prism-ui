@@ -584,6 +584,33 @@ test.describe('browser mounts', () => {
     expect((await box(indicator)).width).toBeGreaterThan(0);
   });
 
+  test('mountPanel renders the composed parts, variants and class-only markup', async ({ page }) => {
+    await gotoMounts(page);
+    const panelCase = section(page, 'panel');
+
+    const mounted = panelCase.locator('#panel .prism-panel');
+    await expect(mounted).toBeVisible();
+    await expect(mounted).toHaveAttribute('data-variant', 'default');
+    await expect(mounted).toHaveAttribute('data-size', 'md');
+    await expect(mounted).toHaveClass(/prism-edge/);
+    await expect(mounted.locator('.prism-panel__title')).toHaveText('Schedule');
+    await expect(mounted.locator('.prism-panel__description')).toHaveText('Next events at a glance.');
+    await expect(mounted.locator('.prism-panel__actions')).toHaveText('Today');
+    await expect(mounted.locator('.prism-panel__body')).toHaveText('No events left today.');
+    await expect(mounted.locator('.prism-panel__footer')).toHaveText('Open');
+
+    const inset = panelCase.locator('#panel-inset .prism-panel');
+    await expect(inset).toHaveAttribute('data-variant', 'inset');
+    await expect(inset).toHaveAttribute('data-size', 'sm');
+    await expect(inset).not.toHaveClass(/prism-edge/);
+    await expect(inset.locator('.prism-panel__body')).toHaveText('Nested inner well.');
+
+    const plain = panelCase.locator('#panel-plain');
+    await expect(plain).toHaveAttribute('data-variant', 'accent');
+    await expect(plain.locator('.prism-panel__title')).toHaveText('Plain HTML panel');
+    await expect(plain.locator('.prism-panel__actions')).toHaveText('Sync');
+  });
+
   test('display mounts carry their semantics', async ({ page }) => {
     await gotoMounts(page);
     const display = section(page, 'display');

@@ -2,6 +2,12 @@
 
 All notable changes to `@llm011/prism-ui`. Entries are keyed by the released version; the version in `package.json` is the single source of truth and must equal the git tag `v<version>`.
 
+## Unreleased
+
+- Added `Panel` (`/react/panel`, re-exported from `/react`) as the 29th component: a structured dashboard container with `Panel.Header` (`Title`, `Description`, trailing `Actions`), `Panel.Body` and `Panel.Footer`. `variant`: `default` (raised glass surface), `accent` (prism spectral frame in cool → mid → warm with a faint accent wash) or `inset` (muted inner well for nested sections); `size`: `sm` / `md` / `lg`; `interactive` lifts the border and shadow on hover / focus-within; `edge` adds the refraction hairline and glass sheen (default on, default off for `inset`).
+- Added browser mount `mountPanel` (`/browser/panel`) and the `<prism-x-panel>` light tag shell element (`/browser/elements`), plus `panel` in `/browser/lazy`'s `MOUNT_EXPORTS`. Plain HTML uses the same `.prism-panel` / `data-variant` / `data-size` / `data-interactive` attributes and `.prism-panel__header` / `__title` / `__description` / `__actions` / `__body` / `__footer` classes.
+- Added the static `/panels/` page: dashboard-style compositions using the plain classes, `mountPanel` and `<prism-x-panel>` in all four themes. Unit and Playwright E2E coverage, README/COVERAGE docs and panel screenshots included.
+
 ## 0.3.1 — 2026-12-28
 
 - Added a `dividers` option on `Table` / `DataTable` / `mountTable` / `enhanceTable`: `'rows'` (default; horizontal rules only), `'grid'` (adds vertical rules between columns) or `'none'` (no cell rules; the sticky header keeps its bottom rule). Exposed as `data-dividers="rows|grid|none"` on `.prism-table` for plain HTML.

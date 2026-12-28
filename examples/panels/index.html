@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Prism UI · Panels</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%238fb8d8'/%3E%3Cstop offset='1' stop-color='%23d8b48f'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='16' height='16' rx='3' fill='%23f6f8fa'/%3E%3Cpath d='M8 3 14 13H2Z' fill='url(%23g)'/%3E%3C/svg%3E">
+  <!-- One stylesheet carries tokens and component styles, exactly as a host
+       such as personal-dashboard loads it from /vendor/prism/styles.css. -->
+  <link rel="stylesheet" href="./styles.css">
+  <style>
+    body {
+      background-color: var(--prism-surface-app);
+      background-image: var(--prism-app-aurora, none);
+      background-repeat: no-repeat;
+      background-size: 100% 100%;
+      margin: 0;
+      min-height: 100vh;
+      transition: background-color 180ms;
+    }
+    main {
+      box-sizing: border-box;
+      margin: 0 auto;
+      max-width: 1040px;
+      padding: 32px 20px 56px;
+    }
+    h1 { font-size: 20px; font-weight: 600; margin: 0 0 4px; }
+    .lede { color: var(--prism-text-2); margin: 0 0 24px; }
+    .toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
+    .themes { display: flex; flex-wrap: wrap; gap: 6px; }
+    .grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 12px; align-items: start; }
+    .span-7 { grid-column: span 7; }
+    .span-6 { grid-column: span 6; }
+    .span-5 { grid-column: span 5; }
+    .span-4 { grid-column: span 4; }
+    .span-3 { grid-column: span 3; }
+    .span-12 { grid-column: 1 / -1; }
+    @media (max-width: 860px) {
+      .span-7, .span-6, .span-5, .span-4, .span-3 { grid-column: 1 / -1; }
+    }
+    .stat-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    @media (max-width: 560px) { .stat-row { grid-template-columns: minmax(0, 1fr); } }
+    .stat-label { color: var(--prism-text-3); font-size: var(--prism-type-size-xs); }
+    .stat-value { font-family: var(--prism-font-mono); font-variant-numeric: tabular-nums; font-size: 20px; font-weight: 700; color: var(--prism-text-1); }
+    .list { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; }
+    .list li { align-items: center; display: flex; gap: 8px; justify-content: space-between; }
+    .list .meta { color: var(--prism-text-3); font-size: var(--prism-type-size-xs); white-space: nowrap; }
+    .section-title { color: var(--prism-text-3); font-size: var(--prism-type-size-xs); font-weight: 600; letter-spacing: .05em; margin: 28px 0 10px; text-transform: uppercase; }
+    .hint { color: var(--prism-text-3); font-size: var(--prism-type-size-xs); margin: 10px 0 0; }
+  </style>
+</head>
+<body>
+<main class="prism-root">
+  <div class="toolbar">
+    <div>
+      <h1>Prism UI · Panels</h1>
+      <p class="lede">Dashboard panels composed from <code>&lt;Panel&gt;</code> parts, and the same classes, mounts and tags without a bundler.</p>
+    </div>
+    <fieldset class="themes" style="border:0;padding:0;margin:0">
+      <legend style="display:none">Theme</legend>
+      <button class="prism-button" data-size="sm" data-theme="light" type="button">Light</button>
+      <button class="prism-button" data-size="sm" data-theme="dark" type="button">Dark</button>
+      <button class="prism-button" data-size="sm" data-theme="prism" type="button">棱镜</button>
+      <button class="prism-button" data-size="sm" data-theme="prism-light" type="button">日光棱镜</button>
+    </fieldset>
+  </div>
+
+  <p class="section-title">Class-only composition · <code>.prism-panel</code></p>
+  <div class="grid" id="class-panels">
+    <section class="prism-panel prism-root prism-edge span-7" data-variant="default" data-size="md" aria-labelledby="schedule-title">
+      <header class="prism-panel__header">
+        <h2 class="prism-panel__title" id="schedule-title">Schedule<span class="prism-badge" data-variant="secondary">3</span></h2>
+        <p class="prism-panel__description">Next events at a glance.</p>
+        <div class="prism-panel__actions">
+          <button class="prism-button" data-size="sm" type="button">Today</button>
+        </div>
+      </header>
+      <div class="prism-panel__body">
+        <ul class="list">
+          <li><span>Design review</span><span class="meta">10:30</span></li>
+          <li><span>Weekly sync</span><span class="meta">14:00</span></li>
+          <li><span>Deep work block</span><span class="meta">16:30</span></li>
+        </ul>
+      </div>
+      <footer class="prism-panel__footer">
+        <button class="prism-button" data-size="sm" type="button">Dismiss</button>
+        <button class="prism-button" data-size="sm" data-variant="primary" type="button">Open calendar</button>
+      </footer>
+    </section>
+
+    <section class="prism-panel prism-root prism-edge span-5" data-variant="accent" data-size="md" aria-labelledby="inbox-title">
+      <header class="prism-panel__header">
+        <h2 class="prism-panel__title" id="inbox-title">Inbox</h2>
+        <p class="prism-panel__description">Unread messages across channels.</p>
+        <div class="prism-panel__actions">
+          <button class="prism-button" data-size="sm" type="button">Sync</button>
+        </div>
+      </header>
+      <div class="prism-panel__body">
+        <section class="prism-panel prism-root prism-edge" data-variant="inset" data-size="sm" aria-label="Needs a reply">
+          <div class="prism-panel__body">2 messages need a reply before noon.</div>
+        </section>
+        <ul class="list">
+          <li><span>Review channel mention</span><span class="meta">12:01</span></li>
+          <li><span>Approval requested</span><span class="meta">11:40</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="prism-panel prism-root prism-edge span-4" data-variant="default" data-size="sm" data-interactive aria-labelledby="stat-agents-title">
+      <header class="prism-panel__header">
+        <h2 class="prism-panel__title" id="stat-agents-title">Agents</h2>
+      </header>
+      <div class="prism-panel__body">
+        <span class="stat-label">Tasks running</span>
+        <span class="stat-value">3</span>
+      </div>
+    </section>
+
+    <section class="prism-panel prism-root prism-edge span-4" data-variant="default" data-size="sm" data-interactive aria-labelledby="stat-todos-title">
+      <header class="prism-panel__header">
+        <h2 class="prism-panel__title" id="stat-todos-title">Todos</h2>
+      </header>
+      <div class="prism-panel__body">
+        <span class="stat-label">Due today</span>
+        <span class="stat-value">7</span>
+      </div>
+    </section>
+
+    <section class="prism-panel prism-root prism-edge span-4" data-variant="accent" data-size="sm" data-interactive aria-labelledby="stat-progress-title">
+      <header class="prism-panel__header">
+        <h2 class="prism-panel__title" id="stat-progress-title">Progress</h2>
+      </header>
+      <div class="prism-panel__body">
+        <span class="stat-label">Completion</span>
+        <span class="stat-value">62%</span>
+      </div>
+    </section>
+
+    <section class="prism-panel prism-root span-12" data-variant="inset" data-size="md" aria-labelledby="inset-title">
+      <header class="prism-panel__header">
+        <h2 class="prism-panel__title" id="inset-title">Inset panel</h2>
+        <p class="prism-panel__description">A muted inner well for sections nested inside another panel.</p>
+      </header>
+      <div class="prism-panel__body">No glass, no shadow — just the recessed surface.</div>
+    </section>
+  </div>
+
+  <p class="section-title">Mounted with <code>mountPanel</code> · <code>browser/panel.js</code></p>
+  <div class="grid" id="mounted-panels">
+    <div class="span-5" id="mounted-panel-default"></div>
+    <div class="span-4" id="mounted-panel-accent"></div>
+    <div class="span-3" id="mounted-panel-inset"></div>
+  </div>
+
+  <p class="section-title">Light tag shell · <code>&lt;prism-x-panel&gt;</code></p>
+  <div class="grid">
+    <prism-x-panel class="span-6" title="Tag panel" description="Registered from browser/elements.js."
+      actions="Sync" body="A panel element with observed attributes." footer="Open" variant="accent" size="md"></prism-x-panel>
+    <prism-x-panel class="span-6" title="Small tag panel" body="Re-renders when an observed attribute changes."
+      size="sm" variant="inset"></prism-x-panel>
+  </div>
+
+  <p class="hint">Sizes: sm / md / lg · Variants: default / accent / inset · <code>data-interactive</code> lifts border and shadow on hover.</p>
+</main>
+
+<script type="module">
+  import { definePrismMountElements } from './components/elements.js';
+  import { mountPanel } from './components/panel.js';
+
+  const themeButtons = [...document.querySelectorAll('[data-theme]')];
+  const setTheme = (preference) => {
+    document.documentElement.dataset.prismTheme = preference;
+    for (const button of themeButtons) button.toggleAttribute('data-pressed', button.dataset.theme === preference);
+  };
+  for (const button of themeButtons) button.addEventListener('click', () => setTheme(button.dataset.theme));
+  setTheme('prism');
+
+  mountPanel(document.querySelector('#mounted-panel-default'), {
+    title: 'Mounted panel',
+    description: 'Plain mountPanel options.',
+    actions: 'Today',
+    body: 'Rendered into an application-owned container.',
+    footer: 'Open',
+  });
+  mountPanel(document.querySelector('#mounted-panel-accent'), {
+    variant: 'accent',
+    title: 'Accent mount',
+    body: 'The spectral frame with the glass sheen.',
+  });
+  mountPanel(document.querySelector('#mounted-panel-inset'), {
+    variant: 'inset',
+    size: 'sm',
+    title: 'Inset mount',
+    body: 'Small muted well.',
+  });
+
+  definePrismMountElements();
+</script>
+</body>
+</html>

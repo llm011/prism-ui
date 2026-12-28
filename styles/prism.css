@@ -878,6 +878,170 @@
 .prism-card__footer { display: flex; gap: .5rem; justify-content: flex-end; margin-top: .25rem; }
 
 /* -------------------------------------------------------------------------- */
+/* Panel                                                                      */
+/* -------------------------------------------------------------------------- */
+
+/*
+ * Structural container for dashboard panels: a header (title, description and
+ * a trailing actions slot), a body and an optional footer. Sizes only change
+ * the padding and title scale. Variants: `default` is the raised glass panel,
+ * `accent` draws the prism spectral frame, `inset` is a muted inner well for
+ * nested sections. `data-interactive` lifts the border and shadow on hover.
+ */
+.prism-panel {
+  --_panel-pad: 1rem;
+  --_panel-gap: .75rem;
+  --_panel-title: var(--prism-type-size-lg);
+  background: var(--prism-glass-surface-strong, var(--prism-surface-1));
+  -webkit-backdrop-filter: var(--prism-backdrop-filter, none);
+  backdrop-filter: var(--prism-backdrop-filter, none);
+  border: 1px solid var(--prism-glass-border, var(--prism-border-1));
+  border-radius: var(--prism-radius-lg);
+  box-shadow: var(--prism-shadow-sm);
+  color: var(--prism-text-1);
+  display: flex;
+  flex-direction: column;
+  gap: var(--_panel-gap);
+  min-width: 0;
+  padding: var(--_panel-pad);
+  position: relative;
+  transition:
+    border-color var(--prism-motion-fast) var(--prism-motion-ease),
+    box-shadow var(--prism-motion-fast) var(--prism-motion-ease);
+}
+
+.prism-panel[data-size='sm'] {
+  --_panel-pad: .75rem;
+  --_panel-gap: .5rem;
+  --_panel-title: var(--prism-type-size-md);
+}
+
+.prism-panel[data-size='lg'] {
+  --_panel-pad: 1.25rem;
+  --_panel-gap: 1rem;
+  --_panel-title: 1.0625rem;
+}
+
+/* Accent: the same glass surface with a spectral frame and a faint accent wash. */
+.prism-panel[data-variant='accent'] {
+  background:
+    linear-gradient(
+      160deg,
+      color-mix(in srgb, var(--prism-accent) 10%, transparent) 0%,
+      transparent 46%
+    ),
+    var(--prism-glass-surface-strong, var(--prism-surface-1));
+  border-color: transparent;
+}
+
+/*
+ * The frame: a 1px gradient ring drawn with a masked pseudo-element so the
+ * surface inside stays the shared glass. It sits on `::before`, which the
+ * shared `.prism-edge::before` hairline also uses; the accent panel replaces
+ * that hairline rather than stacking two lines. The `.prism-edge::after`
+ * glass sheen is a separate pseudo-element and keeps working.
+ */
+.prism-panel[data-variant='accent']::before {
+  background: linear-gradient(
+    120deg,
+    var(--prism-edge-cool) 0%,
+    var(--prism-edge-mid) 48%,
+    var(--prism-edge-warm) 100%
+  );
+  border-radius: inherit;
+  content: '';
+  height: auto;
+  inset: -1px;
+  opacity: var(--prism-edge-opacity, 0.55);
+  padding: 1px;
+  pointer-events: none;
+  position: absolute;
+  z-index: 1;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+
+/* Inset: a muted inner well for sections nested inside another panel. */
+.prism-panel[data-variant='inset'] {
+  background: var(--prism-surface-2);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border-color: var(--prism-border-1);
+  border-radius: var(--prism-radius-md);
+  box-shadow: none;
+}
+
+.prism-panel[data-interactive]:hover,
+.prism-panel[data-interactive]:focus-within {
+  border-color: var(--prism-accent);
+  box-shadow: var(--prism-shadow-md, var(--prism-shadow-lg));
+}
+
+.prism-panel[data-interactive]:focus-visible {
+  outline: 2px solid var(--prism-focus-ring);
+  outline-offset: 2px;
+}
+
+.prism-panel__header {
+  align-items: start;
+  display: grid;
+  gap: .125rem .75rem;
+  grid-template-columns: minmax(0, 1fr) auto;
+  min-width: 0;
+}
+
+.prism-panel__title {
+  align-items: center;
+  color: var(--prism-text-1);
+  display: inline-flex;
+  font-size: var(--_panel-title);
+  font-weight: 600;
+  gap: .375rem;
+  line-height: 1.35;
+  margin: 0;
+  min-width: 0;
+}
+
+.prism-panel__description {
+  color: var(--prism-text-2);
+  font-size: var(--prism-type-size-sm);
+  grid-column: 1;
+  margin: 0;
+}
+
+.prism-panel__actions {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: .375rem;
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  justify-content: flex-end;
+  min-width: 0;
+}
+
+.prism-panel__body {
+  color: var(--prism-text-2);
+  display: flex;
+  flex-direction: column;
+  gap: .5rem;
+  font-size: var(--prism-type-size-md);
+  min-width: 0;
+}
+
+.prism-panel__footer {
+  align-items: center;
+  border-top: 1px solid var(--prism-border-1);
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  justify-content: flex-end;
+  padding-top: var(--_panel-gap);
+}
+
+/* -------------------------------------------------------------------------- */
 /* Spinner                                                                    */
 /* -------------------------------------------------------------------------- */
 
@@ -910,13 +1074,35 @@
 @media (prefers-reduced-motion: reduce) {
   .prism-float[data-open] { animation: none; }
 }
+@media (prefers-reduced-motion: reduce) {
+  .prism-panel { transition: none; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .prism-panel[data-variant='accent'],
+  .prism-panel[data-variant='accent']::before {
+    background: none;
+  }
+  .prism-panel[data-variant='accent'] {
+    background: var(--prism-glass-surface-strong, var(--prism-surface-1));
+    border-color: var(--prism-edge-mid);
+  }
+}
 @media (prefers-contrast: more) {
-  .prism-popover, .prism-preview-card, .prism-alert, .prism-card, .prism-badge, .prism-radio-root, .prism-slider-track { border-color: var(--prism-text-1); }
+  .prism-popover, .prism-preview-card, .prism-alert, .prism-card, .prism-panel, .prism-badge, .prism-radio-root, .prism-slider-track { border-color: var(--prism-text-1); }
+  /* The variant selectors below outrank `.prism-panel`, so restate the rule. */
+  .prism-panel[data-variant='accent'],
+  .prism-panel[data-variant='inset'] { border-color: var(--prism-text-1); }
+  .prism-panel[data-variant='accent']::before { display: none; }
 }
 @media (forced-colors: active) {
-  .prism-popover, .prism-preview-card, .prism-alert, .prism-card, .prism-badge, .prism-kbd, .prism-toggle-group, .prism-radio-root, .prism-slider-track {
+  .prism-popover, .prism-preview-card, .prism-alert, .prism-card, .prism-panel, .prism-badge, .prism-kbd, .prism-toggle-group, .prism-radio-root, .prism-slider-track {
     background: Canvas; border-color: ButtonText; color: CanvasText; forced-color-adjust: none;
   }
+  .prism-panel[data-variant='accent'],
+  .prism-panel[data-variant='inset'] {
+    background: Canvas; border-color: ButtonText; color: CanvasText; forced-color-adjust: none;
+  }
+  .prism-panel[data-variant='accent']::before { display: none; }
   .prism-radio-root[data-checked], .prism-toggle[data-pressed], .prism-slider-indicator { background: Highlight; color: HighlightText; }
   .prism-spinner { border-color: CanvasText; border-block-start-color: Highlight; }
 }

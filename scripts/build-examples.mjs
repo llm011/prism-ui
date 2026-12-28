@@ -18,7 +18,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const out = resolve(root, 'dist-examples');
 const dist = resolve(root, 'dist');
 
-for (const name of ['vanilla-html', 'react-catalog', 'browser', 'prism-tags', 'browser-parity', 'components-e2e', 'react-e2e', 'lazy-imports']) rmSync(resolve(out, name), { recursive: true, force: true });
+for (const name of ['vanilla-html', 'react-catalog', 'browser', 'prism-tags', 'browser-parity', 'components-e2e', 'react-e2e', 'lazy-imports', 'panels']) rmSync(resolve(out, name), { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
 
 // --- vanilla-html -----------------------------------------------------------
@@ -53,6 +53,14 @@ const lazyImports = resolve(out, 'lazy-imports');
 cpSync(resolve(root, 'examples/lazy-imports'), lazyImports, { recursive: true });
 cpSync(resolve(dist, 'browser'), resolve(lazyImports, 'components'), { recursive: true });
 cpSync(resolve(dist, 'styles.css'), resolve(lazyImports, 'styles.css'));
+
+// Panels page: dashboard-style panel compositions using the plain stylesheet
+// classes, mountPanel and the <prism-x-panel> light tag, consumed the same way
+// a host such as personal-dashboard consumes dist/ via /vendor/prism/.
+const panels = resolve(out, 'panels');
+cpSync(resolve(root, 'examples/panels'), panels, { recursive: true });
+cpSync(resolve(dist, 'browser'), resolve(panels, 'components'), { recursive: true });
+cpSync(resolve(dist, 'styles.css'), resolve(panels, 'styles.css'));
 
 // --- react-catalog ----------------------------------------------------------
 // React is bundled into the catalog (not loaded from a CDN) so the page works
@@ -116,4 +124,4 @@ await build({
   },
 });
 
-console.log('examples built -> dist-examples/{react-catalog,react-e2e,browser,vanilla-html,prism-tags,browser-parity,components-e2e}');
+console.log('examples built -> dist-examples/{react-catalog,react-e2e,browser,vanilla-html,prism-tags,browser-parity,components-e2e,panels}');
