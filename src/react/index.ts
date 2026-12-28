@@ -17,8 +17,18 @@ export { Progress } from '../kit/progress.js';
 export { Select, type SelectTriggerProps, type SelectItemProps, type SelectContentProps } from '../kit/select.js';
 export { Input, type InputProps } from './input.js';
 export { Textarea, type TextareaProps } from './textarea.js';
-export { Tooltip, type TooltipContentProps } from '../kit/tooltip.js';
-export { DropdownMenu, type DropdownMenuContentProps } from '../kit/dropdown-menu.js';
+export { Tooltip, TooltipArrow, type TooltipContentProps } from '../kit/tooltip.js';
+export {
+  DropdownMenu,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
+  type DropdownMenuContentProps,
+  type DropdownMenuItemProps,
+  type DropdownMenuLabelProps,
+  type DropdownMenuSubTriggerProps,
+  type DropdownMenuCheckboxItemProps,
+  type DropdownMenuRadioItemProps,
+} from '../kit/dropdown-menu.js';
 export { Popover, type PopoverProps, type PopoverTriggerProps, type PopoverContentProps } from '../kit/popover.js';
 export { AlertDialog, type AlertDialogProps, type AlertDialogTriggerProps, type AlertDialogContentProps } from '../kit/alert-dialog.js';
 export { PreviewCard, type PreviewCardProps, type PreviewCardTriggerProps, type PreviewCardContentProps } from '../kit/preview-card.js';

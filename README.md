@@ -131,7 +131,7 @@ Prism has two entry points, and they cover the same 28 components one-to-one: th
 | `badge` | `mountBadge` | `{ text | label, variant }` |
 | `card` | `mountCard` | `{ title, description, body, footer, edge }` |
 | `checkbox` | `mountCheckbox` | `{ label, checked, indeterminate, defaultChecked, disabled, name, onCheckedChange }` |
-| `dropdown-menu` | `mountDropdownMenu` | `{ trigger, items: [{ label, value?, onSelect?, disabled? }], align, onSelect }` |
+| `dropdown-menu` | `mountDropdownMenu` | `{ trigger, items: [{ label, value?, onSelect?, disabled? }], side, align, sideOffset, arrow, className, onSelect }` |
 | `input` | `mountInput` | `{ type, name, placeholder, value, defaultValue, disabled, ariaLabel, onChange }` |
 | `kbd` | `mountKbd` | `{ text | label }` |
 | `progress` | `mountProgress` | `{ value, label, max }` |
@@ -142,7 +142,7 @@ Prism has two entry points, and they cover the same 28 components one-to-one: th
 | `switch` | `mountSwitch` | `{ label, checked, defaultChecked, disabled, onCheckedChange }` |
 | `text-field` | `mountTextField` | `{ label, description, invalid, placeholder, value, defaultValue, disabled, name, type, onChange }` |
 | `textarea` | `mountTextarea` | `{ placeholder, rows, value, defaultValue, disabled, name, ariaLabel, onChange }` |
-| `tooltip` | `mountTooltip` | `{ trigger, content, side, id }` |
+| `tooltip` | `mountTooltip` | `{ trigger, content, side, align, sideOffset, arrow, className, id }` |
 
 Every `mount*` function returns an unmount function and reports changes through its callbacks (`onValueChange`, `onCheckedChange`, `onChange`, `onSelect`). `mountSwitch`, `mountSelect` and `mountTable` also expose `update(options)` on that function for hosts that own a controlled `checked` / `value` / rows and want to push a fresh one without unmounting; the other mounts take their options once (re-mount to change them).
 
@@ -342,6 +342,8 @@ MIT; see [LICENSE](LICENSE).
 ### Additional React controls
 
 Use `/react/input`, `/react/textarea`, `/react/switch`, `/react/text-field`, `/react/tooltip`, and `/react/dropdown-menu` for independent imports. Input and Textarea accept native React props; label them as you would a native control. Switch keeps its `label` and `onCheckedChange` API and accepts `checked` (controlled) or `defaultChecked` (uncontrolled, the default). Tooltip and DropdownMenu use upstream `Root` and `Trigger render={...}`; place text or menu items inside `Content`, link tooltip descriptions with matching `Trigger aria-describedby` and `Content id`, and pass `container` when styling a custom portal scope. Load `styles.css` once.
+
+`Tooltip.Content` and `DropdownMenu.Content` accept `side`, `align`, `sideOffset` (default `6`), `alignOffset`, `collisionPadding`, `className`, `positionerClassName`, `arrow` (renders a styled `Arrow` pointing at the trigger), forwarded popup props such as `style`, `onClick` (`e.stopPropagation()`) and `ref`, alongside `container`. `Tooltip.Arrow` is also exported directly for manual composition. `DropdownMenu` additionally exposes `Portal`, `Group`, `Label` (alias `GroupLabel`), `Sub` (alias `Submenu`), `SubTrigger` (`SubmenuTrigger`), `SubContent` (defaults `side="right"`, `align="start"`, `alignOffset={-3}`, `sideOffset={0}`), `CheckboxItem`, `CheckboxItemIndicator`, `RadioGroup`, `RadioItem`, `RadioItemIndicator`, `Shortcut` and `Arrow`. `CheckboxItem` and `RadioItem` keep Base UI's default `closeOnClick={false}` so the menu stays open while toggling.
 
 The catalog also ships these components. Each has an independent `/react/<name>` subpath and is exported from `/react`:
 
