@@ -229,7 +229,6 @@ export const Table = Object.assign(
           stickyHeader ? 'is-sticky' : undefined,
           zebra ? 'is-zebra' : undefined,
           hover ? 'is-hover' : undefined,
-          dividers === 'grid' ? 'is-grid' : dividers === 'none' ? 'is-plain' : undefined,
           loading ? 'is-loading' : undefined,
           className,
         )}

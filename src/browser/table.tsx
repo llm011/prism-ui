@@ -163,6 +163,13 @@ export function mountTable(container: HTMLElement, options: BrowserTableOptions)
 /* enhanceTable — progressive enhancement for a real <table>                   */
 /* -------------------------------------------------------------------------- */
 
+/**
+ * Options for `enhanceTable`. Besides `columns` (overrides by position),
+ * `hideSource`, `observe` and `onRefresh`, every presentational option of
+ * `BrowserTableOptions` is forwarded too (`size`, `stickyHeader`, `zebra`,
+ * `hover`, `dividers`, `loading`, `empty`, `edge`, `sortable`, `selectable`,
+ * the sort/selection callbacks and `onRowClick`).
+ */
 export interface EnhanceTableOptions extends Partial<Omit<BrowserTableOptions, 'columns' | 'rows' | 'data'>> {
   /** Override columns by position; when omitted the header row is read from the DOM. */
   columns?: BrowserTablePartialColumn[];

@@ -119,7 +119,6 @@ test.describe('React catalog', () => {
     // Grid: vertical rules between cells plus row rules.
     await group.getByRole('button', { name: 'Grid dividers' }).click();
     await expect(table).toHaveAttribute('data-dividers', 'grid');
-    await expect(table).toHaveClass(/is-grid/);
     expect((await cellBorder(firstCell)).rightWidth).toBe('1px');
     expect((await cellBorder(secondCell)).rightWidth).toBe('1px');
     expect((await cellBorder(bodyRow.locator('td').last())).rightWidth).toBe('0px');
@@ -130,7 +129,7 @@ test.describe('React catalog', () => {
     await group.getByRole('button', { name: 'No dividers' }).click();
     await expect(table).toHaveAttribute('data-dividers', 'none');
     expect((await cellBorder(firstCell)).rightWidth).toBe('0px');
-    expect((await cellBorder(firstCell)).bottomColor).toBe('rgba(0, 0, 0, 0)');
+    expect((await cellBorder(firstCell)).bottomWidth).toBe('0px');
     expect((await cellBorder(table.locator('thead th').first())).bottomWidth).toBe('1px');
   });
 });

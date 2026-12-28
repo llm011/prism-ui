@@ -605,8 +605,6 @@ describe('dividers', () => {
     );
     const root = () => container.querySelector('.prism-table')!;
     expect(root()).toHaveAttribute('data-dividers', 'rows');
-    expect(root()).not.toHaveClass('is-grid');
-    expect(root()).not.toHaveClass('is-plain');
 
     rerender(
       <Table dividers="grid">
@@ -615,8 +613,6 @@ describe('dividers', () => {
       </Table>,
     );
     expect(root()).toHaveAttribute('data-dividers', 'grid');
-    expect(root()).toHaveClass('is-grid');
-    expect(root()).not.toHaveClass('is-plain');
 
     rerender(
       <Table dividers="none">
@@ -625,8 +621,6 @@ describe('dividers', () => {
       </Table>,
     );
     expect(root()).toHaveAttribute('data-dividers', 'none');
-    expect(root()).toHaveClass('is-plain');
-    expect(root()).not.toHaveClass('is-grid');
   });
 
   it('DataTable forwards dividers, and mountTable accepts it in options', async () => {
@@ -634,7 +628,6 @@ describe('dividers', () => {
       <DataTable columns={[{ key: 'name', header: 'Name' }]} rows={[{ id: 1, name: 'Ada' }]} dividers="grid" />,
     );
     expect(container.querySelector('.prism-table')).toHaveAttribute('data-dividers', 'grid');
-    expect(container.querySelector('.prism-table')).toHaveClass('is-grid');
 
     const host = document.createElement('div');
     document.body.append(host);
@@ -657,6 +650,6 @@ describe('dividers', () => {
     // a future selector refactor cannot silently drop the vertical border.
     const css = readFileSync(resolve(process.cwd(), 'dist/styles.css'), 'utf8');
     expect(css).toMatch(/data-dividers='grid'\][^{]*\{[^}]*border-right:\s*1px solid/);
-    expect(css).toMatch(/data-dividers='none'\][^{]*\{[^}]*border-bottom-color:\s*transparent/);
+    expect(css).toMatch(/data-dividers='none'\][^{]*\{[^}]*border-bottom:\s*0/);
   });
 });

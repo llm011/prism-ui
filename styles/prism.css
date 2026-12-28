@@ -973,7 +973,7 @@
   border-right-color: var(--prism-border-2);
 }
 .prism-table[data-dividers='none'] > .prism-table__scroll > .prism-table__table > .prism-table__body > .prism-table__row > .prism-table__td {
-  border-bottom-color: transparent;
+  border-bottom: 0;
 }
 
 /* Density: default rows are 40px tall; compact rows are 28px tall (log screens). */
