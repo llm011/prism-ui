@@ -151,6 +151,14 @@ test.describe('React ScrollArea', () => {
     // At rest the bar is present but transparent (opacity 0), so it still
     // occupies the track and does not shift layout.
     await expect(bar).toHaveCSS('opacity', '0');
+    // The invisible strip must not swallow pointer/wheel events at rest.
+    await expect(bar).toHaveCSS('pointer-events', 'none');
+    const barBox = await box(bar);
+    const hitAtRest = await page.evaluate(({ x, y }: { x: number; y: number }) => {
+      const el = document.elementFromPoint(x, y);
+      return el?.closest('.prism-scroll-area__scrollbar') ? 'bar' : 'viewport-or-content';
+    }, { x: barBox.x + barBox.width / 2, y: barBox.y + barBox.height / 2 });
+    expect(hitAtRest).toBe('viewport-or-content');
     await viewport.hover();
     await expect(bar).toHaveCSS('opacity', '1');
 
@@ -158,6 +166,7 @@ test.describe('React ScrollArea', () => {
     await page.mouse.wheel(0, 160);
     await expect.poll(() => viewport.evaluate((el) => el.scrollTop)).toBeGreaterThan(20);
     await expect(bar).toHaveCSS('opacity', '1');
+    await expect(bar).toHaveCSS('pointer-events', 'auto');
   });
 
   test('disabling the vertical bar still allows keyboard and wheel scrolling', async ({ page }) => {

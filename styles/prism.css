@@ -1158,6 +1158,8 @@
  */
 .prism-scroll-area--bars-hover > .prism-scroll-area__scrollbar {
   opacity: 0;
+  /* An invisible bar must not capture wheel/pointer events over its strip. */
+  pointer-events: none;
   transition: opacity var(--prism-motion-fast) var(--prism-motion-ease);
 }
 
@@ -1166,6 +1168,7 @@
 .prism-scroll-area--bars-hover > .prism-scroll-area__scrollbar[data-scrolling],
 .prism-scroll-area--bars-hover > .prism-scroll-area__scrollbar:hover {
   opacity: 1;
+  pointer-events: auto;
 }
 
 @media (prefers-reduced-motion: reduce) {
