@@ -177,6 +177,50 @@ test.describe('React ScrollArea', () => {
     await page.mouse.wheel(0, 120);
     await expect.poll(() => viewport.evaluate((el) => el.scrollTop)).toBeGreaterThan(20);
   });
+
+  test('nested visibility modes are scoped to each area (always inner stays visible)', async ({ page }) => {
+    await gotoReact(page);
+    const wrap = section(page, 'scroll-area').locator('[data-testid="scroll-nested-hover-always"]');
+    const innerViewport = wrap.getByLabel('Always inner in hover outer');
+    const innerRoot = innerViewport.locator('xpath=..');
+    const innerBar = innerRoot.locator('.prism-scroll-area__scrollbar--vertical');
+    const outerRoot = wrap.getByLabel('Hover outer always inner').locator('xpath=..');
+
+    await innerBar.waitFor();
+    // Idle: the outer is hover-mode but the inner is always-mode, so its own
+    // direct bar must stay opaque (the old descendant selector hid it).
+    await expect(innerBar).toHaveCSS('opacity', '1');
+
+    // Hovering the outer blank area must not reveal the inner's bar through
+    // an ancestor selector; it is already always-visible, so just confirm the
+    // outer's hover class does not force opacity on the inner bar.
+    const outerBox = await box(outerRoot);
+    await page.mouse.move(outerBox.x + 12, outerBox.y + 8);
+    await page.waitForTimeout(150);
+    await expect(innerBar).toHaveCSS('opacity', '1');
+  });
+
+  test('two hover-mode nested areas: hovering outer blank does not show the inner bar', async ({ page }) => {
+    await gotoReact(page);
+    const wrap = section(page, 'scroll-area').locator('[data-testid="scroll-nested-hover-hover"]');
+    const innerViewport = wrap.getByLabel('Hover inner in hover outer');
+    const innerRoot = innerViewport.locator('xpath=..');
+    const innerBar = innerRoot.locator('.prism-scroll-area__scrollbar--vertical');
+    const outerRoot = wrap.getByLabel('Hover outer hover inner').locator('xpath=..');
+
+    await innerBar.waitFor();
+    await expect(innerBar).toHaveCSS('opacity', '0');
+
+    // Hover the outer intro strip, outside the inner viewport.
+    const outerBox = await box(outerRoot);
+    await page.mouse.move(outerBox.x + 20, outerBox.y + 14);
+    await page.waitForTimeout(200);
+    await expect(innerBar).toHaveCSS('opacity', '0');
+
+    // Hovering the inner itself reveals its bar (direct-child selector).
+    await innerViewport.hover();
+    await expect(innerBar).toHaveCSS('opacity', '1');
+  });
 });
 
 test.describe('ScrollArea browser mount', () => {

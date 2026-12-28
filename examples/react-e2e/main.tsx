@@ -581,6 +581,54 @@ function App() {
               </ul>
             </ScrollArea>
 
+            <div className="scroll-nested" data-testid="scroll-nested-hover-always">
+              <p className="status">Outer hover mode, inner always mode:</p>
+              <ScrollArea
+                aria-label="Hover outer always inner"
+                className="scroll-case"
+                scrollbarVisibility="hover"
+                style={{ blockSize: 200, inlineSize: '100%', maxWidth: '30rem' }}
+              >
+                <div style={{ padding: 8 }}>
+                  <p className="status">Outer intro</p>
+                  <ScrollArea
+                    aria-label="Always inner in hover outer"
+                    className="scroll-case scroll-nested__inner"
+                    scrollbarVisibility="always"
+                    style={{ blockSize: 72, inlineSize: '100%' }}
+                  >
+                    <ul className="scroll-case__list">
+                      {Array.from({ length: 12 }, (_, index) => <li key={index}>Always row {index + 1}</li>)}
+                    </ul>
+                  </ScrollArea>
+                </div>
+              </ScrollArea>
+            </div>
+
+            <div className="scroll-nested" data-testid="scroll-nested-hover-hover">
+              <p className="status">Both hover mode; hovering outer blank must not reveal inner bar:</p>
+              <ScrollArea
+                aria-label="Hover outer hover inner"
+                className="scroll-case"
+                scrollbarVisibility="hover"
+                style={{ blockSize: 200, inlineSize: '100%', maxWidth: '30rem' }}
+              >
+                <div style={{ padding: 8 }}>
+                  <p className="status">Outer intro</p>
+                  <ScrollArea
+                    aria-label="Hover inner in hover outer"
+                    className="scroll-case scroll-nested__inner"
+                    scrollbarVisibility="hover"
+                    style={{ blockSize: 72, inlineSize: '100%' }}
+                  >
+                    <ul className="scroll-case__list">
+                      {Array.from({ length: 12 }, (_, index) => <li key={index}>Hover row {index + 1}</li>)}
+                    </ul>
+                  </ScrollArea>
+                </div>
+              </ScrollArea>
+            </div>
+
             <ScrollArea
               aria-label="Horizontal scroll area"
               className="scroll-case"
