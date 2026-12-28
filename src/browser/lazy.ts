@@ -52,6 +52,7 @@ export const MOUNT_EXPORTS = {
   'radio-group': 'mountRadioGroup',
   select: 'mountSelect',
   separator: 'mountSeparator',
+  'scroll-area': 'mountScrollArea',
   slider: 'mountSlider',
   spinner: 'mountSpinner',
   switch: 'mountSwitch',

@@ -57,6 +57,11 @@
       <p id="table-result" role="status"></p>
     </section>
     <section class="panel">
+      <h2>Scroll Area</h2>
+      <div id="scroll-area"></div>
+      <p id="scroll-area-result" role="status"></p>
+    </section>
+    <section class="panel">
       <h2>Display</h2>
       <div id="badge"></div>
       <div id="alert"></div>
@@ -83,6 +88,7 @@
   import { mountKbd } from './components/kbd.js';
   import { mountProgress } from './components/progress.js';
   import { mountSeparator } from './components/separator.js';
+  import { mountScrollArea } from './components/scroll-area.js';
   import { mountSpinner } from './components/spinner.js';
   import { mountSwitch } from './components/switch.js';
   import { mountTextField } from './components/text-field.js';
@@ -160,6 +166,15 @@
   mountSpinner(document.querySelector('#spinner'), { size: 'md' });
   mountKbd(document.querySelector('#kbd'), { text: 'Ctrl' });
   mountSeparator(document.querySelector('#separator'));
+
+  mountScrollArea(document.querySelector('#scroll-area'), {
+    label: 'Parity scroll area',
+    style: { blockSize: '140px', inlineSize: 'min(100%, 22rem)' },
+    html: `<ul style="margin:0;padding:4px 0;list-style:none">${Array.from({ length: 14 }, (_, i) => `<li style="padding:5px 10px;font-size:.8125rem;border-bottom:1px solid var(--prism-border-1)">Row ${i + 1}</li>`).join('')}</ul>`,
+    onScroll: (event) => {
+      document.querySelector('#scroll-area-result').textContent = `scrollTop: ${Math.round(event.currentTarget.scrollTop)}`;
+    },
+  });
   mountCard(document.querySelector('#card'), { title: 'Sample workspace', description: 'A raised glass surface.', body: 'Body content.' });
   mountPanel(document.querySelector('#panel'), {
     title: 'Schedule',

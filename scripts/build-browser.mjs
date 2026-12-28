@@ -32,6 +32,7 @@ const result = await build({
     kbd: 'src/browser/kbd.tsx',
     progress: 'src/browser/progress.tsx',
     separator: 'src/browser/separator.tsx',
+    'scroll-area': 'src/browser/scroll-area.tsx',
     table: 'src/browser/table.tsx',
     spinner: 'src/browser/spinner.tsx',
     switch: 'src/browser/switch.tsx',

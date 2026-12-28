@@ -8,3 +8,30 @@ body { margin: 0; }
 [data-case]:not([data-column]) .case__stage { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
 .case__stage h2 { margin: 0 0 .25rem; }
 .status { color: var(--prism-text-2); font-size: .875rem; margin: 0; }
+
+/* Scroll Area harness */
+.scroll-case {
+  border: 1px solid var(--prism-border-2);
+  border-radius: var(--prism-radius-md);
+  background: var(--prism-surface-1);
+}
+.scroll-case__list { margin: 0; padding: 4px 0; list-style: none; }
+.scroll-case__list li {
+  padding: 6px 12px;
+  font-size: .8125rem;
+  color: var(--prism-text-2);
+  border-block-end: 1px solid var(--prism-border-1);
+}
+.scroll-case__list li:last-child { border-block-end: 0; }
+.row { display: flex; gap: .5rem; }
+.scroll-nested__inner { border-radius: var(--prism-radius-sm); }
+.scroll-case__wide { display: flex; gap: 12px; padding: 10px 12px; width: max-content; }
+.scroll-case__wide span {
+  flex: none;
+  padding: 6px 10px;
+  border: 1px solid var(--prism-border-1);
+  border-radius: var(--prism-radius-sm);
+  font-size: .8125rem;
+  color: var(--prism-text-2);
+  white-space: nowrap;
+}

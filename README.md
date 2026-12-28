@@ -118,7 +118,7 @@ Copy **the whole** installed `dist/browser/` directory and `dist/styles.css` to 
 </script>
 ```
 
-Prism has two entry points, and they cover the same 29 components one-to-one: the React components (`/react/*`) and the browser mounts (`/browser/*`, `mount<Name>`). For Button only, import `mountButton` from `browser/button.js` and pass `{ label: 'Save', variant: 'primary', onClick }`. Incremental migration can start with a single mounted control; never mount over host-owned children you intend to keep.
+Prism has two entry points, and they cover the same 30 components one-to-one: the React components (`/react/*`) and the browser mounts (`/browser/*`, `mount<Name>`). For Button only, import `mountButton` from `browser/button.js` and pass `{ label: 'Save', variant: 'primary', onClick }`. Incremental migration can start with a single mounted control; never mount over host-owned children you intend to keep.
 
 #### Mount functions
 
@@ -147,6 +147,7 @@ Prism has two entry points, and they cover the same 29 components one-to-one: th
 | `kbd` | `mountKbd` | `{ text | label }` |
 | `progress` | `mountProgress` | `{ value, label, max }` |
 | `separator` | `mountSeparator` | `{ orientation: 'horizontal' | 'vertical' }` |
+| `scroll-area` | `mountScrollArea` | `{ content` / `children` / `html`, `className`, `style`, `label`, `verticalScrollbar`, `horizontalScrollbar`, `keepMounted`, `onScroll` }; returns a callable handle with `.viewport` and `.scrollTo({ top, left, behavior })` |
 | `table` | `mountTable` | `{ columns: [{ key, header, sortable?, type?, statusMap?, labelMap?, format?, align?, width?, sticky?, hideBelow? }], rows, caption?, size?, stickyHeader?, zebra?, hover?, dividers?, loading?, empty?, selectable?, defaultSort?, sort?, onSortChange?, selectedKeys?, defaultSelectedKeys?, onSelectionChange?, onRowClick? }`; returns a handle with `.update(options)` |
 | `table` | `enhanceTable` | `enhanceTable(tableElement, { columns?, hideSource?, observe?, ...tableOptions })` — parses a native `<table>` in place; returns `.refresh()`, `.setRows(rows)` and an unmount that restores the original table |
 | `spinner` | `mountSpinner` | `{ size: 'sm' | 'md' | 'lg', label }` |
@@ -359,6 +360,31 @@ Server-less hosts (for example the buddy-proxy admin log) use the prebundled ESM
 
 `Table` / `DataTable` support controlled or uncontrolled sort (click cycles ascending → descending → none; numeric, string, date and empty-value comparison), row selection with a header checkbox (indeterminate) via Prism Checkbox, `size="compact"` rows at 28 px so a log screen fits 20+ rows, custom cell renderers, `empty`, `loading` skeletons, `stickyHeader`, `zebra`, `dividers` (`'rows'` default horizontal rules, `'grid'` adds vertical rules between columns, `'none'` removes them), horizontal scrolling and `hideBelow` columns. `enhanceTable` reads `<thead>`/`<tbody>`, honours `data-sortable` headers, can supply column options by position (`{ index: 2, type: 'badge', statusMap }`), observes DOM rewrites by default (or use `.refresh()`), and never hides the source table if mounting fails.
 
+#### Scroll Area — themed custom scrollbars with the native scroller
+
+`ScrollArea` composes Base UI's `Root` / `Viewport` / `Scrollbar` / `Thumb` / `Corner` and keeps the native scrolling element as the actual viewport: keyboard scrolling, touch momentum and `scrollTo` all work on it, while the native scrollbar is hidden and replaced by a themed bar that disappears when content fits. Size the root with a height/max-height or a flex class (for example `className="flex-1 min-h-0"`); the viewport fills it.
+
+```tsx
+import { useRef } from 'react';
+import { ScrollArea } from '@llm011/prism-ui/react/scroll-area';
+
+function ActivityList() {
+  const viewportRef = useRef<HTMLDivElement | null>(null);
+  return (
+    <ScrollArea
+      viewportRef={viewportRef}
+      aria-label="Activity"
+      className="flex-1 min-h-0"
+      onScroll={(event) => console.log(event.currentTarget.scrollTop)}
+    >
+      {rows.map((row) => <p key={row.id}>{row.label}</p>)}
+    </ScrollArea>
+  );
+}
+```
+
+`viewportRef` is required for imperative geometry (`scrollTo`, `scrollTop`, `scrollHeight`) or an `IntersectionObserver` root, because Base UI's Root is `role="presentation"` and does not forward the viewport ref. `onScroll` is the viewport's native scroll event; pass `horizontalScrollbar` for the horizontal axis and `keepMounted` to keep a non-overflowing bar in the DOM. The `ScrollArea` namespace also exposes the raw `Root`, `Viewport`, `Scrollbar` (same class contract, with a default thumb), `Thumb`, `Corner` and `Content` for custom compositions. The browser mount `mountScrollArea(container, options)` returns a callable unmount handle that also exposes `.viewport` and `.scrollTo({ top, left, behavior })`; `content`/`children` accept React nodes and `html` accepts trusted markup.
+
 ## Coverage and design
 
 See [component coverage](COVERAGE.md) for the reference inventory and entry matrix. Base UI 1.10.0 is MIT. [Base Nova's registry](https://ui.shadcn.com/r/styles/base-nova/registry.json) is a composition reference; no registry implementation or assets are copied. Browser runtime notices (including React and the bundled transitive packages) are shipped in `dist/THIRD-PARTY-NOTICES.txt`.
@@ -420,6 +446,7 @@ The catalog also ships these components. Each has an independent `/react/<name>`
 | `Spinner` | `/react/spinner` | `size`: `sm` / `md` / `lg`; `label` (default "Loading"); honours `prefers-reduced-motion` |
 | `Kbd` | `/react/kbd` | Keyboard key styling for `<kbd>` |
 | `Separator` | `/react/separator` | `orientation`: `horizontal` (default) / `vertical` (Base UI Separator) |
+| `ScrollArea` | `/react/scroll-area` | Composed `Root`/`Viewport`/`Scrollbar`/`Thumb`/`Corner`/`Content`; `viewportRef` reaches the native scroller, `onScroll` forwards its scroll event, `verticalScrollbar` (default `true`) / `horizontalScrollbar`, `keepMounted`, `aria-label` on the focusable viewport |
 
 ```tsx
 import { Popover, RadioGroup, Slider, Toggle, ToggleGroup } from '@llm011/prism-ui/react';

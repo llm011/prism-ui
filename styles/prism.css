@@ -1071,6 +1071,93 @@
 .prism-separator[data-orientation='horizontal'] { block-size: 1px; inline-size: 100%; }
 .prism-separator[data-orientation='vertical'] { inline-size: 1px; block-size: 100%; min-block-size: 1.5rem; }
 
+/* -------------------------------------------------------------------------- */
+/* ScrollArea                                                                 */
+/* -------------------------------------------------------------------------- */
+
+/*
+ * The root is the bounded flex/grid item a host sizes (for example
+ * `className="flex-1 min-h-0"`). Base UI positions the bars and corner
+ * absolutely; the viewport is the only native scroller and fills the root.
+ */
+.prism-scroll-area {
+  position: relative;
+  min-inline-size: 0;
+  min-block-size: 0;
+  overflow: hidden;
+}
+
+.prism-scroll-area__viewport {
+  inline-size: 100%;
+  block-size: 100%;
+  min-inline-size: 0;
+  min-block-size: 0;
+  border-radius: inherit;
+  overscroll-behavior: contain;
+  outline: none;
+}
+
+.prism-scroll-area__viewport:focus-visible {
+  outline: 2px solid var(--prism-focus-ring);
+  outline-offset: -2px;
+}
+
+.prism-scroll-area__scrollbar {
+  display: flex;
+  flex: none;
+  z-index: 1;
+  padding: 1px;
+  background: transparent;
+  border: 0;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.prism-scroll-area__scrollbar--vertical {
+  inline-size: 10px;
+  block-size: 100%;
+  flex-direction: row;
+}
+
+.prism-scroll-area__scrollbar--horizontal {
+  block-size: 10px;
+  inline-size: 100%;
+  flex-direction: column;
+}
+
+.prism-scroll-area__thumb {
+  position: relative;
+  flex: 1 1 auto;
+  /* Base UI writes the main-axis length; keep the cross axis to the track's
+     content box (padding), never a 16px minimum that would overflow a thin bar. */
+  align-self: stretch;
+  border-radius: var(--prism-radius-full);
+  background: var(--prism-border-2);
+  transition: background-color var(--prism-motion-fast) var(--prism-motion-ease);
+}
+
+.prism-scroll-area__scrollbar:hover .prism-scroll-area__thumb,
+.prism-scroll-area__scrollbar[data-scrolling] .prism-scroll-area__thumb,
+.prism-scroll-area__thumb[data-scrolling] {
+  background: var(--prism-text-3);
+}
+
+.prism-scroll-area__corner {
+  background: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .prism-scroll-area__thumb { transition: none; }
+  .prism-scroll-area__viewport { scroll-behavior: auto; }
+}
+@media (prefers-contrast: more) {
+  .prism-scroll-area__thumb { background: var(--prism-text-1); }
+}
+@media (forced-colors: active) {
+  .prism-scroll-area__thumb { background: Highlight; forced-color-adjust: none; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .prism-float[data-open] { animation: none; }
 }

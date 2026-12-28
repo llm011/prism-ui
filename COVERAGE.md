@@ -7,7 +7,7 @@ Two ways to consume a component:
 - **React** — `@llm011/prism-ui/react/<name>` (or the barrel `@llm011/prism-ui/react`).
 - **Browser mount** — `@llm011/prism-ui/browser/<name>` exports `mount<Name>(el, options)`; no bundler or host React needed. The optional `@llm011/prism-ui/browser/elements` light tag shell (`<prism-x-*>` custom elements) is a thin layer over the same mounts.
 
-Every React component has a matching browser mount, so the two entries cover the same 29 components:
+Every React component has a matching browser mount, so the two entries cover the same 30 components:
 
 | Area | React entry (suffix after `/react`) | Browser mount (`/browser`) |
 | --- | --- | --- |
@@ -15,12 +15,14 @@ Every React component has a matching browser mount, so the two entries cover the
 | Overlays | `/dialog`, `/alert-dialog`, `/popover`, `/preview-card`, `/tooltip`, `/dropdown-menu` | `/dialog` (`mountDialog`), `/alert-dialog` (`mountAlertDialog`), `/popover` (`mountPopover`), `/preview-card` (`mountPreviewCard`), `/tooltip` (`mountTooltip`), `/dropdown-menu` (`mountDropdownMenu`) |
 | Forms | `/checkbox`, `/radio-group`, `/slider`, `/select`, `/input`, `/textarea`, `/switch`, `/text-field` | `/checkbox` (`mountCheckbox`), `/radio-group` (`mountRadioGroup`), `/slider` (`mountSlider`), `/select` (`mountSelect`), `/input` (`mountInput`), `/textarea` (`mountTextarea`), `/switch` (`mountSwitch`), `/text-field` (`mountTextField`) |
 | Navigation | `/tabs` | `/tabs` (`mountTabs`) |
-| Layout | `/accordion`, `/card`, `/panel`, `/separator` | `/accordion` (`mountAccordion`), `/card` (`mountCard`), `/panel` (`mountPanel`), `/separator` (`mountSeparator`) |
+| Layout | `/accordion`, `/card`, `/panel`, `/separator`, `/scroll-area` | `/accordion` (`mountAccordion`), `/card` (`mountCard`), `/panel` (`mountPanel`), `/separator` (`mountSeparator`), `/scroll-area` (`mountScrollArea`) |
 | Display | `/avatar`, `/badge`, `/kbd` | `/avatar` (`mountAvatar`), `/badge` (`mountBadge`), `/kbd` (`mountKbd`) |
 | Feedback | `/progress`, `/alert`, `/spinner` | `/progress` (`mountProgress`), `/alert` (`mountAlert`), `/spinner` (`mountSpinner`) |
 | Data | `/table` (`Table` + `DataTable`) | `/table` (`mountTable`, plus `enhanceTable`) |
 
-The displayed components render the same shared stylesheet classes (`.prism-badge`, `.prism-card__*`, `.prism-alert__*`, `.prism-spinner`, `.prism-kbd`, `.prism-separator`) through their `mount*` functions; those classes exist only as the styling behind the components, not as a separate usage route.
+The displayed components render the same shared stylesheet classes (`.prism-badge`, `.prism-card__*`, `.prism-alert__*`, `.prism-spinner`, `.prism-kbd`, `.prism-separator`, `.prism-scroll-area*`) through their `mount*` functions; those classes exist only as the styling behind the components, not as a separate usage route.
+
+`ScrollArea` is the composed Base UI scroll primitive: it renders Root, the focusable Viewport (native scroller with the native bar hidden), an optional vertical/horizontal Scrollbar with Thumb, and Corner. `viewportRef` exposes the real scroll element for `scrollTo`/geometry and observer roots; `onScroll` is the native viewport scroll handler. The bar is hidden automatically when content fits; `scrollbarVisibility: 'always' | 'hover'` controls persistence, with direct-child-scoped selectors for nested independence. Disabling an axis bar does not disable native scrolling, and bars are themed on `--prism-*` tokens with reduced-motion, high-contrast and forced-colors fallbacks. The browser mount accepts React nodes or escaped-text `items` and returns `.viewport` and `.scrollTo(...)` on its unmount handle.
 
 ### Lazy imports (`/browser/lazy`)
 
@@ -28,7 +30,7 @@ The displayed components render the same shared stylesheet classes (`.prism-badg
 
 ### Light tag shell (`/browser/elements`)
 
-`/browser/elements` registers Shadow-DOM-free `<prism-x-*>` custom elements that mount the same `mount*` functions into their own light DOM. Tags dispatch bubbling `prism-*` events and accept JS callbacks as properties. It is an optional layer over the browser mounts; the 29 `mount*` functions remain the direct API.
+`/browser/elements` registers Shadow-DOM-free `<prism-x-*>` custom elements that mount the same `mount*` functions into their own light DOM. Tags dispatch bubbling `prism-*` events and accept JS callbacks as properties. It is an optional layer over the browser mounts; the 30 `mount*` functions remain the direct API.
 
 ### Legacy draft elements (frozen)
 
