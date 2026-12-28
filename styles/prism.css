@@ -1089,10 +1089,17 @@
 }
 @media (prefers-contrast: more) {
   .prism-popover, .prism-preview-card, .prism-alert, .prism-card, .prism-panel, .prism-badge, .prism-radio-root, .prism-slider-track { border-color: var(--prism-text-1); }
+  /* The variant selectors below outrank `.prism-panel`, so restate the rule. */
+  .prism-panel[data-variant='accent'],
+  .prism-panel[data-variant='inset'] { border-color: var(--prism-text-1); }
   .prism-panel[data-variant='accent']::before { display: none; }
 }
 @media (forced-colors: active) {
   .prism-popover, .prism-preview-card, .prism-alert, .prism-card, .prism-panel, .prism-badge, .prism-kbd, .prism-toggle-group, .prism-radio-root, .prism-slider-track {
+    background: Canvas; border-color: ButtonText; color: CanvasText; forced-color-adjust: none;
+  }
+  .prism-panel[data-variant='accent'],
+  .prism-panel[data-variant='inset'] {
     background: Canvas; border-color: ButtonText; color: CanvasText; forced-color-adjust: none;
   }
   .prism-panel[data-variant='accent']::before { display: none; }
