@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Prism UI · Lazy imports</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%238fb8d8'/%3E%3Cstop offset='1' stop-color='%23d8b48f'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='16' height='16' rx='3' fill='%23f6f8fa'/%3E%3Cpath d='M8 3 14 13H2Z' fill='url(%23g)'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./styles.css">
+  <style>
+    body { background-color: var(--prism-surface-app); background-image: var(--prism-app-aurora, none); background-repeat: no-repeat; background-size: 100% 100%; margin: 0; }
+    main.prism-root { min-height: 100vh; }
+    .row { display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-start; margin: 1rem 0; }
+    .panel { border: 1px solid var(--prism-border-2); border-radius: var(--prism-radius-lg); padding: 1rem; min-width: 16rem; }
+    h2 { font-size: var(--prism-type-size-md); margin: 0 0 .5rem; }
+  </style>
+</head>
+<body>
+<main class="prism-root" style="max-width:52rem;margin:3rem auto;padding:1rem">
+  <h1>Prism UI · Lazy imports</h1>
+  <p>One small loader; each component's module is fetched only when the page asks for it.</p>
+  <label>Theme <select id="theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option><option value="prism">Prism (棱镜)</option><option value="prism-light">Prism Light (日光棱镜)</option></select></label>
+
+  <div class="row">
+    <section class="panel">
+      <h2>On demand: <code>prism.mount('select', …)</code></h2>
+      <button id="mount-select" type="button">Mount a select now</button>
+      <div id="select-slot"></div>
+      <p id="select-result" role="status"></p>
+    </section>
+    <section class="panel">
+      <h2>Progressive: native <code>&lt;select data-prism-select&gt;</code></h2>
+      <button id="enhance-native" type="button">Enhance the native select</button>
+      <label>Export format
+        <select id="native-select" data-prism-select>
+          <option value="csv">CSV spreadsheet</option>
+          <option value="json">JSON archive</option>
+        </select>
+      </label>
+      <p id="native-result" role="status"></p>
+    </section>
+  </div>
+</main>
+<script type="module">
+  import { definePrismLazy } from './components/lazy.js';
+
+  const prism = definePrismLazy();
+  window.__prism = prism;
+
+  const theme = document.querySelector('#theme');
+  theme.addEventListener('change', () => {
+    if (theme.value === 'system') delete document.documentElement.dataset.prismTheme;
+    else document.documentElement.dataset.prismTheme = theme.value;
+  });
+
+  // 1. Explicit: nothing for `select` is fetched until the button is clicked.
+  let mounted = false;
+  document.querySelector('#mount-select').addEventListener('click', async () => {
+    if (mounted) return;
+    mounted = true;
+    await prism.mount('select', document.querySelector('#select-slot'), {
+      label: 'Picked on demand',
+      defaultValue: 'a',
+      items: [{ value: 'a', label: 'Alpha' }, { value: 'b', label: 'Beta' }],
+      onValueChange: (value) => {
+        document.querySelector('#select-result').textContent = `Selected: ${value}`;
+      },
+    });
+  });
+
+  // 2. Progressive enhancement is explicit: nothing for select loads until
+  //    the page asks (so a page can stay component-free on first paint).
+  const native = document.querySelector('#native-select');
+  native.addEventListener('change', () => {
+    document.querySelector('#native-result').textContent = `Native value: ${native.value}`;
+  });
+  document.querySelector('#enhance-native').addEventListener('click', () => {
+    window.__nativeHandle = prism.enhance(native);
+  });
+</script>
+</body>
+</html>

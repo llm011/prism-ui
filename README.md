@@ -187,6 +187,43 @@ Each tag observes its attributes (`items`, `label`, `placeholder`, `value`, `def
 
 The older `/elements` entry remains available for draft comparison; it is **frozen**: `<prism-button>` and `<prism-dialog>` are Shadow-DOM Web Components, not the Base UI integration, and receive no new components. Do not mix them into the same trial or reuse their names (the light shell uses the `prism-x-*` prefix to avoid collisions).
 
+#### Lazy imports (`browser/lazy.js`)
+
+Static `import { mountSelect } from './browser/select.js'` loads the component **and** the shared React/Base UI runtime on first paint, even on pages that never open a select. `browser/lazy.js` is a ~1.7 kB gzip loader: it holds no component and fetches `browser/<name>.js` only when the host asks for that component (`mount`), or when a native `<select data-prism-select>` is upgraded (`enhance`). The module that is loaded is the same `browser/<name>.js` the static import would give you, so behaviour, theme and accessibility are identical.
+
+```html
+<link rel="stylesheet" href="./prism/styles.css">
+<script type="module">
+  import { definePrismLazy } from './prism/browser/lazy.js';
+  const prism = definePrismLazy();          // no component module is fetched yet
+
+  // 1. On demand — the select module loads the first time this runs.
+  const unmount = await prism.mount('select', document.querySelector('#slot'), {
+    label: 'Export format', defaultValue: 'csv',
+    items: [{ value: 'csv', label: 'CSV' }, { value: 'json', label: 'JSON' }],
+    onValueChange: (value) => console.log('selected', value),
+  });
+
+  // 2. Progressive enhancement — a native <select> stays the source of truth.
+  const select = document.querySelector('#format');
+  select.addEventListener('change', () => console.log('native value', select.value));
+  prism.enhance(select);                    // hides the native element, shows the Prism one
+  prism.observe(document.body);             // also enhance [data-prism-select] added later
+</script>
+<select id="format" data-prism-select>
+  <option value="csv">CSV</option><option value="json">JSON</option>
+</select>
+```
+
+`definePrismLazy()` returns `{ mount, enhance, observe, load }`:
+
+- `mount(name, container, options)` — load (once, cached; a failed load is retried on the next call) and call the component's `mount<Name>`; resolves to its unmount function.
+- `enhance(select)` — upgrade a native `<select>` in place. The original stays in the DOM (hidden) as the single source of truth: `select.value` reads/writes, `select.options`, `select.onchange` and `querySelectorAll('select')` keep working. With no options, or when the module fails to load, the native element is left as it was.
+- `observe(root)` — enhance every `select[data-prism-select]` under `root` now and watch for new ones. Returns a disconnect function.
+- `load(name)` — the cached module promise (undefined for an unknown name returns a rejection).
+
+`baseUrl` (optional) is the directory the component modules live under, with a trailing slash; the default is the directory this file was loaded from, so copying `dist/browser/` flat and importing `./lazy.js` from anywhere in it needs no configuration. In a host with a URL prefix (for example `/ui/`), pass `{ baseUrl: '/ui/' }` or the full `/ui/browser/` prefix that matches where you copied the files. Responsive to `prefers-reduced-motion`, `prefers-contrast`, and the theme attribute exactly like the static mounts — it is the same code underneath.
+
 #### Display components through mounts
 
 `Badge`, `Card`, `Alert`, `Spinner`, `Kbd` and `Separator` are mounted the same way as every other component — with `mount<Name>` from `browser/<name>.js`:
@@ -269,7 +306,7 @@ Load the shared stylesheet once. Use `ThemeProvider`/`useTheme` in React, or set
 npm run playground
 ```
 
-After `npm ci`, `npm run playground` builds and starts the existing catalog (no Storybook). If the preview server is already running, use `npm run build` to refresh its files. Open `/react-catalog/#select` to try Select. Choose **Dark** in the header for the charcoal-gold dark palette, **棱镜** for the night-glass prism theme, or **日光棱镜** for its daylight glass twin; **System** follows the OS light or dark preference (dark uses the same charcoal-gold palette). The Playground uses independently scrollable navigation and content on desktop, with a single horizontally scrollable row of component links on narrow screens. Tab to a link and press Enter to jump; URLs retain the section fragment. Open `/react-catalog/` for the interactive catalog (for example `/react-catalog/#table` for the table story), `/browser/?part=button`, `/browser/?part=dialog`, `/browser/?part=select` or `/browser/?part=tabs` for isolated browser loads, `/browser/` for all mounts, `/prism-tags/` for the pure-static light tag shell page (no bundler), `/browser-parity/` for every browser mount on one static page, and `/vanilla-html/` for the frozen earlier draft. `/components-e2e/` (browser mounts) and `/react-e2e/` (React, real state owners) are the harness pages the Playwright component E2E drives; both take `?theme=light|dark|prism|prism-light`. `npm run check:sizes` measures gzip transfer sizes. The React figures exclude host React/React DOM; browser figures include the shared runtime. CSS is reported separately.
+After `npm ci`, `npm run playground` builds and starts the existing catalog (no Storybook). If the preview server is already running, use `npm run build` to refresh its files. Open `/react-catalog/#select` to try Select. Choose **Dark** in the header for the charcoal-gold dark palette, **棱镜** for the night-glass prism theme, or **日光棱镜** for its daylight glass twin; **System** follows the OS light or dark preference (dark uses the same charcoal-gold palette). The Playground uses independently scrollable navigation and content on desktop, with a single horizontally scrollable row of component links on narrow screens. Tab to a link and press Enter to jump; URLs retain the section fragment. Open `/react-catalog/` for the interactive catalog (for example `/react-catalog/#table` for the table story), `/browser/?part=button`, `/browser/?part=dialog`, `/browser/?part=select` or `/browser/?part=tabs` for isolated browser loads, `/browser/` for all mounts, `/prism-tags/` for the pure-static light tag shell page (no bundler), `/browser-parity/` for every browser mount on one static page, `/lazy-imports/` for the on-demand loader (no component fetched until used), and `/vanilla-html/` for the frozen earlier draft. `/components-e2e/` (browser mounts) and `/react-e2e/` (React, real state owners) are the harness pages the Playwright component E2E drives; both take `?theme=light|dark|prism|prism-light`. `npm run check:sizes` measures gzip transfer sizes. The React figures exclude host React/React DOM; browser figures include the shared runtime. CSS is reported separately.
 
 `npm run test:e2e` runs the full Playwright suite against `dist-examples` on port 4173 (Playwright reuses an existing server on that port if one is running). The component-level specs are `tests/e2e/mounts-components.spec.ts` (every `mount*`), `tests/e2e/react-components.spec.ts` (every React component) and `tests/e2e/theme-matrix.spec.ts` (light, dark, prism and prism-light including reduced-motion/reduced-transparency). Run `npm run build` first so the examples contain the current library output.
 

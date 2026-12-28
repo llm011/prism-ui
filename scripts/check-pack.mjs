@@ -71,6 +71,7 @@ for (const required of [
   'dist/browser/textarea.js',
   'dist/browser/tooltip.js',
   'dist/browser/elements.js',
+  'dist/browser/lazy.js',
   'dist/react/popover.js',
   'dist/react/alert-dialog.js',
   'dist/react/preview-card.js',

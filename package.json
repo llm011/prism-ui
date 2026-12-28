@@ -185,7 +185,8 @@
     "./react/table": {
       "types": "./dist/react/table.d.ts",
       "import": "./dist/react/table.js"
-    }
+    },
+    "./browser/lazy": "./dist/browser/lazy.js"
   },
   "main": "./dist/react/index.js",
   "module": "./dist/react/index.js",
