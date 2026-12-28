@@ -11,10 +11,9 @@
     main.prism-root { min-height: 100vh; }
     [data-case] { padding: .75rem; border: 1px solid var(--prism-border-2); border-radius: var(--prism-radius-lg); margin: .75rem 0; min-width: 14rem; }
     .row { display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-start; }
-    .e2e-scroll-list { margin: 0; padding: 4px 0; list-style: none; }
-    .e2e-scroll-list li { padding: 6px 12px; font-size: .8125rem; border-block-end: 1px solid var(--prism-border-1); }
+    .e2e-scroll-item { padding: 6px 12px; font-size: .8125rem; border-block-end: 1px solid var(--prism-border-1); }
     .e2e-scroll-x { display: flex; gap: 8px; padding: 8px 12px; width: max-content; }
-    .e2e-scroll-x span { flex: none; padding: 6px 10px; border: 1px solid var(--prism-border-1); border-radius: var(--prism-radius-sm); font-size: .8125rem; white-space: nowrap; }
+    .e2e-scroll-x > div { flex: none; padding: 6px 10px; border: 1px solid var(--prism-border-1); border-radius: var(--prism-radius-sm); font-size: .8125rem; white-space: nowrap; }
   </style>
 </head>
 <body>
@@ -447,7 +446,8 @@
   const scrollHandle = mountScrollArea(document.getElementById('scroll-area'), {
     label: 'Scroll area fixture',
     style: { blockSize: '180px', inlineSize: 'min(100%, 26rem)' },
-    html: `<ul class="e2e-scroll-list">${Array.from({ length: 20 }, (_, i) => `<li>Row ${i + 1}</li>`).join('')}</ul>`,
+    items: Array.from({ length: 20 }, (_, i) => `Row ${i + 1}`),
+    itemClassName: 'e2e-scroll-item',
     onScroll: (event) => {
       const top = Math.round(event.currentTarget.scrollTop);
       record(`scroll-area:${top}`);
@@ -461,7 +461,8 @@
     label: 'Horizontal scroll area',
     horizontalScrollbar: true,
     style: { blockSize: '96px', inlineSize: 'min(100%, 26rem)' },
-    html: `<div class="e2e-scroll-x">${Array.from({ length: 10 }, (_, i) => `<span>Column ${i + 1}</span>`).join('')}</div>`,
+    items: Array.from({ length: 10 }, (_, i) => `Column ${i + 1} · wide fixture`),
+    listClassName: 'e2e-scroll-x',
   });
 
   // --- Table ------------------------------------------------------------------

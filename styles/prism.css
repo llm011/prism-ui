@@ -1147,9 +1147,28 @@
   background: transparent;
 }
 
+/*
+ * `scrollbarVisibility="hover"`: fade the bar out at rest, reveal it while
+ * the pointer is over the area/bar, keyboard focus is inside, or a scroll is
+ * in flight (Base UI sets data-scrolling on the bar). Opacity only, so thumb
+ * geometry and the viewport size never shift.
+ */
+.prism-scroll-area--bars-hover .prism-scroll-area__scrollbar {
+  opacity: 0;
+  transition: opacity var(--prism-motion-fast) var(--prism-motion-ease);
+}
+
+.prism-scroll-area--bars-hover:hover .prism-scroll-area__scrollbar,
+.prism-scroll-area--bars-hover:focus-within .prism-scroll-area__scrollbar,
+.prism-scroll-area--bars-hover .prism-scroll-area__scrollbar[data-scrolling],
+.prism-scroll-area--bars-hover .prism-scroll-area__scrollbar:hover {
+  opacity: 1;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .prism-scroll-area__thumb { transition: none; }
   .prism-scroll-area__viewport { scroll-behavior: auto; }
+  .prism-scroll-area--bars-hover .prism-scroll-area__scrollbar { transition: none; }
 }
 @media (prefers-contrast: more) {
   .prism-scroll-area__thumb { background: var(--prism-text-1); }

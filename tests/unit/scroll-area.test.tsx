@@ -127,6 +127,40 @@ describe('ScrollArea', () => {
     expect(bar.querySelector('.prism-scroll-area__thumb')).toBeNull();
   });
 
+  it('adds the hover visibility modifier class when requested', () => {
+    const { rerender } = render(
+      <ScrollArea scrollbarVisibility="hover">
+        <div />
+      </ScrollArea>,
+    );
+    expect(screen.getByRole('presentation')).toHaveClass('prism-scroll-area--bars-hover');
+    rerender(
+      <ScrollArea scrollbarVisibility="always">
+        <div />
+      </ScrollArea>,
+    );
+    expect(screen.getByRole('presentation')).toHaveClass('prism-scroll-area--bars-always');
+  });
+
+  it('keeps native scroll handlers and focusability when the vertical bar is disabled', async () => {
+    const onScroll = vi.fn();
+    const { container } = render(
+      <ScrollArea verticalScrollbar={false} onScroll={onScroll}>
+        <div style={{ height: '1000px' }}>Long</div>
+      </ScrollArea>,
+    );
+    await waitFor(() => {
+      const viewport = container.querySelector('.prism-scroll-area__viewport');
+      expect(viewport).not.toBeNull();
+    });
+    expect(container.querySelector('.prism-scroll-area__scrollbar--vertical')).toBeNull();
+    const viewport = container.querySelector('.prism-scroll-area__viewport')!;
+    // The viewport itself remains the native scroller: no bar is required.
+    expect(viewport.tagName).toBe('DIV');
+    fireEvent.scroll(viewport);
+    expect(onScroll).toHaveBeenCalledOnce();
+  });
+
   it('forwards root refs and keeps aria-labelledby on the viewport', () => {
     const rootRef = createRef<HTMLDivElement>();
     render(

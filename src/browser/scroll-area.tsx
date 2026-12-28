@@ -2,17 +2,43 @@ import { createRoot, type Root } from 'react-dom/client';
 import { createRef, type CSSProperties, type ReactNode, type UIEvent } from 'react';
 import { ScrollArea } from '../kit/scroll-area.js';
 
+/** A plain-text row rendered as a `<div>` (string content is escaped). */
+export interface BrowserScrollAreaItem {
+  label: string;
+}
+
+function Items({ items, className, itemClassName }: {
+  items: BrowserScrollAreaItem[];
+  className?: string;
+  itemClassName?: string;
+}) {
+  return (
+    <div className={className}>
+      {items.map((item, index) => (
+        <div key={index} className={itemClassName}>{item.label}</div>
+      ))}
+    </div>
+  );
+}
+
 export interface BrowserScrollAreaOptions {
-  /** Content rendered inside the scrollable viewport. */
+  /**
+   * Content rendered inside the scrollable viewport as React nodes. Pass
+   * elements or plain text (React escapes strings); for server-rendered HTML
+   * build the nodes in the host or mount a React root into the container.
+   */
   content?: ReactNode;
   /** Alias of `content`. */
   children?: ReactNode;
   /**
-   * HTML string rendered inside the viewport via `dangerouslySetInnerHTML`.
-   * Use only for trusted host markup (for example a server-rendered list);
-   * React-node `content` is safer for user-generated data.
+   * Convenience for a plain list of text rows, rendered as escaped text nodes
+   * (no HTML parsing). Ignored when `content`/`children` is provided.
    */
-  html?: string;
+  items?: string[] | BrowserScrollAreaItem[];
+  /** Class applied to the wrapper generated for `items`. */
+  listClassName?: string;
+  /** Class applied to each row generated for `items`. */
+  itemClassName?: string;
   /** Class applied to the sized root (for example `"flex-1 min-h-0"`). */
   className?: string;
   /** Inline style applied to the root; give it a bounded size to scroll. */
@@ -25,6 +51,8 @@ export interface BrowserScrollAreaOptions {
   horizontalScrollbar?: boolean;
   /** Keep scrollbars mounted when content fits. */
   keepMounted?: boolean;
+  /** `'always'` (default) or `'hover'` (fade until hover/scroll). */
+  scrollbarVisibility?: 'always' | 'hover';
   /** Native scroll listener attached to the actual viewport. */
   onScroll?: (event: UIEvent<HTMLDivElement>) => void;
 }
@@ -60,11 +88,18 @@ export function mountScrollArea(
       verticalScrollbar={options.verticalScrollbar}
       horizontalScrollbar={options.horizontalScrollbar}
       keepMounted={options.keepMounted}
+      scrollbarVisibility={options.scrollbarVisibility}
       onScroll={options.onScroll}
     >
-      {options.html != null
-        ? <div dangerouslySetInnerHTML={{ __html: options.html }} />
-        : options.children ?? options.content}
+      {options.children ?? options.content ?? (options.items
+        ? (
+          <Items
+            items={options.items.map((item) => (typeof item === 'string' ? { label: item } : item))}
+            className={options.listClassName}
+            itemClassName={options.itemClassName}
+          />
+        )
+        : null)}
     </ScrollArea>,
   );
 

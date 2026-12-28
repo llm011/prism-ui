@@ -81,6 +81,20 @@ export interface ScrollAreaProps
   horizontalScrollbar?: boolean;
   /** Keep scrollbars mounted even when the content fits. */
   keepMounted?: boolean;
+  /**
+   * Scrollbar reveal behaviour.
+   *
+   * - `'always'` (default): the bar is visible whenever the axis overflows,
+   *   matching the shadcn/Radix-style ScrollArea Ethan currently wraps.
+   * - `'hover'`: the bar fades out at rest and appears while the pointer is
+   *   over the area, keyboard focus is inside it, or a scroll is in flight
+   *   (Base UI marks the bar with `data-scrolling`). The element stays in the
+   *   layout, so hiding it does not change the viewport size.
+   *
+   * Disabling an axis bar (`verticalScrollbar={false}`) never disables native
+   * scrolling: wheel, keyboard and touch still reach the content.
+   */
+  scrollbarVisibility?: 'always' | 'hover';
 }
 
 /**
@@ -102,6 +116,7 @@ function ScrollAreaImpl(
     verticalScrollbar = true,
     horizontalScrollbar = false,
     keepMounted = false,
+    scrollbarVisibility = 'always',
     ...rootProps
   }: ScrollAreaProps,
   ref: Ref<HTMLDivElement>,
@@ -110,7 +125,10 @@ function ScrollAreaImpl(
     <Primitive.Root
       ref={ref}
       {...rootProps}
-      className={mergeClassName('prism-scroll-area', className)}
+      className={mergeClassName(
+        cx('prism-scroll-area', `prism-scroll-area--bars-${scrollbarVisibility}`),
+        className,
+      )}
     >
       <Primitive.Viewport
         ref={viewportRef}

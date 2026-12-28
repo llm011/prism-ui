@@ -137,6 +137,46 @@ test.describe('React ScrollArea', () => {
     await viewport.evaluate((el) => { el.scrollLeft = 200; });
     await expect.poll(() => viewport.evaluate((el) => el.scrollLeft)).toBeGreaterThan(100);
   });
+
+  test('hover visibility fades the bar at rest and reveals it on hover/scroll', async ({ page }) => {
+    await gotoReact(page);
+    const host = section(page, 'scroll-area');
+    const area = host.getByLabel('Hover visibility scroll area');
+    const viewport = area;
+    const bar = area.locator('xpath=..').locator('.prism-scroll-area__scrollbar--vertical');
+    await area.scrollIntoViewIfNeeded();
+    // Base UI removes the bar until overflow is measured.
+    await expect(bar).toBeVisible();
+
+    // At rest the bar is present but transparent (opacity 0), so it still
+    // occupies the track and does not shift layout.
+    await expect(bar).toHaveCSS('opacity', '0');
+    await viewport.hover();
+    await expect(bar).toHaveCSS('opacity', '1');
+
+    // Scrolling keeps it visible even if the pointer is over the viewport.
+    await page.mouse.wheel(0, 160);
+    await expect.poll(() => viewport.evaluate((el) => el.scrollTop)).toBeGreaterThan(20);
+    await expect(bar).toHaveCSS('opacity', '1');
+  });
+
+  test('disabling the vertical bar still allows keyboard and wheel scrolling', async ({ page }) => {
+    await gotoReact(page);
+    const host = section(page, 'scroll-area');
+    const area = host.getByLabel('Bar disabled scroll area');
+    const viewport = area;
+
+    await expect(area.locator('xpath=..').locator('.prism-scroll-area__scrollbar--vertical')).toHaveCount(0);
+    await viewport.focus();
+    await expect(viewport).toBeFocused();
+    await page.keyboard.press('End');
+    await expect.poll(() => viewport.evaluate((el) => el.scrollTop)).toBeGreaterThan(20);
+
+    await viewport.evaluate((el) => { el.scrollTop = 0; });
+    await viewport.hover();
+    await page.mouse.wheel(0, 120);
+    await expect.poll(() => viewport.evaluate((el) => el.scrollTop)).toBeGreaterThan(20);
+  });
 });
 
 test.describe('ScrollArea browser mount', () => {
@@ -148,7 +188,7 @@ test.describe('ScrollArea browser mount', () => {
     const viewport = host.getByLabel('Scroll area fixture');
 
     await expect(viewport).toBeVisible();
-    await expect(host.locator('.e2e-scroll-list li')).toHaveCount(20);
+    await expect(host.locator('.e2e-scroll-item')).toHaveCount(20);
 
     await host.getByRole('button', { name: 'Scroll bottom' }).click();
     await expect.poll(() => viewport.evaluate((el) => el.scrollTop)).toBeGreaterThan(100);
@@ -188,7 +228,7 @@ test.describe('ScrollArea browser mount', () => {
     const viewport = host.getByLabel('Horizontal scroll area');
     const bar = viewport.locator('xpath=..').locator('.prism-scroll-area__scrollbar--horizontal');
     await expect(bar).toBeVisible();
-    await expect(host.locator('.e2e-scroll-x span')).toHaveCount(10);
+    await expect(host.locator('.e2e-scroll-x > div')).toHaveCount(10);
   });
 });
 

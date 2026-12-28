@@ -170,7 +170,7 @@
   mountScrollArea(document.querySelector('#scroll-area'), {
     label: 'Parity scroll area',
     style: { blockSize: '140px', inlineSize: 'min(100%, 22rem)' },
-    html: `<ul style="margin:0;padding:4px 0;list-style:none">${Array.from({ length: 14 }, (_, i) => `<li style="padding:5px 10px;font-size:.8125rem;border-bottom:1px solid var(--prism-border-1)">Row ${i + 1}</li>`).join('')}</ul>`,
+    items: Array.from({ length: 14 }, (_, i) => `Row ${i + 1}`),
     onScroll: (event) => {
       document.querySelector('#scroll-area-result').textContent = `scrollTop: ${Math.round(event.currentTarget.scrollTop)}`;
     },

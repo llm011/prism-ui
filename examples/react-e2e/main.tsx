@@ -560,6 +560,28 @@ function App() {
             </ScrollArea>
 
             <ScrollArea
+              aria-label="Hover visibility scroll area"
+              className="scroll-case"
+              scrollbarVisibility="hover"
+              style={{ blockSize: 140, inlineSize: '100%', maxWidth: '30rem' }}
+            >
+              <ul className="scroll-case__list">
+                {Array.from({ length: 12 }, (_, index) => <li key={index}>Hover row {index + 1}</li>)}
+              </ul>
+            </ScrollArea>
+
+            <ScrollArea
+              aria-label="Bar disabled scroll area"
+              className="scroll-case"
+              verticalScrollbar={false}
+              style={{ blockSize: 140, inlineSize: '100%', maxWidth: '30rem' }}
+            >
+              <ul className="scroll-case__list">
+                {Array.from({ length: 12 }, (_, index) => <li key={index}>No-bar row {index + 1}</li>)}
+              </ul>
+            </ScrollArea>
+
+            <ScrollArea
               aria-label="Horizontal scroll area"
               className="scroll-case"
               horizontalScrollbar

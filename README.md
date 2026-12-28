@@ -147,7 +147,7 @@ Prism has two entry points, and they cover the same 30 components one-to-one: th
 | `kbd` | `mountKbd` | `{ text | label }` |
 | `progress` | `mountProgress` | `{ value, label, max }` |
 | `separator` | `mountSeparator` | `{ orientation: 'horizontal' | 'vertical' }` |
-| `scroll-area` | `mountScrollArea` | `{ content` / `children` / `html`, `className`, `style`, `label`, `verticalScrollbar`, `horizontalScrollbar`, `keepMounted`, `onScroll` }; returns a callable handle with `.viewport` and `.scrollTo({ top, left, behavior })` |
+| `scroll-area` | `mountScrollArea` | `{ content`, `children`, `items: string[] \| { label }[]`, `listClassName`, `itemClassName`, `className`, `style`, `label`, `verticalScrollbar`, `horizontalScrollbar`, `scrollbarVisibility: 'always' \| 'hover'`, `keepMounted`, `onScroll }`; returns a callable handle with `.viewport` and `.scrollTo({ top, left, behavior })` |
 | `table` | `mountTable` | `{ columns: [{ key, header, sortable?, type?, statusMap?, labelMap?, format?, align?, width?, sticky?, hideBelow? }], rows, caption?, size?, stickyHeader?, zebra?, hover?, dividers?, loading?, empty?, selectable?, defaultSort?, sort?, onSortChange?, selectedKeys?, defaultSelectedKeys?, onSelectionChange?, onRowClick? }`; returns a handle with `.update(options)` |
 | `table` | `enhanceTable` | `enhanceTable(tableElement, { columns?, hideSource?, observe?, ...tableOptions })` — parses a native `<table>` in place; returns `.refresh()`, `.setRows(rows)` and an unmount that restores the original table |
 | `spinner` | `mountSpinner` | `{ size: 'sm' | 'md' | 'lg', label }` |
@@ -383,7 +383,7 @@ function ActivityList() {
 }
 ```
 
-`viewportRef` is required for imperative geometry (`scrollTo`, `scrollTop`, `scrollHeight`) or an `IntersectionObserver` root, because Base UI's Root is `role="presentation"` and does not forward the viewport ref. `onScroll` is the viewport's native scroll event; pass `horizontalScrollbar` for the horizontal axis and `keepMounted` to keep a non-overflowing bar in the DOM. The `ScrollArea` namespace also exposes the raw `Root`, `Viewport`, `Scrollbar` (same class contract, with a default thumb), `Thumb`, `Corner` and `Content` for custom compositions. The browser mount `mountScrollArea(container, options)` returns a callable unmount handle that also exposes `.viewport` and `.scrollTo({ top, left, behavior })`; `content`/`children` accept React nodes and `html` accepts trusted markup.
+`viewportRef` is required for imperative geometry (`scrollTo`, `scrollTop`, `scrollHeight`) or an `IntersectionObserver` root, because Base UI's Root is `role="presentation"` and does not forward the viewport ref. `onScroll` is attached directly to the native viewport's `scroll` event (it receives the React `UIEvent`; read `event.currentTarget.scrollTop`). Pass `horizontalScrollbar` for the horizontal axis, `scrollbarVisibility="hover"` to fade bars out at rest and reveal them on hover/scroll/keyboard focus, and `keepMounted` to keep a non-overflowing bar in the DOM. Disabling a bar (`verticalScrollbar={false}`) hides only the visual affordance: the viewport remains a native scroller reachable by wheel, keyboard (when focusable) and touch. The `ScrollArea` namespace also exposes the raw `Root`, `Viewport`, `Scrollbar` (same class contract, with a default thumb), `Thumb`, `Corner` and `Content` for custom compositions. The browser mount `mountScrollArea(container, options)` returns a callable unmount handle that also exposes `.viewport` and `.scrollTo({ top, left, behavior })`; `content`/`children` accept React nodes, and `items` accepts plain strings or `{ label }` rows rendered as escaped text (there is no HTML-string injection option — build markup as nodes in the host if needed).
 
 ## Coverage and design
 
@@ -446,7 +446,7 @@ The catalog also ships these components. Each has an independent `/react/<name>`
 | `Spinner` | `/react/spinner` | `size`: `sm` / `md` / `lg`; `label` (default "Loading"); honours `prefers-reduced-motion` |
 | `Kbd` | `/react/kbd` | Keyboard key styling for `<kbd>` |
 | `Separator` | `/react/separator` | `orientation`: `horizontal` (default) / `vertical` (Base UI Separator) |
-| `ScrollArea` | `/react/scroll-area` | Composed `Root`/`Viewport`/`Scrollbar`/`Thumb`/`Corner`/`Content`; `viewportRef` reaches the native scroller, `onScroll` forwards its scroll event, `verticalScrollbar` (default `true`) / `horizontalScrollbar`, `keepMounted`, `aria-label` on the focusable viewport |
+| `ScrollArea` | `/react/scroll-area` | Composed `Root`/`Viewport`/`Scrollbar`/`Thumb`/`Corner`/`Content`; `viewportRef` reaches the native scroller, `onScroll` is the **viewport's native scroll handler** (the Base UI event), `verticalScrollbar` (default `true`) / `horizontalScrollbar`, `scrollbarVisibility: 'always' \| 'hover'` (default `'always'`; hover fades until pointer/scroll/focus), `keepMounted`, `aria-label` on the focusable viewport. Disabling a bar does not disable native wheel/keyboard/touch scrolling |
 
 ```tsx
 import { Popover, RadioGroup, Slider, Toggle, ToggleGroup } from '@llm011/prism-ui/react';
