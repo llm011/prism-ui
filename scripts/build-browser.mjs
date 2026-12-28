@@ -38,6 +38,7 @@ const result = await build({
     textarea: 'src/browser/textarea.tsx',
     tooltip: 'src/browser/tooltip.tsx',
     elements: 'src/browser/custom-elements.ts',
+    lazy: 'src/browser/lazy.ts',
   },
   bundle: true, format: 'esm', splitting: true, platform: 'browser', target: 'es2022',
   minify: true, sourcemap: false, jsx: 'automatic', define: { 'process.env.NODE_ENV': '"production"' },

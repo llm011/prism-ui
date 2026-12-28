@@ -22,6 +22,10 @@ Every React component has a matching browser mount, so the two entries cover the
 
 The displayed components render the same shared stylesheet classes (`.prism-badge`, `.prism-card__*`, `.prism-alert__*`, `.prism-spinner`, `.prism-kbd`, `.prism-separator`) through their `mount*` functions; those classes exist only as the styling behind the components, not as a separate usage route.
 
+### Lazy imports (`/browser/lazy`)
+
+`definePrismLazy()` is the on-demand loader: `mount(name, container, options)` fetches `browser/<name>.js` the first time it is called, `enhance(select)` upgrades a native `<select>` in place (keeping it the source of truth), and `observe(root)` enhances `select[data-prism-select]` elements added later. The loader itself carries no component or runtime — its closure is under 8 kB and the component modules are the same flat entries. See README for the full API.
+
 ### Light tag shell (`/browser/elements`)
 
 `/browser/elements` registers Shadow-DOM-free `<prism-x-*>` custom elements that mount the same `mount*` functions into their own light DOM. Tags dispatch bubbling `prism-*` events and accept JS callbacks as properties. It is an optional layer over the browser mounts; the 28 `mount*` functions remain the direct API.

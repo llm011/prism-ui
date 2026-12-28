@@ -18,7 +18,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const out = resolve(root, 'dist-examples');
 const dist = resolve(root, 'dist');
 
-for (const name of ['vanilla-html', 'react-catalog', 'browser', 'prism-tags', 'browser-parity', 'components-e2e', 'react-e2e']) rmSync(resolve(out, name), { recursive: true, force: true });
+for (const name of ['vanilla-html', 'react-catalog', 'browser', 'prism-tags', 'browser-parity', 'components-e2e', 'react-e2e', 'lazy-imports']) rmSync(resolve(out, name), { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
 
 // --- vanilla-html -----------------------------------------------------------
@@ -46,6 +46,13 @@ const parity = resolve(out, 'browser-parity');
 cpSync(resolve(root, 'examples/browser-parity'), parity, { recursive: true });
 cpSync(resolve(dist, 'browser'), resolve(parity, 'components'), { recursive: true });
 cpSync(resolve(dist, 'styles.css'), resolve(parity, 'styles.css'));
+
+// Lazy imports page: a plain static page whose only bootstrap is the tiny
+// `lazy.js` loader; component modules are fetched on demand.
+const lazyImports = resolve(out, 'lazy-imports');
+cpSync(resolve(root, 'examples/lazy-imports'), lazyImports, { recursive: true });
+cpSync(resolve(dist, 'browser'), resolve(lazyImports, 'components'), { recursive: true });
+cpSync(resolve(dist, 'styles.css'), resolve(lazyImports, 'styles.css'));
 
 // --- react-catalog ----------------------------------------------------------
 // React is bundled into the catalog (not loaded from a CDN) so the page works
