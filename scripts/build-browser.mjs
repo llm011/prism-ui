@@ -11,6 +11,7 @@ const result = await build({
   entryPoints: {
     button: 'src/browser/button.tsx',
     dialog: 'src/browser/dialog.tsx',
+    drawer: 'src/browser/drawer.tsx',
     select: 'src/browser/select.tsx',
     tabs: 'src/browser/tabs.tsx',
     popover: 'src/browser/popover.tsx',
@@ -30,6 +31,7 @@ const result = await build({
     'dropdown-menu': 'src/browser/dropdown-menu.tsx',
     input: 'src/browser/input.tsx',
     kbd: 'src/browser/kbd.tsx',
+    pagination: 'src/browser/pagination.tsx',
     progress: 'src/browser/progress.tsx',
     separator: 'src/browser/separator.tsx',
     'scroll-area': 'src/browser/scroll-area.tsx',
@@ -38,6 +40,7 @@ const result = await build({
     switch: 'src/browser/switch.tsx',
     'text-field': 'src/browser/text-field.tsx',
     textarea: 'src/browser/textarea.tsx',
+    toast: 'src/browser/toast.tsx',
     tooltip: 'src/browser/tooltip.tsx',
     elements: 'src/browser/custom-elements.ts',
     lazy: 'src/browser/lazy.ts',

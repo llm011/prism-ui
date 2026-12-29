@@ -1,5 +1,5 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { createRef } from 'react';
 import { Panel } from '../../src/react/index.js';
 import { Panel as PanelKit } from '../../src/kit/panel.js';
@@ -82,6 +82,103 @@ describe('Panel (React)', () => {
     );
     const title = screen.getByRole('heading', { name: /Inbox/ });
     expect(title).toHaveTextContent('◆Inbox3');
+  });
+
+  it('supports flush/bodyPadding, divider, stickyHeader, title icon, and interactive focusability', () => {
+    const { container } = render(
+      <Panel bodyPadding="none" divider stickyHeader interactive>
+        <Panel.Header>
+          <Panel.Title icon={<span>★</span>}>Metrics</Panel.Title>
+        </Panel.Header>
+        <Panel.Body>Table goes here</Panel.Body>
+      </Panel>,
+    );
+    const root = container.querySelector('.prism-panel')!;
+    expect(root).toHaveAttribute('data-flush', 'true');
+    expect(root).toHaveAttribute('data-divider', 'true');
+    expect(root).toHaveAttribute('data-sticky-header', 'true');
+    expect(root).toHaveAttribute('tabindex', '0');
+    expect(container.querySelector('.prism-panel__title-icon')).toHaveTextContent('★');
+  });
+
+  it('supports flush boolean alias and explicit tabIndex override on interactive panel', () => {
+    const { container } = render(
+      <Panel flush interactive tabIndex={-1}>
+        <Panel.Body>Raw</Panel.Body>
+      </Panel>,
+    );
+    const root = container.querySelector('.prism-panel')!;
+    expect(root).toHaveAttribute('data-flush', 'true');
+    expect(root).toHaveAttribute('tabindex', '-1');
+  });
+
+  it('supports collapsible uncontrolled and controlled modes with accessible trigger', () => {
+    const onOpenChange = vi.fn();
+    render(
+      <Panel collapsible defaultOpen={false} onOpenChange={onOpenChange}>
+        <Panel.Header>
+          <Panel.Title>Details</Panel.Title>
+        </Panel.Header>
+        <Panel.Body>Hidden content</Panel.Body>
+      </Panel>,
+    );
+    const trigger = screen.getByRole('button', { name: /Details/ });
+    expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    const bodyId = trigger.getAttribute('aria-controls')!;
+    expect(document.getElementById(bodyId)).toHaveAttribute('hidden');
+
+    fireEvent.click(trigger);
+    expect(trigger).toHaveAttribute('aria-expanded', 'true');
+    expect(document.getElementById(bodyId)).not.toHaveAttribute('hidden');
+    expect(onOpenChange).toHaveBeenCalledWith(true);
+
+    cleanup();
+    const controlledChange = vi.fn();
+    const { rerender } = render(
+      <Panel collapsible open={false} onOpenChange={controlledChange}>
+        <Panel.Header>
+          <Panel.Title>Controlled</Panel.Title>
+        </Panel.Header>
+        <Panel.Body>Body</Panel.Body>
+      </Panel>,
+    );
+    const ctrlTrigger = screen.getByRole('button', { name: /Controlled/ });
+    expect(ctrlTrigger).toHaveAttribute('aria-expanded', 'false');
+    fireEvent.click(ctrlTrigger);
+    expect(controlledChange).toHaveBeenCalledWith(true);
+    // Controlled stays closed until parent updates open prop
+    expect(ctrlTrigger).toHaveAttribute('aria-expanded', 'false');
+    rerender(
+      <Panel collapsible open onOpenChange={controlledChange}>
+        <Panel.Header>
+          <Panel.Title>Controlled</Panel.Title>
+        </Panel.Header>
+        <Panel.Body>Body</Panel.Body>
+      </Panel>,
+    );
+    expect(ctrlTrigger).toHaveAttribute('aria-expanded', 'true');
+  });
+
+  it('renders loading and empty states inside Panel.Body', () => {
+    const { container, rerender } = render(
+      <Panel loading>
+        <Panel.Body>Real data</Panel.Body>
+      </Panel>,
+    );
+    const root = container.querySelector('.prism-panel')!;
+    expect(root).toHaveAttribute('aria-busy', 'true');
+    expect(root).toHaveAttribute('data-loading', 'true');
+    expect(screen.getByRole('status')).toHaveTextContent('Loading…');
+    expect(screen.queryByText('Real data')).not.toBeInTheDocument();
+
+    rerender(
+      <Panel empty="No records yet">
+        <Panel.Body>Real data</Panel.Body>
+      </Panel>,
+    );
+    expect(root).not.toHaveAttribute('aria-busy');
+    expect(screen.getByRole('status')).toHaveTextContent('No records yet');
+    expect(screen.queryByText('Real data')).not.toBeInTheDocument();
   });
 });
 

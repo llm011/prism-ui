@@ -148,6 +148,22 @@ describe('Table compound primitives', () => {
     expect(container.querySelectorAll('tbody tr').length).toBe(4);
     expect(screen.queryByText('Ada')).not.toBeInTheDocument();
   });
+
+  it('renders the empty prop when not loading and hides it while loading', () => {
+    const { rerender } = render(
+      <Table empty="Nothing to display">
+        <Table.Header><Table.Row><Table.Head>Name</Table.Head></Table.Row></Table.Header>
+      </Table>,
+    );
+    expect(screen.getByRole('status')).toHaveTextContent('Nothing to display');
+
+    rerender(
+      <Table loading empty="Nothing to display">
+        <Table.Header><Table.Row><Table.Head>Name</Table.Head></Table.Row></Table.Header>
+      </Table>,
+    );
+    expect(screen.queryByText('Nothing to display')).not.toBeInTheDocument();
+  });
 });
 
 describe('DataTable', () => {

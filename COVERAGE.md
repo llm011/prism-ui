@@ -7,17 +7,17 @@ Two ways to consume a component:
 - **React** — `@llm011/prism-ui/react/<name>` (or the barrel `@llm011/prism-ui/react`).
 - **Browser mount** — `@llm011/prism-ui/browser/<name>` exports `mount<Name>(el, options)`; no bundler or host React needed. The optional `@llm011/prism-ui/browser/elements` light tag shell (`<prism-x-*>` custom elements) is a thin layer over the same mounts.
 
-Every React component has a matching browser mount, so the two entries cover the same 30 components:
+Every React component has a matching browser mount, so the two entries cover the same 33 components:
 
 | Area | React entry (suffix after `/react`) | Browser mount (`/browser`) |
 | --- | --- | --- |
 | Actions | `/button`, `/toggle`, `/toggle-group` | `/button` (`mountButton`), `/toggle` (`mountToggle`), `/toggle-group` (`mountToggleGroup`) |
-| Overlays | `/dialog`, `/alert-dialog`, `/popover`, `/preview-card`, `/tooltip`, `/dropdown-menu` | `/dialog` (`mountDialog`), `/alert-dialog` (`mountAlertDialog`), `/popover` (`mountPopover`), `/preview-card` (`mountPreviewCard`), `/tooltip` (`mountTooltip`), `/dropdown-menu` (`mountDropdownMenu`) |
+| Overlays | `/dialog`, `/drawer`, `/alert-dialog`, `/popover`, `/preview-card`, `/tooltip`, `/dropdown-menu` | `/dialog` (`mountDialog`), `/drawer` (`mountDrawer`), `/alert-dialog` (`mountAlertDialog`), `/popover` (`mountPopover`), `/preview-card` (`mountPreviewCard`), `/tooltip` (`mountTooltip`), `/dropdown-menu` (`mountDropdownMenu`) |
 | Forms | `/checkbox`, `/radio-group`, `/slider`, `/select`, `/input`, `/textarea`, `/switch`, `/text-field` | `/checkbox` (`mountCheckbox`), `/radio-group` (`mountRadioGroup`), `/slider` (`mountSlider`), `/select` (`mountSelect`), `/input` (`mountInput`), `/textarea` (`mountTextarea`), `/switch` (`mountSwitch`), `/text-field` (`mountTextField`) |
-| Navigation | `/tabs` | `/tabs` (`mountTabs`) |
+| Navigation | `/tabs`, `/pagination` | `/tabs` (`mountTabs`), `/pagination` (`mountPagination`) |
 | Layout | `/accordion`, `/card`, `/panel`, `/separator`, `/scroll-area` | `/accordion` (`mountAccordion`), `/card` (`mountCard`), `/panel` (`mountPanel`), `/separator` (`mountSeparator`), `/scroll-area` (`mountScrollArea`) |
 | Display | `/avatar`, `/badge`, `/kbd` | `/avatar` (`mountAvatar`), `/badge` (`mountBadge`), `/kbd` (`mountKbd`) |
-| Feedback | `/progress`, `/alert`, `/spinner` | `/progress` (`mountProgress`), `/alert` (`mountAlert`), `/spinner` (`mountSpinner`) |
+| Feedback | `/progress`, `/alert`, `/spinner`, `/toast` | `/progress` (`mountProgress`), `/alert` (`mountAlert`), `/spinner` (`mountSpinner`), `/toast` (`mountToast`) |
 | Data | `/table` (`Table` + `DataTable`) | `/table` (`mountTable`, plus `enhanceTable`) |
 
 The displayed components render the same shared stylesheet classes (`.prism-badge`, `.prism-card__*`, `.prism-alert__*`, `.prism-spinner`, `.prism-kbd`, `.prism-separator`, `.prism-scroll-area*`) through their `mount*` functions; those classes exist only as the styling behind the components, not as a separate usage route.

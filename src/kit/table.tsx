@@ -52,7 +52,13 @@ export interface TableProps extends HTMLAttributes<HTMLDivElement> {
   dividers?: TableDividers;
   /** Draw skeleton rows and block interaction while the data loads. */
   loading?: boolean;
-  /** Shown in place of the body when there are no rows. */
+  /**
+   * Empty-state content rendered beneath the table when not loading.
+   * For compound `<Table>`, pass `empty` conditionally when your rows array is
+   * empty (for example `empty={rows.length === 0 ? 'No rows.' : undefined}`),
+   * because `<Table>` does not inspect its children. `DataTable` handles this
+   * automatically inside a spanning table cell.
+   */
   empty?: ReactNode;
   /** Caption rendered above the table as an accessible name. */
   caption?: ReactNode;
@@ -245,6 +251,11 @@ export const Table = Object.assign(
           <table {...restTableProps} className={cx('prism-table__table', tableClassName)}>
             {loading ? <TableSkeletonRows colCount={skeletonCols} /> : children}
           </table>
+          {!loading && empty != null && (
+            <div className="prism-table__empty-cell prism-table__empty" role="status">
+              {empty}
+            </div>
+          )}
         </div>
       </div>
     );

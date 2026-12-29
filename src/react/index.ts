@@ -6,6 +6,9 @@
  */
 export { Button, type ButtonProps, type ButtonSize, type ButtonVariant } from '../kit/button.js';
 export { Dialog, type DialogProps, type DialogTriggerProps, type DialogContentProps } from '../kit/dialog.js';
+export { Drawer, type DrawerProps, type DrawerTriggerProps, type DrawerContentProps, type DrawerCloseProps, type DrawerSide, type DrawerSize } from '../kit/drawer.js';
+export { Toast, ToastProvider, useToast, toast, type ToastProviderProps, type ToastOptions, type ToastRecord, type ToastVariant, type ToastPosition, type ToastContextValue, type ToastFn } from '../kit/toast.js';
+export { Pagination, type PaginationProps, type PaginationSize } from '../kit/pagination.js';
 export { Switch, type SwitchProps } from './switch.js';
 export { TextField, type TextFieldProps } from './field.js';
 export { ThemeProvider, useTheme, type ThemeContextValue, type ThemePreference, type ThemePreferenceInput } from './theme.js';
@@ -38,7 +41,7 @@ export { Toggle, type ToggleProps } from '../kit/toggle.js';
 export { ToggleGroup, type ToggleGroupProps, type ToggleGroupItemProps } from '../kit/toggle-group.js';
 export { Badge, type BadgeProps, type BadgeVariant } from '../kit/badge.js';
 export { Card, type CardProps } from '../kit/card.js';
-export { Panel, type PanelProps, type PanelVariant, type PanelSize } from '../kit/panel.js';
+export { Panel, type PanelProps, type PanelVariant, type PanelSize, type PanelBodyPadding, type PanelTitleProps } from '../kit/panel.js';
 export { Spinner, type SpinnerProps, type SpinnerSize } from '../kit/spinner.js';
 export { Alert, type AlertProps, type AlertVariant } from '../kit/alert.js';
 export { Kbd, type KbdProps } from '../kit/kbd.js';
