@@ -245,6 +245,11 @@ export const Table = Object.assign(
           <table {...restTableProps} className={cx('prism-table__table', tableClassName)}>
             {loading ? <TableSkeletonRows colCount={skeletonCols} /> : children}
           </table>
+          {!loading && empty != null && (
+            <div className="prism-table__empty-cell prism-table__empty" role="status">
+              {empty}
+            </div>
+          )}
         </div>
       </div>
     );

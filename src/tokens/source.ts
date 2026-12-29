@@ -411,6 +411,14 @@ export const primitives = {
     md: '0 4px 16px rgba(15, 20, 28, 0.12)',
     lg: '0 12px 40px rgba(0, 0, 0, 0.22)',
   },
+  // Stacking order: Drawer < Dialog < Float (Select/Popover/Tooltip/Menu) < Submenu < Toast.
+  z: {
+    drawer: '90',
+    dialog: '100',
+    float: '110',
+    sub: '120',
+    toast: '130',
+  },
 } as const;
 
 export type PrismTokens = Readonly<typeof primitives>;

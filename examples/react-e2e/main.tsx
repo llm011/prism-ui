@@ -21,9 +21,11 @@ import {
   Checkbox,
   DataTable,
   Dialog,
+  Drawer,
   DropdownMenu,
   Input,
   Kbd,
+  Pagination,
   Panel,
   Popover,
   PreviewCard,
@@ -40,6 +42,8 @@ import {
   Textarea,
   TextField,
   ThemeProvider,
+  ToastProvider,
+  toast,
   Toggle,
   ToggleGroup,
   Tooltip,
@@ -148,6 +152,10 @@ function App() {
   const [reachEvents, setReachEvents] = useState<string[]>([]);
   const [shortFeed, setShortFeed] = useState<number[]>([1, 2]);
   const [shortEvents, setShortEvents] = useState<string[]>([]);
+  const [pageNum, setPageNum] = useState(1);
+  const [cursorPage, setCursorPage] = useState(1);
+  const [panelOpen, setPanelOpen] = useState(false);
+  const [nestedFormat, setNestedFormat] = useState<string | null>('csv');
 
   const handleReach = (edge: 'top' | 'bottom') => (info: { scrollTop: number; threshold: number }) => {
     setReachEvents((events) => [...events, `${edge}:${Math.round(info.scrollTop)}`]);
@@ -806,6 +814,107 @@ function App() {
                 </div>
               </ScrollArea>
             </div>
+          </Case>
+
+          <Case id="v050" title="v0.5.0 Drawer / Toast / Pagination / Panel / Table empty" column>
+            <ToastProvider maxToasts={3} defaultDuration={0}>
+              <div className="row" style={{ flexWrap: 'wrap' }}>
+                <Drawer>
+                  <Drawer.Trigger className="prism-button" data-variant="primary">Open v050 drawer</Drawer.Trigger>
+                  <Drawer.Content
+                    side="right"
+                    size="md"
+                    title="Nested Overlay Drawer"
+                    description="Verify z-index and Escape stack."
+                    footer={<Drawer.Close className="prism-button">Close drawer</Drawer.Close>}
+                  >
+                    <p>Drawer body text for contrast check.</p>
+                    <Dialog>
+                      <Dialog.Trigger className="prism-button">Open nested dialog</Dialog.Trigger>
+                      <Dialog.Content title="Nested Dialog" description="Inside the drawer.">
+                        <div className="row">
+                          <Select.Root
+                            items={[
+                              { value: 'csv', label: 'CSV' },
+                              { value: 'json', label: 'JSON' },
+                            ]}
+                            value={nestedFormat}
+                            onValueChange={(value) => setNestedFormat(value == null ? null : String(value))}
+                          >
+                            <Select.Trigger aria-label="Nested select">
+                              <Select.Value placeholder="Choose format" />
+                            </Select.Trigger>
+                            <Select.Content>
+                              <Select.Item value="csv">CSV</Select.Item>
+                              <Select.Item value="json">JSON</Select.Item>
+                            </Select.Content>
+                          </Select.Root>
+                          <Tooltip.Root>
+                            <Tooltip.Trigger className="prism-button" data-size="sm">Nested tooltip</Tooltip.Trigger>
+                            <Tooltip.Content>Tooltip above dialog</Tooltip.Content>
+                          </Tooltip.Root>
+                        </div>
+                      </Dialog.Content>
+                    </Dialog>
+                  </Drawer.Content>
+                </Drawer>
+
+                <Button onClick={() => toast.info('Saved snapshot', { description: 'All changes synced.' })}>
+                  Toast info
+                </Button>
+                <Button variant="danger" onClick={() => toast.danger('Request failed', { action: <Button size="sm">Retry</Button> })}>
+                  Toast danger
+                </Button>
+              </div>
+
+              <div className="row" style={{ flexWrap: 'wrap', maxWidth: '100%' }}>
+                <Pagination
+                  aria-label="Numbered pagination"
+                  page={pageNum}
+                  total={200}
+                  pageSize={20}
+                  showSummary
+                  onPageChange={setPageNum}
+                />
+                <Pagination
+                  aria-label="Cursor pagination"
+                  hasPrev={cursorPage > 1}
+                  hasNext={cursorPage < 3}
+                  onPrev={() => setCursorPage((p) => Math.max(1, p - 1))}
+                  onNext={() => setCursorPage((p) => Math.min(3, p + 1))}
+                  summary={`Batch ${cursorPage}`}
+                />
+              </div>
+
+              <Panel
+                data-testid="v050-panel-flush"
+                flush
+                divider
+                stickyHeader
+                interactive
+                collapsible
+                open={panelOpen}
+                onOpenChange={setPanelOpen}
+                aria-label="Enhanced panel"
+                style={{ width: '100%', maxWidth: '100%' }}
+              >
+                <Panel.Header>
+                  <Panel.Title icon={<span>◆</span>}>Enhanced Panel</Panel.Title>
+                  <Panel.Description>Flush body with divider and collapsible trigger.</Panel.Description>
+                </Panel.Header>
+                <Panel.Body>
+                  <Table empty="No rows in this table yet.">
+                    <Table.Header>
+                      <Table.Row>
+                        <Table.Head>Symbol</Table.Head>
+                        <Table.Head align="right">Volume</Table.Head>
+                      </Table.Row>
+                    </Table.Header>
+                  </Table>
+                </Panel.Body>
+                <Panel.Footer>Panel footer</Panel.Footer>
+              </Panel>
+            </ToastProvider>
           </Case>
 
           <Case id="display" title="Display" column>

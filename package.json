@@ -1,6 +1,6 @@
 {
   "name": "@llm011/prism-ui",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Prism-themed Base UI components for React and prebundled browser ESM.",
   "type": "module",
   "license": "MIT",
@@ -49,6 +49,18 @@
       "types": "./dist/react/dialog.d.ts",
       "import": "./dist/react/dialog.js"
     },
+    "./react/drawer": {
+      "types": "./dist/react/drawer.d.ts",
+      "import": "./dist/react/drawer.js"
+    },
+    "./react/toast": {
+      "types": "./dist/react/toast.d.ts",
+      "import": "./dist/react/toast.js"
+    },
+    "./react/pagination": {
+      "types": "./dist/react/pagination.d.ts",
+      "import": "./dist/react/pagination.js"
+    },
     "./elements/button": {
       "types": "./dist/elements/button.d.ts",
       "import": "./dist/elements/button.js"
@@ -59,6 +71,9 @@
     },
     "./browser/button": "./dist/browser/button.js",
     "./browser/dialog": "./dist/browser/dialog.js",
+    "./browser/drawer": "./dist/browser/drawer.js",
+    "./browser/toast": "./dist/browser/toast.js",
+    "./browser/pagination": "./dist/browser/pagination.js",
     "./react/checkbox": {
       "types": "./dist/react/checkbox.d.ts",
       "import": "./dist/react/checkbox.js"

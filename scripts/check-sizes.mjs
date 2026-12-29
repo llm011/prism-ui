@@ -19,11 +19,11 @@ const browser = (part) => {
 };
 // Every browser mount entry: one per React component (see README / COVERAGE).
 const mounts = [
-  'button', 'dialog', 'select', 'tabs', 'popover', 'alert-dialog', 'preview-card',
+  'button', 'dialog', 'drawer', 'select', 'tabs', 'popover', 'alert-dialog', 'preview-card',
   'radio-group', 'slider', 'toggle', 'toggle-group',
   'accordion', 'alert', 'avatar', 'badge', 'card', 'checkbox', 'dropdown-menu',
-  'input', 'kbd', 'panel', 'progress', 'separator', 'scroll-area', 'spinner', 'switch', 'text-field',
-  'textarea', 'tooltip', 'table',
+  'input', 'kbd', 'pagination', 'panel', 'progress', 'separator', 'scroll-area', 'spinner', 'switch', 'text-field',
+  'textarea', 'toast', 'tooltip', 'table',
 ];
 const closures = Object.fromEntries(mounts.map((part) => [part, browser(part)]));
 const shared = [...closures.button].filter((f) => closures.dialog.has(f));
@@ -56,7 +56,7 @@ if (lazyGzip > 2560) {
 }
 console.log(`lazy loader: ${gzip(read('dist/browser/lazy.js'))} B gzip entry, ${lazyGzip} B closure (component-free)`);
 
-const reactExport = { button: 'Button', dialog: 'Dialog', select: 'Select', tabs: 'Tabs', popover: 'Popover', 'alert-dialog': 'AlertDialog', 'preview-card': 'PreviewCard', 'radio-group': 'RadioGroup', slider: 'Slider', toggle: 'Toggle', 'toggle-group': 'ToggleGroup', accordion: 'Accordion', alert: 'Alert', avatar: 'Avatar', badge: 'Badge', card: 'Card', panel: 'Panel', checkbox: 'Checkbox', 'dropdown-menu': 'DropdownMenu', input: 'Input', kbd: 'Kbd', progress: 'Progress', separator: 'Separator', 'scroll-area': 'ScrollArea', spinner: 'Spinner', switch: 'Switch', 'text-field': 'TextField', textarea: 'Textarea', tooltip: 'Tooltip' };
+const reactExport = { button: 'Button', dialog: 'Dialog', drawer: 'Drawer', select: 'Select', tabs: 'Tabs', popover: 'Popover', 'alert-dialog': 'AlertDialog', 'preview-card': 'PreviewCard', 'radio-group': 'RadioGroup', slider: 'Slider', toggle: 'Toggle', 'toggle-group': 'ToggleGroup', accordion: 'Accordion', alert: 'Alert', avatar: 'Avatar', badge: 'Badge', card: 'Card', pagination: 'Pagination', panel: 'Panel', checkbox: 'Checkbox', 'dropdown-menu': 'DropdownMenu', input: 'Input', kbd: 'Kbd', progress: 'Progress', separator: 'Separator', 'scroll-area': 'ScrollArea', spinner: 'Spinner', switch: 'Switch', 'text-field': 'TextField', textarea: 'Textarea', toast: 'Toast', tooltip: 'Tooltip' };
 for (const list of [['button'], ['dialog'], ['select'], ['tabs'], ['popover'], ['button', 'dialog']]) {
   const code = list.map((part) => `export { ${reactExport[part]} } from '@llm011/prism-ui/react/${part}';`).join('\n');
   const react = await build({ stdin: { contents: code, resolveDir: process.cwd() }, write: false,
