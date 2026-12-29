@@ -1,6 +1,6 @@
 import { createRoot, type Root } from 'react-dom/client';
 import { createRef, type CSSProperties, type ReactNode, type UIEvent } from 'react';
-import { ScrollArea } from '../kit/scroll-area.js';
+import { ScrollArea, type ScrollAreaReachEdgeHandler } from '../kit/scroll-area.js';
 
 /** A plain-text row rendered as a `<div>` (string content is escaped). */
 export interface BrowserScrollAreaItem {
@@ -55,6 +55,12 @@ export interface BrowserScrollAreaOptions {
   scrollbarVisibility?: 'always' | 'hover';
   /** Native scroll listener attached to the actual viewport. */
   onScroll?: (event: UIEvent<HTMLDivElement>) => void;
+  /** Fired once per top-edge entry; see ScrollArea's same prop. */
+  onReachTop?: ScrollAreaReachEdgeHandler;
+  /** Fired once per bottom-edge entry; see ScrollArea's same prop. */
+  onReachBottom?: ScrollAreaReachEdgeHandler;
+  /** Edge proximity threshold in pixels (default 0). */
+  reachThreshold?: number;
 }
 
 export interface BrowserScrollAreaHandle {
@@ -90,6 +96,9 @@ export function mountScrollArea(
       keepMounted={options.keepMounted}
       scrollbarVisibility={options.scrollbarVisibility}
       onScroll={options.onScroll}
+      onReachTop={options.onReachTop}
+      onReachBottom={options.onReachBottom}
+      reachThreshold={options.reachThreshold}
     >
       {options.children ?? options.content ?? (options.items
         ? (

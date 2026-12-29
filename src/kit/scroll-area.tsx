@@ -1,5 +1,194 @@
 import { ScrollArea as Primitive } from '@base-ui/react/scroll-area';
-import { forwardRef, type Ref, type UIEvent } from 'react';
+import {
+  forwardRef,
+  useCallback,
+  useEffect,
+  useRef,
+  type MutableRefObject,
+  type Ref,
+  type RefObject,
+  type UIEvent,
+} from 'react';
+
+/* -------------------------------------------------------------------------- */
+/* Reach-edge notifications                                                   */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * A top/bottom edge notification. The component only reports geometry; it
+ * never fetches or changes scroll position itself.
+ */
+export interface ScrollAreaReachEdgeInfo {
+  /** The edge that was entered. */
+  edge: 'top' | 'bottom';
+  /** Current `scrollTop` at notification time. */
+  scrollTop: number;
+  /** Distance from the edge in pixels (`scrollTop` for top, max-scroll minus `scrollTop` for bottom). */
+  distance: number;
+  /** The configured `reachThreshold` in pixels. */
+  threshold: number;
+}
+
+export type ScrollAreaReachEdgeHandler = (info: ScrollAreaReachEdgeInfo) => void;
+
+/**
+ * Sub-pixel tolerance so fractional smooth-scroll positions and browser
+ * rounding still count as being at the edge.
+ */
+const EDGE_EPSILON = 0.5;
+
+interface EdgeState {
+  /** Whether the top edge is currently considered entered (already notified). */
+  top: boolean;
+  /** Whether the bottom edge is currently considered entered (already notified). */
+  bottom: boolean;
+  /** Whether the initial geometry has been primed without notifications. */
+  primed: boolean;
+  /** Whether the content currently overflows; fit-state treats both edges as entered. */
+  overflowing: boolean;
+}
+
+function maxScrollTop(el: HTMLElement): number {
+  return Math.max(0, el.scrollHeight - el.clientHeight);
+}
+
+function useReachEdges(
+  viewportRef: RefObject<HTMLDivElement | null>,
+  threshold: number,
+  onReachTop: ScrollAreaReachEdgeHandler | undefined,
+  onReachBottom: ScrollAreaReachEdgeHandler | undefined,
+) {
+  const stateRef = useRef<EdgeState>({ top: false, bottom: false, primed: false, overflowing: false });
+  // Always invoke the latest callbacks/threshold without re-creating observers.
+  const configRef = useRef({ threshold, onReachTop, onReachBottom });
+  configRef.current = { threshold, onReachTop, onReachBottom };
+
+  const edgeDistances = (el: HTMLDivElement) => {
+    const max = maxScrollTop(el);
+    const scrollTop = el.scrollTop;
+    const limit = configRef.current.threshold;
+    const safeLimit = Number.isFinite(limit) && limit >= 0 ? limit : 0;
+    return {
+      max,
+      scrollTop,
+      limit: safeLimit,
+      atTop: max <= EDGE_EPSILON
+        ? true
+        : Math.max(0, scrollTop) <= safeLimit + EDGE_EPSILON,
+      atBottom: max <= EDGE_EPSILON
+        ? true
+        : Math.max(0, max - scrollTop) <= safeLimit + EDGE_EPSILON,
+      distanceTop: Math.max(0, scrollTop),
+      distanceBottom: Math.max(0, max - scrollTop),
+    };
+  };
+
+  // Geometry changes (resize, content append/prepend) silently rebase the
+  // entered flags to the current position. They must not emit reach events:
+  // a host appending rows is not a user edge entry, and the component never
+  // scrolls itself.
+  const syncGeometry = useCallback((el: HTMLDivElement) => {
+    const state = stateRef.current;
+    const { max, atTop, atBottom } = edgeDistances(el);
+    state.overflowing = max > EDGE_EPSILON;
+    state.top = atTop;
+    state.bottom = atBottom;
+    state.primed = true;
+  }, []);
+
+  // Scroll events are the only source of entry notifications.
+  const evaluateScroll = useCallback((el: HTMLDivElement) => {
+    const state = stateRef.current;
+    const {
+      max, scrollTop, limit, atTop, atBottom, distanceTop, distanceBottom,
+    } = edgeDistances(el);
+
+    // Content that does not overflow has no meaningful edges.
+    if (max <= EDGE_EPSILON) {
+      state.top = true;
+      state.bottom = true;
+      state.overflowing = false;
+      state.primed = true;
+      return;
+    }
+
+    // First evaluation (mount before observers/frame) only primes: mounting
+    // at an edge, including scrollTop=0, must not notify.
+    if (!state.primed) {
+      syncGeometry(el);
+      return;
+    }
+
+    // Transitioning from fitted content to overflow is a geometry change;
+    // rebase silently so the next real scroll entry fires.
+    if (!state.overflowing) {
+      syncGeometry(el);
+      return;
+    }
+
+    if (atTop && !state.top) {
+      state.top = true;
+      configRef.current.onReachTop?.({ edge: 'top', scrollTop, distance: distanceTop, threshold: limit });
+    } else if (!atTop) {
+      // Leaving the edge rearms it for the next entry.
+      state.top = false;
+    }
+
+    if (atBottom && !state.bottom) {
+      state.bottom = true;
+      configRef.current.onReachBottom?.({ edge: 'bottom', scrollTop, distance: distanceBottom, threshold: limit });
+    } else if (!atBottom) {
+      state.bottom = false;
+    }
+  }, [syncGeometry]);
+
+  // Geometry changes are silent syncs. ResizeObserver/Mutation callbacks are
+  // observation-only: the component never writes scroll position, so content
+  // growth can never cause a layout/scroll feedback loop. Every descendant is
+  // observed so nested list wrappers, images and lazy media still re-check;
+  // mutations re-observe newly inserted subtrees.
+  useEffect(() => {
+    const el = viewportRef.current;
+    if (!el) return;
+
+    let observer: ResizeObserver | undefined;
+    if (typeof ResizeObserver !== 'undefined') {
+      observer = new ResizeObserver(() => syncGeometry(el));
+      const observeTree = (root: Element) => {
+        observer?.observe(root);
+        root.querySelectorAll('*').forEach((node) => observer?.observe(node));
+      };
+      observeTree(el);
+    }
+
+    let mutations: MutationObserver | undefined;
+    if (typeof MutationObserver !== 'undefined') {
+      mutations = new MutationObserver((records) => {
+        for (const record of records) {
+          for (const node of Array.from(record.addedNodes)) {
+            if (node.nodeType === 1) {
+              const element = node as Element;
+              observer?.observe(element);
+              element.querySelectorAll('*').forEach((child) => observer?.observe(child));
+            }
+          }
+        }
+        syncGeometry(el);
+      });
+      mutations.observe(el, { childList: true, subtree: true });
+    }
+
+    // Prime silently after commit so mounting at an edge never notifies.
+    syncGeometry(el);
+
+    return () => {
+      observer?.disconnect();
+      mutations?.disconnect();
+    };
+  }, [syncGeometry, viewportRef]);
+
+  return evaluateScroll;
+}
 
 /* -------------------------------------------------------------------------- */
 /* Shared helpers                                                             */
@@ -71,6 +260,29 @@ export interface ScrollAreaProps
    * bookkeeping runs after this handler; no `preventDefault()` is required.
    */
   onScroll?: (event: UIEvent<HTMLDivElement>) => void;
+  /**
+   * Called once each time the viewport enters the top edge (within
+   * `reachThreshold`). Dwelling at the edge does not repeat the callback; it
+   * fires again after the viewport leaves the edge and re-enters it.
+   *
+   * This is a pure boundary notification — the component does not fetch,
+   * append content or trigger pull-to-refresh. Hosts own in-flight/has-more
+   * state and should guard against duplicate requests. No callback fires on
+   * mount, and none fires while content does not overflow.
+   */
+  onReachTop?: ScrollAreaReachEdgeHandler;
+  /**
+   * Called once each time the viewport enters the bottom edge (within
+   * `reachThreshold`). Same rearm semantics as `onReachTop`.
+   */
+  onReachBottom?: ScrollAreaReachEdgeHandler;
+  /**
+   * Distance in pixels from an edge at which it counts as reached. Defaults
+   * to `0` (exact edge, with sub-pixel rounding tolerance). Set a positive
+   * value (for example `80`) to prefetch before the last row is visible.
+   * Applies to both top and bottom.
+   */
+  reachThreshold?: number;
   /** Accessible name for the focusable scrollable region (the Viewport). */
   'aria-label'?: string;
   'aria-labelledby'?: string;
@@ -108,8 +320,11 @@ function ScrollAreaImpl(
   {
     className,
     children,
-    viewportRef,
+    viewportRef: userViewportRef,
     onScroll,
+    onReachTop,
+    onReachBottom,
+    reachThreshold = 0,
     'aria-label': ariaLabel,
     'aria-labelledby': ariaLabelledBy,
     'aria-describedby': ariaDescribedBy,
@@ -121,19 +336,46 @@ function ScrollAreaImpl(
   }: ScrollAreaProps,
   ref: Ref<HTMLDivElement>,
 ) {
+  const innerViewportRef = useRef<HTMLDivElement | null>(null);
+  // Merge the internal ref with the host ref (callback refs and createRef).
+  const mergedViewportRef = useCallback((node: HTMLDivElement | null) => {
+    innerViewportRef.current = node;
+    if (typeof userViewportRef === 'function') userViewportRef(node);
+    else if (userViewportRef) {
+      (userViewportRef as MutableRefObject<HTMLDivElement | null>).current = node;
+    }
+  }, [userViewportRef]);
+
+  const evaluateEdges = useReachEdges(
+    innerViewportRef as RefObject<HTMLDivElement | null>,
+    reachThreshold,
+    onReachTop,
+    onReachBottom,
+  );
+
+  const handleScroll = useCallback((event: UIEvent<HTMLDivElement>) => {
+    onScroll?.(event);
+    evaluateEdges(event.currentTarget);
+  }, [onScroll, evaluateEdges]);
+
   return (
     <Primitive.Root
       ref={ref}
       {...rootProps}
       className={mergeClassName(
-        cx('prism-scroll-area', `prism-scroll-area--bars-${scrollbarVisibility}`),
+        cx(
+          'prism-scroll-area',
+          `prism-scroll-area--bars-${scrollbarVisibility}`,
+          !verticalScrollbar && 'prism-scroll-area--y-off',
+          !horizontalScrollbar && 'prism-scroll-area--x-off',
+        ),
         className,
       )}
     >
       <Primitive.Viewport
-        ref={viewportRef}
+        ref={mergedViewportRef}
         className="prism-scroll-area__viewport"
-        onScroll={onScroll}
+        onScroll={handleScroll}
         aria-label={ariaLabel}
         aria-labelledby={ariaLabelledBy}
         aria-describedby={ariaDescribedBy}
@@ -159,6 +401,9 @@ export const ScrollArea = Object.assign(
     Content: Primitive.Content,
   },
 );
+
+export type ScrollAreaReachTopHandler = ScrollAreaReachEdgeHandler;
+export type ScrollAreaReachBottomHandler = ScrollAreaReachEdgeHandler;
 
 export type ScrollAreaRootProps = Primitive.Root.Props;
 export type ScrollAreaViewportProps = Primitive.Viewport.Props;

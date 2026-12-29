@@ -491,6 +491,13 @@ function ScrollAreaDemo() {
   const viewportRef = useRef<HTMLDivElement | null>(null);
   const [scrollY, setScrollY] = useState(0);
   const [geometry, setGeometry] = useState('');
+  const [feed, setFeed] = useState<Array<{ id: number; label: string }>>(
+    () => Array.from({ length: 12 }, (_, index) => ({ id: index, label: `Feed row ${index + 1}` })),
+  );
+  const [reachLog, setReachLog] = useState<string[]>([]);
+  const nextId = useRef(12);
+  const reachRef = useRef<{ top: boolean; bottom: boolean }>({ top: false, bottom: false });
+
   useEffect(() => {
     const update = () => {
       const el = viewportRef.current;
@@ -501,13 +508,32 @@ function ScrollAreaDemo() {
     if (viewportRef.current) observer.observe(viewportRef.current);
     return () => observer.disconnect();
   }, []);
+
+  const appendRows = (count: number, prepend = false) => {
+    setFeed((current) => {
+      const added = Array.from({ length: count }, () => {
+        const id = nextId.current++;
+        return { id, label: `${prepend ? 'Prepended' : 'Appended'} row ${id + 1}` };
+      });
+      return prepend ? [...added, ...current] : [...current, ...added];
+    });
+  };
+
+  const recordReach = (edge: 'top' | 'bottom') => {
+    // Synthetic async host: host owns the in-flight/has-more guard.
+    if (reachRef.current[edge]) return;
+    reachRef.current[edge] = true;
+    setReachLog((log) => [...log, `${edge} · ${new Date().toISOString().slice(11, 19)}`]);
+    window.setTimeout(() => { reachRef.current[edge] = false; }, 600);
+  };
+
   return (
     <Demo
       id="scroll-area"
       name="Scroll Area"
-      meta="<ScrollArea viewportRef onScroll>"
+      meta="<ScrollArea onReachTop onReachBottom reachThreshold>"
       column
-      note="The viewport is keyboard-focusable while scrollable; the custom bar appears only with overflow. The ref drives scrollTo and geometry reads."
+      note="Boundary callbacks fire once per edge entry and rearm after leaving; the component never fetches or scrolls for you. Append/prepend buttons simulate host data updates."
     >
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', alignItems: 'flex-start', width: '100%' }}>
         <ScrollArea
@@ -515,7 +541,10 @@ function ScrollAreaDemo() {
           aria-label="Recent activity"
           className="scroll-demo"
           style={{ blockSize: 220, inlineSize: 'min(100%, 26rem)' }}
+          reachThreshold={48}
           onScroll={(event) => setScrollY(Math.round(event.currentTarget.scrollTop))}
+          onReachTop={() => recordReach('top')}
+          onReachBottom={() => recordReach('bottom')}
         >
           <ul className="scroll-demo__list">
             {scrollRows.map((row) => <li key={row}>{row}</li>)}
@@ -531,6 +560,35 @@ function ScrollAreaDemo() {
           <p className="demo__status">scrollTop: {scrollY}px</p>
           <p className="demo__status">{geometry}</p>
         </div>
+      </div>
+
+      <div className="scroll-demo__feed">
+        <div className="scroll-demo__feed-head">
+          <strong>Reach feed</strong>
+          <span className="demo__status">{feed.length} rows</span>
+        </div>
+        <ScrollArea
+          aria-label="Reach feed"
+          className="scroll-demo scroll-demo--feed"
+          style={{ blockSize: 160, inlineSize: '100%', maxWidth: '34rem' }}
+          reachThreshold={60}
+          onReachTop={() => recordReach('top')}
+          onReachBottom={() => recordReach('bottom')}
+        >
+          <ul className="scroll-demo__list">
+            {feed.map((row) => <li key={row.id}>{row.label}</li>)}
+          </ul>
+        </ScrollArea>
+        <div className="scroll-demo__actions">
+          <Button size="sm" onClick={() => appendRows(3)}>Append 3 rows</Button>
+          <Button size="sm" onClick={() => appendRows(3, true)}>Prepend 3 rows</Button>
+          <Button size="sm" onClick={() => setReachLog([])}>Clear log</Button>
+        </div>
+        <ol className="scroll-demo__log" aria-live="polite">
+          {reachLog.length === 0
+            ? <li className="demo__status">No edge events yet.</li>
+            : reachLog.map((entry, index) => <li key={`${entry}-${index}`}>{entry}</li>)}
+        </ol>
       </div>
     </Demo>
   );

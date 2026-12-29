@@ -220,3 +220,181 @@ describe('mountScrollArea', () => {
     expect(onScroll).toHaveBeenCalledOnce();
   });
 });
+
+describe('reach edge callbacks', () => {
+  let scrollTopValue = 0;
+  const descriptors: Record<string, PropertyDescriptor | undefined> = {};
+
+  const defineMetric = (prop: string, value: number | (() => number), withSetter = false) => {
+    if (!(prop in descriptors)) descriptors[prop] = Object.getOwnPropertyDescriptor(HTMLElement.prototype, prop);
+    Object.defineProperty(HTMLElement.prototype, prop, {
+      configurable: true,
+      get: typeof value === 'function' ? value : () => value,
+      ...(withSetter ? { set(v: number) { scrollTopValue = v; } } : {}),
+    });
+  };
+
+  beforeEach(() => {
+    scrollTopValue = 0;
+    defineMetric('scrollTop', () => scrollTopValue, true);
+    defineMetric('clientHeight', 120);
+    defineMetric('scrollHeight', 600);
+  });
+
+  afterEach(() => {
+    for (const [prop, descriptor] of Object.entries(descriptors)) {
+      if (descriptor) Object.defineProperty(HTMLElement.prototype, prop, descriptor);
+      else delete (HTMLElement.prototype as unknown as Record<string, unknown>)[prop];
+    }
+    for (const key of Object.keys(descriptors)) delete descriptors[key];
+    vi.restoreAllMocks();
+  });
+
+  async function mountArea(props: Record<string, unknown> = {}) {
+    const onReachTop = vi.fn();
+    const onReachBottom = vi.fn();
+    const utils = render(
+      <ScrollArea
+        aria-label="Reach"
+        onReachTop={onReachTop}
+        onReachBottom={onReachBottom}
+        {...props}
+      >
+        <div style={{ height: 1000 }}>Long</div>
+      </ScrollArea>,
+    );
+    const viewport = await waitFor(() => screen.getByLabelText('Reach'));
+    // Flush the mount prime frame.
+    await act(async () => { await new Promise((r) => setTimeout(r, 0)); });
+    return { ...utils, viewport, onReachTop, onReachBottom };
+  }
+
+  function scrollTo(viewport: HTMLElement, top: number) {
+    scrollTopValue = top;
+    fireEvent.scroll(viewport);
+  }
+
+  it('does not fire on mount even when at top', async () => {
+    const { onReachTop, onReachBottom } = await mountArea();
+    expect(onReachTop).not.toHaveBeenCalled();
+    expect(onReachBottom).not.toHaveBeenCalled();
+  });
+
+  it('fires bottom once on entry, dwells without repeat, and rearms after leaving', async () => {
+    const { viewport, onReachBottom } = await mountArea();
+    // maxScroll = 480; exact bottom.
+    scrollTo(viewport, 480);
+    expect(onReachBottom).toHaveBeenCalledTimes(1);
+    expect(onReachBottom.mock.calls[0]?.[0]).toMatchObject({ edge: 'bottom', scrollTop: 480 });
+
+    // Dwell: more scroll events while staying at the edge do not repeat.
+    scrollTo(viewport, 480);
+    scrollTo(viewport, 480);
+    expect(onReachBottom).toHaveBeenCalledTimes(1);
+
+    // Leave the edge, then re-enter.
+    scrollTo(viewport, 300);
+    scrollTo(viewport, 480);
+    expect(onReachBottom).toHaveBeenCalledTimes(2);
+  });
+
+  it('fires top when returning from scrolled position and rearms', async () => {
+    const { viewport, onReachTop } = await mountArea();
+    scrollTo(viewport, 480);
+    expect(onReachTop).not.toHaveBeenCalled();
+    scrollTo(viewport, 0);
+    expect(onReachTop).toHaveBeenCalledTimes(1);
+    expect(onReachTop.mock.calls[0]?.[0].edge).toBe('top');
+
+    scrollTo(viewport, 200);
+    scrollTo(viewport, 0);
+    expect(onReachTop).toHaveBeenCalledTimes(2);
+  });
+
+  it('honours reachThreshold for prefetch distance', async () => {
+    const { viewport, onReachBottom } = await mountArea({ reachThreshold: 80 });
+    // max 480; bottom edge within 80 => scrollTop >= 400.
+    scrollTo(viewport, 399);
+    expect(onReachBottom).not.toHaveBeenCalled();
+    scrollTo(viewport, 400);
+    expect(onReachBottom).toHaveBeenCalledTimes(1);
+    expect(onReachBottom.mock.calls[0]?.[0]).toMatchObject({ threshold: 80, distance: 80 });
+  });
+
+  it('does not fire when content does not overflow, then fires after resize/append', async () => {
+    // Non-overflowing content (scrollHeight = clientHeight via the stub: 120).
+    defineMetric('scrollHeight', 120);
+    const { onReachBottom } = await mountArea();
+    // Give ResizeObserver/MutationObserver a chance; jsdom may lack RO.
+    await act(async () => { await new Promise((r) => setTimeout(r, 0)); });
+    expect(onReachBottom).not.toHaveBeenCalled();
+
+    // Content grows: scrollHeight becomes larger and a mutation/resize sync
+    // rebases geometry silently before the user scrolls.
+    defineMetric('scrollHeight', 600);
+    const viewport = screen.getByLabelText('Reach');
+    await act(async () => {
+      viewport.append(document.createElement('p'));
+      await new Promise((r) => setTimeout(r, 10));
+    });
+    scrollTo(viewport, 480);
+    expect(onReachBottom).toHaveBeenCalledTimes(1);
+  });
+
+  it('fires onReachBottom when content is appended after the initial fit (mutation)', async () => {
+    defineMetric('scrollHeight', 120);
+    const { onReachBottom } = await mountArea();
+    expect(onReachBottom).not.toHaveBeenCalled();
+
+    defineMetric('scrollHeight', 600);
+    // MutationObserver callback triggers evaluate; jsdom MutationObserver is async.
+    await act(async () => {
+      const host = screen.getByLabelText('Reach');
+      host.append(document.createElement('p'));
+      await new Promise((r) => setTimeout(r, 10));
+    });
+    // Geometry now overflows but position 0 is not bottom; scroll to bottom.
+    const viewport = screen.getByLabelText('Reach');
+    scrollTo(viewport, 480);
+    expect(onReachBottom).toHaveBeenCalledTimes(1);
+  });
+
+  it('works with fractional scroll positions via epsilon', async () => {
+    const { viewport, onReachBottom } = await mountArea();
+    scrollTo(viewport, 479.6);
+    expect(onReachBottom).toHaveBeenCalledTimes(1);
+  });
+
+  it('can be omitted without errors', async () => {
+    render(
+      <ScrollArea aria-label="No callbacks">
+        <div style={{ height: 1000 }}>Long</div>
+      </ScrollArea>,
+    );
+    const viewport = await screen.findByLabelText('No callbacks');
+    scrollTo(viewport, 480);
+    expect(viewport).toBeInTheDocument();
+  });
+
+  it('passes callbacks through mountScrollArea', async () => {
+    const host = document.createElement('div');
+    document.body.append(host);
+    const onReachBottom = vi.fn();
+    let handle: ReturnType<typeof mountScrollArea> | undefined;
+    await act(async () => {
+      handle = mountScrollArea(host, {
+        label: 'Browser reach',
+        items: ['a', 'b', 'c'],
+        reachThreshold: 10,
+        onReachBottom,
+      });
+      await new Promise((r) => setTimeout(r, 0));
+    });
+    const viewport = host.querySelector('.prism-scroll-area__viewport') as HTMLElement;
+    scrollTopValue = 480;
+    fireEvent.scroll(viewport);
+    expect(onReachBottom).toHaveBeenCalledTimes(1);
+    handle?.();
+    host.remove();
+  });
+});

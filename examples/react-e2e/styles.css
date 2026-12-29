@@ -35,3 +35,21 @@ body { margin: 0; }
   color: var(--prism-text-2);
   white-space: nowrap;
 }
+
+/* Synthetic Dashboard-style shell: border + inline padding around the
+   ScrollArea. The area bleeds to the shell's inner border edge so the bar
+   hugs it; content keeps its own padding inside the viewport. */
+.scroll-shell {
+  border: 1px solid var(--prism-border-2);
+  border-radius: var(--prism-radius-md);
+  background: var(--prism-surface-1);
+  padding: 12px;
+  --prism-scroll-area-bleed: 12px;
+}
+.scroll-shell__area {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+/* End-only bleed is driven by the inherited --prism-scroll-area-bleed
+   variable; this class only keeps the fixture self-documenting. */

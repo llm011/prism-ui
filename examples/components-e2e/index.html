@@ -14,6 +14,9 @@
     .e2e-scroll-item { padding: 6px 12px; font-size: .8125rem; border-block-end: 1px solid var(--prism-border-1); }
     .e2e-scroll-x { display: flex; gap: 8px; padding: 8px 12px; width: max-content; }
     .e2e-scroll-x > div { flex: none; padding: 6px 10px; border: 1px solid var(--prism-border-1); border-radius: var(--prism-radius-sm); font-size: .8125rem; white-space: nowrap; }
+    .e2e-shell { border: 1px solid var(--prism-border-2); border-radius: var(--prism-radius-md); background: var(--prism-surface-1); padding: 12px; --prism-scroll-area-bleed: 12px; }
+    .e2e-shell__area { inline-size: auto; }
+    .e2e-shell .e2e-scroll-item { padding-inline: 12px; }
   </style>
 </head>
 <body>
@@ -100,6 +103,18 @@
       <p><button id="scroll-area-top" type="button">Scroll top</button> <button id="scroll-area-bottom" type="button">Scroll bottom</button></p>
       <output id="scroll-area-out"></output>
       <div id="scroll-area-x"></div>
+      <div id="scroll-reach"></div>
+      <p>
+        <button id="reach-append" type="button">Append 3</button>
+        <button id="reach-prepend" type="button">Prepend 3</button>
+        <button id="reach-grow" type="button">Grow short list</button>
+      </p>
+      <output id="reach-out" data-testid="reach-events">(no events yet)</output>
+      <div id="scroll-short"></div>
+      <output id="reach-short-out">(no events yet)</output>
+      <div class="e2e-shell">
+        <div id="scroll-shell"></div>
+      </div>
     </section>
     <section data-case="table"><h2>Table</h2>
       <div id="table"></div><output id="table-out"></output>
@@ -463,6 +478,74 @@
     style: { blockSize: '96px', inlineSize: 'min(100%, 26rem)' },
     items: Array.from({ length: 10 }, (_, i) => `Column ${i + 1} · wide fixture`),
     listClassName: 'e2e-scroll-x',
+  });
+
+  // --- Reach-edge parity ------------------------------------------------------
+  const reachEvents = [];
+  const reachOut = document.getElementById('reach-out');
+  const reachHandle = mountScrollArea(document.getElementById('scroll-reach'), {
+    label: 'Reach feed',
+    style: { blockSize: '150px', inlineSize: 'min(100%, 26rem)' },
+    items: Array.from({ length: 14 }, (_, i) => `Feed row ${i + 1}`),
+    itemClassName: 'e2e-scroll-item',
+    reachThreshold: 48,
+    onReachTop: (info) => { reachEvents.push(`top:${Math.round(info.scrollTop)}`); renderReach(); },
+    onReachBottom: (info) => { reachEvents.push(`bottom:${Math.round(info.scrollTop)}`); renderReach(); },
+  });
+  const renderReach = () => { reachOut.textContent = reachEvents.length ? reachEvents.join(' → ') : '(no events yet)'; };
+  const feedList = () => reachHandle.viewport?.firstElementChild ?? null;
+  let reachNext = 14;
+  document.getElementById('reach-append').addEventListener('click', () => {
+    const list = feedList();
+    if (!list) return;
+    for (let i = 0; i < 3; i += 1) {
+      reachNext += 1;
+      const row = document.createElement('div');
+      row.className = 'e2e-scroll-item';
+      row.textContent = `Appended ${reachNext}`;
+      list.append(row);
+    }
+  });
+  document.getElementById('reach-prepend').addEventListener('click', () => {
+    const list = feedList();
+    if (!list) return;
+    for (let i = 0; i < 3; i += 1) {
+      reachNext += 1;
+      const row = document.createElement('div');
+      row.className = 'e2e-scroll-item';
+      row.textContent = `Prepended ${reachNext}`;
+      list.prepend(row);
+    }
+  });
+
+  const shortEvents = [];
+  const shortOut = document.getElementById('reach-short-out');
+  const renderShort = () => { shortOut.textContent = shortEvents.length ? shortEvents.join(' → ') : '(no events yet)'; };
+  mountScrollArea(document.getElementById('scroll-shell'), {
+    label: 'Padded shell scroll',
+    className: 'e2e-shell__area',
+    style: { blockSize: '180px' },
+    items: Array.from({ length: 18 }, (_, i) => `Shell row ${i + 1}`),
+    itemClassName: 'e2e-scroll-item',
+  });
+
+  const shortHandle = mountScrollArea(document.getElementById('scroll-short'), {
+    label: 'Short list',
+    style: { blockSize: '120px', inlineSize: 'min(100%, 26rem)' },
+    items: ['Short row 1', 'Short row 2'],
+    itemClassName: 'e2e-scroll-item',
+    onReachTop: () => { shortEvents.push('short-top'); renderShort(); },
+    onReachBottom: () => { shortEvents.push('short-bottom'); renderShort(); },
+  });
+  document.getElementById('reach-grow').addEventListener('click', () => {
+    const list = shortHandle.viewport?.firstElementChild;
+    if (!list) return;
+    for (let i = 0; i < 12; i += 1) {
+      const row = document.createElement('div');
+      row.className = 'e2e-scroll-item';
+      row.textContent = `Grown row ${list.children.length + 1}`;
+      list.append(row);
+    }
   });
 
   // --- Table ------------------------------------------------------------------

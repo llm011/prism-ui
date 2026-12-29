@@ -1085,6 +1085,18 @@
   min-inline-size: 0;
   min-block-size: 0;
   overflow: hidden;
+  /*
+   * Shell bleed (inline-end only): when a padded shell (for example a Prism
+   * Panel body) owns the inline padding, set `--prism-scroll-area-bleed` to
+   * that padding on the shell — it inherits to the area. A negative
+   * inline-end margin extends the root to the shell's padding-box edge
+   * (inner edge of its border) while the start edge stays in the content
+   * box, matching how Dashboard panel lists already align to the card's
+   * inline padding. The bar then hugs the logical inline-end (right in LTR,
+   * left in RTL). Default 0 leaves zero-padding/standalone shells unchanged.
+   * The viewport end padding below compensates content for bleed + track.
+   */
+  margin-inline-end: calc(-1 * var(--prism-scroll-area-bleed, 0px));
 }
 
 .prism-scroll-area__viewport {
@@ -1096,6 +1108,32 @@
   overscroll-behavior: contain;
   outline: none;
 }
+
+/*
+ * Reserve the bar's own track so it never covers clickable content. The bar
+ * itself is absolutely positioned against the root's inline-end edge (logical
+ * end in RTL); this padding is an in-flow content safe area, not a gutter
+ * outside the bar. It only applies while the corresponding axis overflows,
+ * and the thumb's 1px visual padding is not part of this geometry.
+ */
+.prism-scroll-area[data-has-overflow-y='']:not(.prism-scroll-area--y-off) > .prism-scroll-area__viewport {
+  /* Shell padding (bleed) + bar track: content keeps its distance from the
+     shell border and never slides under the thumb. */
+  padding-inline-end: calc(var(--prism-scroll-area-bleed, 0px) + var(--prism-scroll-area-bar-size, 10px));
+}
+.prism-scroll-area[data-has-overflow-x='']:not(.prism-scroll-area--x-off) > .prism-scroll-area__viewport {
+  padding-block-end: var(--prism-scroll-area-bar-size, 10px);
+}
+
+/*
+ * Bleed into a padded shell (for example a Prism Panel body that keeps its own
+ * inline padding): set `--prism-scroll-area-bleed` to that padding on the shell
+ * (it inherits to the area). The root's negative inline margins then extend it
+ * to the shell's padding-box edge — the inner edge of its border — while the
+ * viewport keeps content clear of the bar via its own end padding. The bar is
+ * always positioned at the root's logical inline-end (RTL-safe); this only
+ * changes geometry, never the bar's inset.
+ */
 
 .prism-scroll-area__viewport:focus-visible {
   outline: 2px solid var(--prism-focus-ring);

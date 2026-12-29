@@ -143,6 +143,26 @@ function App() {
   // ScrollArea
   const scrollViewportRef = useRef<HTMLDivElement | null>(null);
   const [scrollPosition, setScrollPosition] = useState(0);
+  const [reachFeed, setReachFeed] = useState<number[]>(() => Array.from({ length: 14 }, (_, i) => i + 1));
+  const reachFeedId = useRef(14);
+  const [reachEvents, setReachEvents] = useState<string[]>([]);
+  const [shortFeed, setShortFeed] = useState<number[]>([1, 2]);
+  const [shortEvents, setShortEvents] = useState<string[]>([]);
+
+  const handleReach = (edge: 'top' | 'bottom') => (info: { scrollTop: number; threshold: number }) => {
+    setReachEvents((events) => [...events, `${edge}:${Math.round(info.scrollTop)}`]);
+    record(`scroll-reach:${edge}`);
+  };
+
+  const appendFeedRows = (prepend: boolean) => {
+    setReachFeed((current) => {
+      const added = Array.from({ length: 3 }, () => {
+        reachFeedId.current += 1;
+        return reachFeedId.current;
+      });
+      return prepend ? [...added, ...current] : [...current, ...added];
+    });
+  };
 
   return (
     <div data-testid="app">
@@ -627,6 +647,91 @@ function App() {
                   </ScrollArea>
                 </div>
               </ScrollArea>
+            </div>
+
+            <div data-testid="scroll-reach">
+              <p className="status">Reach feed (append/prepend, threshold 48):</p>
+              <ScrollArea
+                aria-label="Reach feed"
+                className="scroll-case"
+                style={{ blockSize: 150, inlineSize: '100%', maxWidth: '30rem' }}
+                reachThreshold={48}
+                onReachTop={handleReach('top')}
+                onReachBottom={handleReach('bottom')}
+              >
+                <ul className="scroll-case__list">
+                  {reachFeed.map((id) => <li key={id}>Feed row {id}</li>)}
+                </ul>
+              </ScrollArea>
+              <div className="row">
+                <Button size="sm" onClick={() => appendFeedRows(false)}>Append 3</Button>
+                <Button size="sm" onClick={() => appendFeedRows(true)}>Prepend 3</Button>
+              </div>
+              <p className="status" data-testid="reach-events">
+                {reachEvents.length ? reachEvents.join(' → ') : '(no events yet)'}
+              </p>
+            </div>
+
+            <div data-testid="scroll-nested-reach">
+              <p className="status">Nested reach (inner scrolls independently):</p>
+              <ScrollArea
+                aria-label="Nested outer reach"
+                className="scroll-case"
+                style={{ blockSize: 200, inlineSize: '100%', maxWidth: '30rem' }}
+                onReachTop={handleReach('top')}
+                onReachBottom={handleReach('bottom')}
+              >
+                <div style={{ padding: 8 }}>
+                  <p className="status">Outer intro</p>
+                  <ScrollArea
+                    aria-label="Nested inner reach"
+                    className="scroll-case scroll-nested__inner"
+                    style={{ blockSize: 72, inlineSize: '100%' }}
+                    onReachTop={() => record('scroll-reach:nested-top')}
+                    onReachBottom={() => record('scroll-reach:nested-bottom')}
+                  >
+                    <ul className="scroll-case__list">
+                      {Array.from({ length: 12 }, (_, index) => <li key={index}>Nested row {index + 1}</li>)}
+                    </ul>
+                  </ScrollArea>
+                  <p className="status">Outer tail</p>
+                </div>
+              </ScrollArea>
+            </div>
+
+            <div data-testid="scroll-padded-shell" className="scroll-shell">
+              <p className="status">Padded shell (12px padding + 1px border); bar hugs the inner right edge:</p>
+              <ScrollArea
+                aria-label="Padded shell scroll"
+                className="scroll-shell__area scroll-shell__bleed"
+                style={{ blockSize: 180 }}
+                reachThreshold={0}
+                onReachBottom={() => record('scroll-reach:padded-bottom')}
+              >
+                <ul className="scroll-case__list">
+                  {Array.from({ length: 18 }, (_, index) => <li key={index}>Shell row {index + 1}</li>)}
+                </ul>
+              </ScrollArea>
+            </div>
+
+            <div data-testid="scroll-short">
+              <p className="status">Short list (does not overflow; no edge events):</p>
+              <ScrollArea
+                aria-label="Short list"
+                className="scroll-case"
+                style={{ blockSize: 120, inlineSize: '100%', maxWidth: '30rem' }}
+                reachThreshold={0}
+                onReachTop={() => setShortEvents((events) => [...events, 'short-top'])}
+                onReachBottom={() => setShortEvents((events) => [...events, 'short-bottom'])}
+              >
+                <ul className="scroll-case__list">
+                  {shortFeed.map((id) => <li key={id}>Short row {id}</li>)}
+                </ul>
+              </ScrollArea>
+              <Button size="sm" onClick={() => setShortFeed((rows) => [...rows, ...Array.from({ length: 10 }, (_, i) => rows.length + i + 1)])}>
+                Grow list
+              </Button>
+              <p className="status" data-testid="short-events">{shortEvents.length ? shortEvents.join(' → ') : '(no events yet)'}</p>
             </div>
 
             <ScrollArea

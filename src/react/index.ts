@@ -53,5 +53,9 @@ export {
   type ScrollAreaThumbProps,
   type ScrollAreaCornerProps,
   type ScrollAreaContentProps,
+  type ScrollAreaReachEdgeInfo,
+  type ScrollAreaReachEdgeHandler,
+  type ScrollAreaReachTopHandler,
+  type ScrollAreaReachBottomHandler,
 } from '../kit/scroll-area.js';
 export { Table, DataTable, type TableProps, type TableSize, type TableAlign, type TableDividers, type TableSortDirection, type TableSortState, type TableRowProps, type TableHeadProps, type TableCellProps, type DataTableColumn, type DataTableProps, type DataTableSelection } from '../kit/table.js';
