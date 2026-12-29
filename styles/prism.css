@@ -1311,6 +1311,20 @@
 @media (prefers-reduced-motion: reduce) {
   .prism-panel__chevron { transition: none; }
 }
+@media (prefers-reduced-transparency: reduce) {
+  .prism-panel[data-sticky-header] > .prism-panel__header {
+    background: var(--prism-surface-1);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+@media (prefers-contrast: more) {
+  .prism-panel[data-sticky-header] > .prism-panel__header {
+    background: var(--prism-surface-1);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
 
 /* -------------------------------------------------------------------------- */
 /* Toast                                                                      */
@@ -1894,6 +1908,11 @@
   font-size: var(--prism-type-size-sm);
   padding: 1.5rem .75rem;
   text-align: center;
+}
+.prism-table__empty {
+  background: var(--prism-surface-1);
+  border-top: 1px solid var(--prism-border-1);
+  width: 100%;
 }
 .prism-table[data-size='compact'] .prism-table__empty-cell { padding: 1rem .5rem; }
 

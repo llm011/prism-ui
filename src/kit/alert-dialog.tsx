@@ -43,7 +43,7 @@ function Content({ title, description, children, footer, tone = 'default', conta
   const theme = useOptionalTheme();
   return (
     <Primitive.Portal container={container}>
-      <Primitive.Backdrop className="prism-dialog-backdrop" data-prism-theme={theme?.resolved} />
+      <Primitive.Backdrop forceRender className="prism-dialog-backdrop" data-prism-theme={theme?.resolved} />
       <Primitive.Popup data-prism-theme={theme?.resolved}
         className="prism-dialog-popup prism-root prism-dialog__panel prism-edge prism-alert-dialog"
         data-tone={tone}>

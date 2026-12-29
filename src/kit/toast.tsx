@@ -41,6 +41,8 @@ export interface ToastRecord extends ToastOptions {
   variant: ToastVariant;
   duration: number;
   createdAt: number;
+  /** Monotonic sequence incremented on every enqueue/update so same-ms replacements reset timers. */
+  seq: number;
 }
 
 export interface ToastContextValue {
@@ -81,25 +83,27 @@ const DEFAULT_DURATION = 4000;
 const DEFAULT_MAX_TOASTS = 5;
 
 let nextToastId = 1;
-const generateId = () => `prism-toast-${nextToastId++}`;
 
 const normalizeOptions = (input: ToastOptions | ReactNode, defaultDuration: number): ToastRecord => {
+  const seq = nextToastId++;
   if (input && typeof input === 'object' && ('title' in input || 'description' in input || 'variant' in input || 'duration' in input || 'action' in input || 'id' in input || 'closeLabel' in input)) {
     const opts = input as ToastOptions;
     return {
       ...opts,
-      id: opts.id ?? generateId(),
+      id: opts.id ?? `prism-toast-${seq}`,
       variant: opts.variant ?? 'default',
       duration: opts.duration ?? defaultDuration,
       createdAt: Date.now(),
+      seq,
     };
   }
   return {
-    id: generateId(),
+    id: `prism-toast-${seq}`,
     title: input as ReactNode,
     variant: 'default',
     duration: defaultDuration,
     createdAt: Date.now(),
+    seq,
   };
 };
 
@@ -154,7 +158,9 @@ interface ToastItemProps {
 }
 
 function ToastItem({ record, onDismiss }: ToastItemProps) {
-  const [paused, setPaused] = useState(false);
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const paused = hovered || focused;
   const remainingRef = useRef(record.duration);
   const startedAtRef = useRef<number | null>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -162,7 +168,7 @@ function ToastItem({ record, onDismiss }: ToastItemProps) {
 
   useEffect(() => {
     remainingRef.current = record.duration;
-  }, [record.duration, record.createdAt]);
+  }, [record.duration, record.seq]);
 
   useEffect(() => {
     if (!hasAutoDismiss || paused) {
@@ -191,7 +197,7 @@ function ToastItem({ record, onDismiss }: ToastItemProps) {
         timerRef.current = null;
       }
     };
-  }, [hasAutoDismiss, onDismiss, paused, record.id, record.createdAt]);
+  }, [hasAutoDismiss, onDismiss, paused, record.id, record.seq]);
 
   const isAssertive = record.variant === 'danger';
 
@@ -203,12 +209,12 @@ function ToastItem({ record, onDismiss }: ToastItemProps) {
       role={isAssertive ? 'alert' : 'status'}
       aria-live={isAssertive ? 'assertive' : 'polite'}
       aria-atomic="true"
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
-      onFocus={() => setPaused(true)}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      onFocus={() => setFocused(true)}
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
-          setPaused(false);
+          setFocused(false);
         }
       }}
     >

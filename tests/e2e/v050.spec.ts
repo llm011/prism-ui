@@ -53,15 +53,28 @@ test.describe('v0.5.0 overlays, toast, pagination, panel, table empty', () => {
     await expect(dialog).toBeVisible();
     await expect(drawer).toBeVisible();
 
-    // 2nd Escape closes only Dialog.
+    // 2nd Escape closes only Dialog; background scroll lock must remain active while Drawer is still open.
     await page.keyboard.press('Escape');
     await expect(dialog).toBeHidden();
     await expect(drawer).toBeVisible();
+    const scrollLockedWhileDrawerOpen = await page.evaluate(() => {
+      const html = getComputedStyle(document.documentElement);
+      const body = getComputedStyle(document.body);
+      return html.overflowY === 'hidden' || body.overflowY === 'hidden' || html.overflow === 'hidden' || body.overflow === 'hidden';
+    });
+    expect(scrollLockedWhileDrawerOpen).toBe(true);
 
-    // 3rd Escape closes Drawer and returns focus to the trigger.
+    // 3rd Escape closes Drawer, returns focus to the trigger, and releases scroll lock.
     await page.keyboard.press('Escape');
     await expect(drawer).toBeHidden();
     await expect(drawerTrigger).toBeFocused();
+    await expect.poll(() =>
+      page.evaluate(() => {
+        const html = getComputedStyle(document.documentElement);
+        const body = getComputedStyle(document.body);
+        return html.overflowY === 'hidden' || body.overflowY === 'hidden' || html.overflow === 'hidden' || body.overflow === 'hidden';
+      }),
+    ).toBe(false);
 
     expect(errors.filter((e) => !e.includes('status of 404'))).toEqual([]);
   });

@@ -85,6 +85,23 @@ describe('Pagination (React)', () => {
     expect(onNext).toHaveBeenCalledTimes(1);
     expect(onPrev).not.toHaveBeenCalled();
   });
+
+  it('guards NaN, negative total, zero total, and boundaryCount=0 at page 1', () => {
+    const { rerender } = render(
+      <Pagination page={Number.NaN} totalPages={Number.NaN} total={100} pageSize={10} showSummary />,
+    );
+    expect(screen.getByRole('navigation')).toHaveTextContent('1–10 of 100');
+    expect(screen.getByRole('button', { name: 'Page 1' })).toHaveAttribute('aria-current', 'page');
+
+    rerender(<Pagination page={1} total={-10} pageSize={10} showSummary />);
+    expect(screen.getByRole('navigation')).toHaveTextContent('0 items');
+    expect(screen.getByRole('navigation')).not.toHaveTextContent('-10');
+
+    rerender(<Pagination page={1} totalPages={10} boundaryCount={0} siblingCount={1} />);
+    expect(screen.getByRole('button', { name: 'Page 1' })).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByRole('button', { name: 'Page 2' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Page 3' })).toBeInTheDocument();
+  });
 });
 
 describe('mountPagination', () => {

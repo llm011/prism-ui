@@ -61,6 +61,16 @@ function buildPageItems(
   const startPages = range(1, Math.min(boundaryCount, totalPages));
   const endPages = range(Math.max(totalPages - boundaryCount + 1, boundaryCount + 1), totalPages);
 
+  if (boundaryCount === 0) {
+    const start = Math.max(1, Math.min(currentPage - siblingCount, totalPages - siblingCount * 2));
+    const end = Math.min(totalPages, Math.max(currentPage + siblingCount, siblingCount * 2 + 1));
+    const items: PageToken[] = [];
+    if (start > 1) items.push('ellipsis-start');
+    items.push(...range(start, end));
+    if (end < totalPages) items.push('ellipsis-end');
+    return items;
+  }
+
   const siblingsStart = Math.max(
     Math.min(currentPage - siblingCount, totalPages - boundaryCount - siblingCount * 2 - 1),
     boundaryCount + 2,
@@ -127,15 +137,19 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(function Pagi
   },
   ref,
 ) {
-  const computedTotalPages =
-    totalPagesProp != null
+  const safeTotal = total != null && Number.isFinite(total) ? Math.max(0, Math.floor(total)) : undefined;
+  const safePageSize = Number.isFinite(pageSize) && pageSize > 0 ? Math.floor(pageSize) : 20;
+  const rawTotalPages =
+    totalPagesProp != null && Number.isFinite(totalPagesProp)
       ? Math.max(1, Math.floor(totalPagesProp))
-      : total != null && pageSize > 0
-        ? Math.max(1, Math.ceil(total / pageSize))
+      : safeTotal != null
+        ? Math.max(1, Math.ceil(safeTotal / safePageSize))
         : undefined;
 
-  const isNumberedMode = computedTotalPages != null;
-  const safePage = isNumberedMode ? Math.min(Math.max(1, Math.floor(page)), computedTotalPages) : page;
+  const isNumberedMode = rawTotalPages != null;
+  const computedTotalPages = rawTotalPages ?? 1;
+  const normalizedPage = Number.isFinite(page) ? Math.floor(page) : 1;
+  const safePage = isNumberedMode ? Math.min(Math.max(1, normalizedPage), computedTotalPages) : normalizedPage;
 
   const canPrev = isNumberedMode ? safePage > 1 : Boolean(hasPrevProp);
   const canNext = isNumberedMode ? safePage < computedTotalPages : Boolean(hasNextProp);
@@ -157,18 +171,20 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(function Pagi
     onPageChange?.(target);
   };
 
+  const safeSiblingCount = Number.isFinite(siblingCount) ? Math.max(0, Math.floor(siblingCount)) : 1;
+  const safeBoundaryCount = Number.isFinite(boundaryCount) ? Math.max(0, Math.floor(boundaryCount)) : 1;
   const items = isNumberedMode
-    ? buildPageItems(safePage, computedTotalPages, Math.max(0, siblingCount), Math.max(0, boundaryCount))
+    ? buildPageItems(safePage, computedTotalPages, safeSiblingCount, safeBoundaryCount)
     : [];
 
   let resolvedSummary: ReactNode = summary;
-  if (resolvedSummary == null && showSummary && total != null && pageSize > 0) {
-    if (total === 0) {
+  if (resolvedSummary == null && showSummary && safeTotal != null) {
+    if (safeTotal === 0) {
       resolvedSummary = '0 items';
     } else {
-      const start = (safePage - 1) * pageSize + 1;
-      const end = Math.min(safePage * pageSize, total);
-      resolvedSummary = `${start}–${end} of ${total}`;
+      const start = (safePage - 1) * safePageSize + 1;
+      const end = Math.min(safePage * safePageSize, safeTotal);
+      resolvedSummary = `${start}–${end} of ${safeTotal}`;
     }
   }
 

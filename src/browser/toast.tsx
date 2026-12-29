@@ -1,5 +1,5 @@
 import { createRoot } from 'react-dom/client';
-import { useEffect } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import {
   ToastProvider,
   useToast,
@@ -22,6 +22,13 @@ export type BrowserToastHandle = (() => void) & {
   dismissAll: () => void;
 };
 
+type PendingAction =
+  | { type: 'add'; input: ToastOptions; id: string }
+  | { type: 'dismiss'; id: string }
+  | { type: 'dismissAll' };
+
+let pendingIdCounter = 1;
+
 function ToastBootstrap({
   initialToasts,
   onReady,
@@ -31,20 +38,79 @@ function ToastBootstrap({
 }) {
   const { toast } = useToast();
   useEffect(() => {
-    onReady?.(toast);
     if (initialToasts?.length) {
       for (const item of initialToasts) toast(item);
     }
+    onReady?.(toast);
     // Intentionally run once on mount.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   return null;
 }
 
+function toToastOptions(input: ToastOptions | ReactNode): ToastOptions {
+  if (
+    input &&
+    typeof input === 'object' &&
+    ('title' in input ||
+      'description' in input ||
+      'variant' in input ||
+      'duration' in input ||
+      'action' in input ||
+      'id' in input ||
+      'closeLabel' in input)
+  ) {
+    return input as ToastOptions;
+  }
+  return { title: input as ReactNode };
+}
+
 /** Mount a Prism ToastProvider viewport into an application-owned container. */
 export function mountToast(container: HTMLElement, options: BrowserToastOptions = {}): BrowserToastHandle {
   const root = createRoot(container);
   let api: ToastFn | null = null;
+  let disposed = false;
+  const pending: PendingAction[] = [];
+
+  const enqueue = (input: ToastOptions | ReactNode): string => {
+    if (disposed) return '';
+    if (api) return api(input);
+    const normalized = toToastOptions(input);
+    const id = normalized.id ?? `prism-toast-pending-${pendingIdCounter++}`;
+    pending.push({ type: 'add', input: { ...normalized, id }, id });
+    return id;
+  };
+
+  const dismiss = (id: string) => {
+    if (disposed) return;
+    if (api) {
+      api.dismiss(id);
+      return;
+    }
+    pending.push({ type: 'dismiss', id });
+  };
+
+  const dismissAll = () => {
+    if (disposed) return;
+    if (api) {
+      api.dismissAll();
+      return;
+    }
+    pending.length = 0;
+    pending.push({ type: 'dismissAll' });
+  };
+
+  const handleReady = (ready: ToastFn) => {
+    if (disposed) return;
+    api = ready;
+    while (pending.length > 0) {
+      const action = pending.shift()!;
+      if (action.type === 'add') api(action.input);
+      else if (action.type === 'dismiss') api.dismiss(action.id);
+      else api.dismissAll();
+    }
+    options.onReady?.(ready);
+  };
 
   root.render(
     <ToastProvider
@@ -55,31 +121,36 @@ export function mountToast(container: HTMLElement, options: BrowserToastOptions 
       className={options.className}
       registerGlobal={options.registerGlobal}
     >
-      <ToastBootstrap
-        initialToasts={options.initialToasts}
-        onReady={(ready) => {
-          api = ready;
-          options.onReady?.(ready);
-        }}
-      />
+      <ToastBootstrap initialToasts={options.initialToasts} onReady={handleReady} />
     </ToastProvider>,
   );
 
-  const unmount = (() => root.unmount()) as BrowserToastHandle;
+  const unmount = (() => {
+    disposed = true;
+    pending.length = 0;
+    api = null;
+    root.unmount();
+  }) as BrowserToastHandle;
+
   unmount.toast = Object.assign(
-    (input: ToastOptions | string) => api?.(input) ?? '',
+    (input: ToastOptions | ReactNode) => enqueue(input),
     {
-      info: (title: string, opts?: Omit<ToastOptions, 'title' | 'variant'>) => api?.info(title, opts) ?? '',
-      success: (title: string, opts?: Omit<ToastOptions, 'title' | 'variant'>) => api?.success(title, opts) ?? '',
-      warning: (title: string, opts?: Omit<ToastOptions, 'title' | 'variant'>) => api?.warning(title, opts) ?? '',
-      danger: (title: string, opts?: Omit<ToastOptions, 'title' | 'variant'>) => api?.danger(title, opts) ?? '',
-      error: (title: string, opts?: Omit<ToastOptions, 'title' | 'variant'>) => api?.error(title, opts) ?? '',
-      dismiss: (id: string) => api?.dismiss(id),
-      dismissAll: () => api?.dismissAll(),
+      info: (title: ReactNode, opts?: Omit<ToastOptions, 'title' | 'variant'>) =>
+        enqueue({ ...opts, title, variant: 'info' }),
+      success: (title: ReactNode, opts?: Omit<ToastOptions, 'title' | 'variant'>) =>
+        enqueue({ ...opts, title, variant: 'success' }),
+      warning: (title: ReactNode, opts?: Omit<ToastOptions, 'title' | 'variant'>) =>
+        enqueue({ ...opts, title, variant: 'warning' }),
+      danger: (title: ReactNode, opts?: Omit<ToastOptions, 'title' | 'variant'>) =>
+        enqueue({ ...opts, title, variant: 'danger' }),
+      error: (title: ReactNode, opts?: Omit<ToastOptions, 'title' | 'variant'>) =>
+        enqueue({ ...opts, title, variant: 'danger' }),
+      dismiss,
+      dismissAll,
     },
   ) as ToastFn;
-  unmount.dismiss = (id: string) => api?.dismiss(id);
-  unmount.dismissAll = () => api?.dismissAll();
+  unmount.dismiss = dismiss;
+  unmount.dismissAll = dismissAll;
 
   return unmount;
 }

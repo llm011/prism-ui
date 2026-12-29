@@ -104,6 +104,64 @@ describe('Toast (React)', () => {
     expect(screen.queryByText('Done')).not.toBeInTheDocument();
   });
 
+  it('keeps timer paused when mouse leaves while keyboard focus remains inside', () => {
+    vi.useFakeTimers();
+    render(
+      <ToastProvider>
+        <TriggerDemo />
+      </ToastProvider>,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Add timed' }));
+    const item = screen.getByRole('status');
+    const closeBtn = screen.getByRole('button', { name: 'Dismiss notification' });
+
+    fireEvent.focus(closeBtn);
+    fireEvent.mouseEnter(item);
+    fireEvent.mouseLeave(item);
+
+    act(() => {
+      vi.advanceTimersByTime(3000);
+    });
+    // Still paused because focus is inside the toast.
+    expect(screen.getByRole('status')).toHaveTextContent('Done');
+
+    fireEvent.blur(closeBtn, { relatedTarget: document.body });
+    act(() => {
+      vi.advanceTimersByTime(1100);
+    });
+    expect(screen.queryByText('Done')).not.toBeInTheDocument();
+  });
+
+  it('resets auto-dismiss timer when same id is replaced within the same millisecond', () => {
+    vi.useFakeTimers();
+    render(
+      <ToastProvider defaultDuration={1000}>
+        <span>app</span>
+      </ToastProvider>,
+    );
+
+    act(() => {
+      toast({ id: 'same-id', title: 'First version', duration: 1000 });
+    });
+    act(() => {
+      vi.advanceTimersByTime(700);
+    });
+    // Replace with same id (still inside the same fake timestamp if Date.now is frozen, or monotonic seq).
+    act(() => {
+      toast({ id: 'same-id', title: 'Second version', duration: 1000 });
+    });
+    act(() => {
+      vi.advanceTimersByTime(600);
+    });
+    expect(screen.getByRole('status')).toHaveTextContent('Second version');
+
+    act(() => {
+      vi.advanceTimersByTime(500);
+    });
+    expect(screen.queryByText('Second version')).not.toBeInTheDocument();
+  });
+
   it('enforces maxToasts by dropping the oldest notification', () => {
     render(
       <ToastProvider maxToasts={2} defaultDuration={0}>
@@ -159,5 +217,27 @@ describe('mountToast', () => {
       handle();
     });
     expect(host.childElementCount).toBe(0);
+  });
+
+  it('buffers synchronous toast calls made immediately after mountToast before useEffect runs', async () => {
+    let handle!: ReturnType<typeof mountToast>;
+    let queuedId = '';
+    let dismissedId = '';
+    // Intentionally invoke synchronously right after mountToast() without waiting for act() first.
+    await act(async () => {
+      handle = mountToast(host, { defaultDuration: 0 });
+      queuedId = handle.toast.info('Buffered info');
+      dismissedId = handle.toast.warning('Buffered then dismissed');
+      handle.dismiss(dismissedId);
+    });
+
+    expect(queuedId).not.toBe('');
+    expect(dismissedId).not.toBe('');
+    await waitFor(() => expect(host.textContent).toContain('Buffered info'));
+    expect(host.textContent).not.toContain('Buffered then dismissed');
+
+    await act(async () => {
+      handle();
+    });
   });
 });
