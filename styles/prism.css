@@ -1087,6 +1087,22 @@
   overflow: hidden;
 }
 
+/*
+ * Explicit shell-bleed opt-in: add `prism-scroll-area--bleed` to an area
+ * placed inside a padded shell (for example a Prism Panel body), and set
+ * `--prism-scroll-area-bleed` to that shell's inline padding on the shell or
+ * the area. The negative inline-end margin extends only that explicitly
+ * marked root to the shell's padding-box edge (inner edge of its border), so
+ * the bar hugs the logical inline-end (right in LTR, left in RTL).
+ *
+ * The marker class is required — an inherited `--prism-scroll-area-bleed`
+ * value alone must NOT move a nested ScrollArea's root. Shell inset
+ * compensation and bar-track reservation are separate viewport rules below.
+ */
+.prism-scroll-area--bleed {
+  margin-inline-end: calc(-1 * var(--prism-scroll-area-bleed, 0px));
+}
+
 .prism-scroll-area__viewport {
   inline-size: 100%;
   block-size: 100%;
@@ -1096,6 +1112,48 @@
   overscroll-behavior: contain;
   outline: none;
 }
+
+/*
+ * Shell inset compensation (separate from the bar track): the bleed root
+ * extends to the shell border, so its content must regain the shell's inline
+ * padding to keep the original text inset. Applies to the explicitly marked
+ * area regardless of overflow or bar visibility — including short lists and
+ * disabled bars — so text never shifts.
+ */
+.prism-scroll-area--bleed > .prism-scroll-area__viewport {
+  padding-inline-end: var(--prism-scroll-area-bleed, 0px);
+}
+
+/*
+ * Reserve the bar's own track only while that axis overflows and its bar is
+ * enabled. The bar is absolutely positioned at the root's logical inline-end;
+ * this in-flow padding keeps rows from sliding under the thumb. It does not
+ * include shell padding (handled above) and disappears for fit content and
+ * `verticalScrollbar={false}` / `horizontalScrollbar={false}`.
+ */
+/* Track-only end padding for ordinary areas: the inherited bleed variable is
+   intentionally NOT added here, so a nested area inside a bleed shell does
+   not inherit shell inset compensation. */
+.prism-scroll-area[data-has-overflow-y='']:not(.prism-scroll-area--y-off):not(.prism-scroll-area--bleed) > .prism-scroll-area__viewport {
+  padding-inline-end: var(--prism-scroll-area-bar-size, 10px);
+}
+/* Explicit bleed areas combine shell inset compensation + bar track. */
+.prism-scroll-area--bleed[data-has-overflow-y='']:not(.prism-scroll-area--y-off) > .prism-scroll-area__viewport {
+  padding-inline-end: calc(var(--prism-scroll-area-bleed, 0px) + var(--prism-scroll-area-bar-size, 10px));
+}
+.prism-scroll-area[data-has-overflow-x='']:not(.prism-scroll-area--x-off) > .prism-scroll-area__viewport {
+  padding-block-end: var(--prism-scroll-area-bar-size, 10px);
+}
+
+/*
+ * Bleed into a padded shell (for example a Prism Panel body that keeps its own
+ * inline padding): set `--prism-scroll-area-bleed` to that padding on the shell
+ * (it inherits to the area). The root's negative inline margins then extend it
+ * to the shell's padding-box edge — the inner edge of its border — while the
+ * viewport keeps content clear of the bar via its own end padding. The bar is
+ * always positioned at the root's logical inline-end (RTL-safe); this only
+ * changes geometry, never the bar's inset.
+ */
 
 .prism-scroll-area__viewport:focus-visible {
   outline: 2px solid var(--prism-focus-ring);

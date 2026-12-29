@@ -241,11 +241,12 @@ test.describe('ScrollArea browser mount', () => {
     const viewport = host.getByLabel('Scroll area fixture');
 
     await expect(viewport).toBeVisible();
-    await expect(host.locator('.e2e-scroll-item')).toHaveCount(20);
+    // Scope to the primary mount: the section now hosts reach/shell/short mounts.
+    await expect(host.locator('#scroll-area .e2e-scroll-item')).toHaveCount(20);
 
     await host.getByRole('button', { name: 'Scroll bottom' }).click();
     await expect.poll(() => viewport.evaluate((el) => el.scrollTop)).toBeGreaterThan(100);
-    await expect(host.locator('output')).toContainText('scrollTop:');
+    await expect(host.locator('#scroll-area-out')).toContainText('scrollTop:');
 
     await host.getByRole('button', { name: 'Scroll top' }).click();
     await expect.poll(() => viewport.evaluate((el) => el.scrollTop)).toBe(0);
@@ -259,7 +260,7 @@ test.describe('ScrollArea browser mount', () => {
     await gotoMounts(page);
     const host = section(page, 'scroll-area');
     const viewport = host.getByLabel('Scroll area fixture');
-    const thumb = host.locator('.prism-scroll-area__scrollbar--vertical .prism-scroll-area__thumb');
+    const thumb = host.locator('#scroll-area').locator('.prism-scroll-area__scrollbar--vertical .prism-scroll-area__thumb');
 
     await expect(thumb).toBeVisible();
     await thumb.scrollIntoViewIfNeeded();
