@@ -11,6 +11,9 @@
     main.prism-root { min-height: 100vh; }
     [data-case] { padding: .75rem; border: 1px solid var(--prism-border-2); border-radius: var(--prism-radius-lg); margin: .75rem 0; min-width: 14rem; }
     .row { display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-start; }
+    .e2e-scroll-item { padding: 6px 12px; font-size: .8125rem; border-block-end: 1px solid var(--prism-border-1); }
+    .e2e-scroll-x { display: flex; gap: 8px; padding: 8px 12px; width: max-content; }
+    .e2e-scroll-x > div { flex: none; padding: 6px 10px; border: 1px solid var(--prism-border-1); border-radius: var(--prism-radius-sm); font-size: .8125rem; white-space: nowrap; }
   </style>
 </head>
 <body>
@@ -92,6 +95,12 @@
         <footer class="prism-panel__footer"><button class="prism-button" data-variant="primary" data-size="sm" type="button">Open</button></footer>
       </div>
     </section>
+    <section data-case="scroll-area"><h2>Scroll Area</h2>
+      <div id="scroll-area"></div>
+      <p><button id="scroll-area-top" type="button">Scroll top</button> <button id="scroll-area-bottom" type="button">Scroll bottom</button></p>
+      <output id="scroll-area-out"></output>
+      <div id="scroll-area-x"></div>
+    </section>
     <section data-case="table"><h2>Table</h2>
       <div id="table"></div><output id="table-out"></output>
       <p><button id="table-update" type="button">Update rows</button></p>
@@ -140,6 +149,7 @@
   import { mountSpinner } from './components/spinner.js';
   import { mountKbd } from './components/kbd.js';
   import { mountSeparator } from './components/separator.js';
+  import { mountScrollArea } from './components/scroll-area.js';
   import { mountTable, enhanceTable } from './components/table.js';
 
   // `?theme=prism` (or light/dark) sets the document theme before any mount.
@@ -431,6 +441,29 @@
   mountSpinner(document.getElementById('spinner'), { label: 'Loading sample' });
   mountKbd(document.getElementById('kbd'), { text: 'Ctrl' });
   mountSeparator(document.getElementById('separator'));
+
+  // --- Scroll Area ------------------------------------------------------------
+  const scrollHandle = mountScrollArea(document.getElementById('scroll-area'), {
+    label: 'Scroll area fixture',
+    style: { blockSize: '180px', inlineSize: 'min(100%, 26rem)' },
+    items: Array.from({ length: 20 }, (_, i) => `Row ${i + 1}`),
+    itemClassName: 'e2e-scroll-item',
+    onScroll: (event) => {
+      const top = Math.round(event.currentTarget.scrollTop);
+      record(`scroll-area:${top}`);
+      out('scroll-area-out', `scrollTop: ${top}`);
+    },
+  });
+  document.getElementById('scroll-area-top').addEventListener('click', () => scrollHandle.scrollTo({ top: 0 }));
+  document.getElementById('scroll-area-bottom').addEventListener('click', () => scrollHandle.scrollTo({ top: scrollHandle.viewport?.scrollHeight ?? 0 }));
+
+  mountScrollArea(document.getElementById('scroll-area-x'), {
+    label: 'Horizontal scroll area',
+    horizontalScrollbar: true,
+    style: { blockSize: '96px', inlineSize: 'min(100%, 26rem)' },
+    items: Array.from({ length: 10 }, (_, i) => `Column ${i + 1} · wide fixture`),
+    listClassName: 'e2e-scroll-x',
+  });
 
   // --- Table ------------------------------------------------------------------
   const tableColumns = [

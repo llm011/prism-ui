@@ -187,9 +187,14 @@
     "./browser/textarea": "./dist/browser/textarea.js",
     "./browser/tooltip": "./dist/browser/tooltip.js",
     "./browser/table": "./dist/browser/table.js",
+    "./browser/scroll-area": "./dist/browser/scroll-area.js",
     "./react/table": {
       "types": "./dist/react/table.d.ts",
       "import": "./dist/react/table.js"
+    },
+    "./react/scroll-area": {
+      "types": "./dist/react/scroll-area.d.ts",
+      "import": "./dist/react/scroll-area.js"
     },
     "./browser/lazy": "./dist/browser/lazy.js"
   },

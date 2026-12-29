@@ -29,6 +29,7 @@ import {
   PreviewCard,
   Progress,
   RadioGroup,
+  ScrollArea,
   Select,
   Separator,
   Slider,
@@ -138,6 +139,10 @@ function App() {
   // Table
   const [tableSort, setTableSort] = useState<{ key: string; direction: 'asc' | 'desc' } | null>(null);
   const [tableSelected, setTableSelected] = useState<Array<string | number>>([]);
+
+  // ScrollArea
+  const scrollViewportRef = useRef<HTMLDivElement | null>(null);
+  const [scrollPosition, setScrollPosition] = useState(0);
 
   return (
     <div data-testid="app">
@@ -517,6 +522,149 @@ function App() {
                 <Panel variant="inset" size="sm"><Panel.Body>2 messages need a reply.</Panel.Body></Panel>
               </Panel.Body>
             </Panel>
+          </Case>
+
+          <Case id="scroll-area" title="Scroll Area" column>
+            <ScrollArea
+              viewportRef={scrollViewportRef}
+              aria-label="Scroll area fixture"
+              className="scroll-case"
+              style={{ blockSize: 180, inlineSize: '100%', maxWidth: '30rem' }}
+              onScroll={(event) => {
+                const top = event.currentTarget.scrollTop;
+                setScrollPosition(top);
+                record(`scroll-area:${Math.round(top)}`);
+              }}
+            >
+              <ul className="scroll-case__list">
+                {Array.from({ length: 20 }, (_, index) => (
+                  <li key={index}>Row {index + 1}</li>
+                ))}
+              </ul>
+            </ScrollArea>
+            <div className="row">
+              <Button size="sm" onClick={() => scrollViewportRef.current?.scrollTo({ top: 0 })}>Top</Button>
+              <Button size="sm" onClick={() => scrollViewportRef.current?.scrollTo({ top: scrollViewportRef.current.scrollHeight })}>Bottom</Button>
+            </div>
+            <p className="status" data-testid="scroll-position">scrollTop: {Math.round(scrollPosition)}</p>
+
+            <ScrollArea
+              aria-label="Fitting scroll area"
+              className="scroll-case"
+              style={{ blockSize: 120, inlineSize: '100%', maxWidth: '30rem' }}
+            >
+              <ul className="scroll-case__list">
+                <li>Only two rows</li>
+                <li>and they fit</li>
+              </ul>
+            </ScrollArea>
+
+            <ScrollArea
+              aria-label="Hover visibility scroll area"
+              className="scroll-case"
+              scrollbarVisibility="hover"
+              style={{ blockSize: 140, inlineSize: '100%', maxWidth: '30rem' }}
+            >
+              <ul className="scroll-case__list">
+                {Array.from({ length: 12 }, (_, index) => <li key={index}>Hover row {index + 1}</li>)}
+              </ul>
+            </ScrollArea>
+
+            <ScrollArea
+              aria-label="Bar disabled scroll area"
+              className="scroll-case"
+              verticalScrollbar={false}
+              style={{ blockSize: 140, inlineSize: '100%', maxWidth: '30rem' }}
+            >
+              <ul className="scroll-case__list">
+                {Array.from({ length: 12 }, (_, index) => <li key={index}>No-bar row {index + 1}</li>)}
+              </ul>
+            </ScrollArea>
+
+            <div className="scroll-nested" data-testid="scroll-nested-hover-always">
+              <p className="status">Outer hover mode, inner always mode:</p>
+              <ScrollArea
+                aria-label="Hover outer always inner"
+                className="scroll-case"
+                scrollbarVisibility="hover"
+                style={{ blockSize: 200, inlineSize: '100%', maxWidth: '30rem' }}
+              >
+                <div style={{ padding: 8 }}>
+                  <p className="status">Outer intro</p>
+                  <ScrollArea
+                    aria-label="Always inner in hover outer"
+                    className="scroll-case scroll-nested__inner"
+                    scrollbarVisibility="always"
+                    style={{ blockSize: 72, inlineSize: '100%' }}
+                  >
+                    <ul className="scroll-case__list">
+                      {Array.from({ length: 12 }, (_, index) => <li key={index}>Always row {index + 1}</li>)}
+                    </ul>
+                  </ScrollArea>
+                </div>
+              </ScrollArea>
+            </div>
+
+            <div className="scroll-nested" data-testid="scroll-nested-hover-hover">
+              <p className="status">Both hover mode; hovering outer blank must not reveal inner bar:</p>
+              <ScrollArea
+                aria-label="Hover outer hover inner"
+                className="scroll-case"
+                scrollbarVisibility="hover"
+                style={{ blockSize: 200, inlineSize: '100%', maxWidth: '30rem' }}
+              >
+                <div style={{ padding: 8 }}>
+                  <p className="status">Outer intro</p>
+                  <ScrollArea
+                    aria-label="Hover inner in hover outer"
+                    className="scroll-case scroll-nested__inner"
+                    scrollbarVisibility="hover"
+                    style={{ blockSize: 72, inlineSize: '100%' }}
+                  >
+                    <ul className="scroll-case__list">
+                      {Array.from({ length: 12 }, (_, index) => <li key={index}>Hover row {index + 1}</li>)}
+                    </ul>
+                  </ScrollArea>
+                </div>
+              </ScrollArea>
+            </div>
+
+            <ScrollArea
+              aria-label="Horizontal scroll area"
+              className="scroll-case"
+              horizontalScrollbar
+              style={{ blockSize: 96, inlineSize: '100%', maxWidth: '30rem' }}
+              onScroll={(event) => record(`scroll-area-x:${Math.round(event.currentTarget.scrollLeft)}`)}
+            >
+              <div className="scroll-case__wide">
+                {Array.from({ length: 12 }, (_, index) => (
+                  <span key={index}>Column {index + 1} · wide fixture content</span>
+                ))}
+              </div>
+            </ScrollArea>
+
+            <div className="scroll-nested" data-testid="scroll-nested">
+              <p className="status">Outer area fits; the inner panel scrolls independently:</p>
+              <ScrollArea
+                aria-label="Outer scroll area"
+                className="scroll-case"
+                style={{ blockSize: 260, inlineSize: '100%', maxWidth: '30rem' }}
+              >
+                <div style={{ padding: 8 }}>
+                  <p className="status">Outer intro</p>
+                  <ScrollArea
+                    aria-label="Inner scroll area"
+                    className="scroll-case scroll-nested__inner"
+                    style={{ blockSize: 80, inlineSize: '100%' }}
+                  >
+                    <ul className="scroll-case__list">
+                      {Array.from({ length: 12 }, (_, index) => <li key={index}>Inner row {index + 1}</li>)}
+                    </ul>
+                  </ScrollArea>
+                  <p className="status">Outer tail</p>
+                </div>
+              </ScrollArea>
+            </div>
           </Case>
 
           <Case id="display" title="Display" column>

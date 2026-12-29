@@ -43,4 +43,15 @@ export { Spinner, type SpinnerProps, type SpinnerSize } from '../kit/spinner.js'
 export { Alert, type AlertProps, type AlertVariant } from '../kit/alert.js';
 export { Kbd, type KbdProps } from '../kit/kbd.js';
 export { Separator, type SeparatorProps } from '../kit/separator.js';
+export {
+  ScrollArea,
+  ScrollBar,
+  type ScrollAreaProps,
+  type ScrollBarProps,
+  type ScrollAreaRootProps,
+  type ScrollAreaViewportProps,
+  type ScrollAreaThumbProps,
+  type ScrollAreaCornerProps,
+  type ScrollAreaContentProps,
+} from '../kit/scroll-area.js';
 export { Table, DataTable, type TableProps, type TableSize, type TableAlign, type TableDividers, type TableSortDirection, type TableSortState, type TableRowProps, type TableHeadProps, type TableCellProps, type DataTableColumn, type DataTableProps, type DataTableSelection } from '../kit/table.js';

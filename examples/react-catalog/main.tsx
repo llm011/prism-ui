@@ -1,6 +1,6 @@
-import { StrictMode, useEffect, useState, type ReactNode } from 'react';
+import { StrictMode, useEffect, useRef, useState, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { Accordion, Alert, AlertDialog, Avatar, Badge, Button, Card, Checkbox, DataTable, Dialog, DropdownMenu, Input, Kbd, Panel, Popover, PreviewCard, Progress, RadioGroup, Select, Separator, Slider, Spinner, Table, Textarea, Tooltip, Tabs, Switch, TextField, ThemeProvider, Toggle, ToggleGroup, useTheme } from '../../src/react/index.js';
+import { Accordion, Alert, AlertDialog, Avatar, Badge, Button, Card, Checkbox, DataTable, Dialog, DropdownMenu, Input, Kbd, Panel, Popover, PreviewCard, Progress, RadioGroup, ScrollArea, Select, Separator, Slider, Spinner, Table, Textarea, Tooltip, Tabs, Switch, TextField, ThemeProvider, Toggle, ToggleGroup, useTheme } from '../../src/react/index.js';
 
 const sections = [
   { id: 'button', group: 'Actions', name: 'Button' },
@@ -31,6 +31,7 @@ const sections = [
   { id: 'spinner', group: 'Feedback', name: 'Spinner' },
   { id: 'kbd', group: 'Display', name: 'Kbd' },
   { id: 'separator', group: 'Layout', name: 'Separator' },
+  { id: 'scroll-area', group: 'Layout', name: 'Scroll Area' },
   { id: 'workspace', group: 'Examples', name: 'Workspace' },
 ] as const;
 
@@ -480,9 +481,60 @@ function DisplayDemos() {
       </div>
       <Separator />
     </Demo>
+    <ScrollAreaDemo />
   </>;
 }
 
+const scrollRows = Array.from({ length: 24 }, (_, index) => `Row ${index + 1} · fixture detail for the scroll area`);
+
+function ScrollAreaDemo() {
+  const viewportRef = useRef<HTMLDivElement | null>(null);
+  const [scrollY, setScrollY] = useState(0);
+  const [geometry, setGeometry] = useState('');
+  useEffect(() => {
+    const update = () => {
+      const el = viewportRef.current;
+      if (el) setGeometry(`${el.scrollHeight}px content / ${el.clientHeight}px viewport`);
+    };
+    update();
+    const observer = new ResizeObserver(update);
+    if (viewportRef.current) observer.observe(viewportRef.current);
+    return () => observer.disconnect();
+  }, []);
+  return (
+    <Demo
+      id="scroll-area"
+      name="Scroll Area"
+      meta="<ScrollArea viewportRef onScroll>"
+      column
+      note="The viewport is keyboard-focusable while scrollable; the custom bar appears only with overflow. The ref drives scrollTo and geometry reads."
+    >
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', alignItems: 'flex-start', width: '100%' }}>
+        <ScrollArea
+          viewportRef={viewportRef}
+          aria-label="Recent activity"
+          className="scroll-demo"
+          style={{ blockSize: 220, inlineSize: 'min(100%, 26rem)' }}
+          onScroll={(event) => setScrollY(Math.round(event.currentTarget.scrollTop))}
+        >
+          <ul className="scroll-demo__list">
+            {scrollRows.map((row) => <li key={row}>{row}</li>)}
+          </ul>
+        </ScrollArea>
+        <div style={{ display: 'grid', gap: 8, minWidth: '12rem' }}>
+          <Button size="sm" onClick={() => viewportRef.current?.scrollTo({ top: 0, behavior: 'smooth' })}>
+            Scroll to top
+          </Button>
+          <Button size="sm" onClick={() => viewportRef.current?.scrollTo({ top: viewportRef.current?.scrollHeight ?? 0, behavior: 'smooth' })}>
+            Scroll to bottom
+          </Button>
+          <p className="demo__status">scrollTop: {scrollY}px</p>
+          <p className="demo__status">{geometry}</p>
+        </div>
+      </div>
+    </Demo>
+  );
+}
 
 type ChannelRow = {
   id: number;

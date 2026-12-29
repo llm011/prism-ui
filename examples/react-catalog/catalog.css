@@ -210,6 +210,30 @@ body {
   width: 100%;
 }
 
+/* ScrollArea playground */
+.scroll-demo {
+  border: 1px solid var(--prism-border-2);
+  border-radius: var(--prism-radius-md);
+  background: var(--prism-surface-1);
+}
+
+.scroll-demo__list {
+  margin: 0;
+  padding: 4px 0;
+  list-style: none;
+}
+
+.scroll-demo__list li {
+  padding: 8px 14px;
+  font-size: var(--prism-type-size-sm);
+  color: var(--prism-text-2);
+  border-block-end: 1px solid var(--prism-border-1);
+}
+
+.scroll-demo__list li:last-child {
+  border-block-end: 0;
+}
+
 .demo__status {
   color: var(--prism-text-2);
   font-size: var(--prism-type-size-sm);
