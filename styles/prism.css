@@ -1131,7 +1131,14 @@
  * include shell padding (handled above) and disappears for fit content and
  * `verticalScrollbar={false}` / `horizontalScrollbar={false}`.
  */
-.prism-scroll-area[data-has-overflow-y='']:not(.prism-scroll-area--y-off) > .prism-scroll-area__viewport {
+/* Track-only end padding for ordinary areas: the inherited bleed variable is
+   intentionally NOT added here, so a nested area inside a bleed shell does
+   not inherit shell inset compensation. */
+.prism-scroll-area[data-has-overflow-y='']:not(.prism-scroll-area--y-off):not(.prism-scroll-area--bleed) > .prism-scroll-area__viewport {
+  padding-inline-end: var(--prism-scroll-area-bar-size, 10px);
+}
+/* Explicit bleed areas combine shell inset compensation + bar track. */
+.prism-scroll-area--bleed[data-has-overflow-y='']:not(.prism-scroll-area--y-off) > .prism-scroll-area__viewport {
   padding-inline-end: calc(var(--prism-scroll-area-bleed, 0px) + var(--prism-scroll-area-bar-size, 10px));
 }
 .prism-scroll-area[data-has-overflow-x='']:not(.prism-scroll-area--x-off) > .prism-scroll-area__viewport {
