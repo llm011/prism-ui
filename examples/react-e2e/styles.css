@@ -51,5 +51,10 @@ body { margin: 0; }
   border-radius: 0;
   background: transparent;
 }
-/* End-only bleed is driven by the inherited --prism-scroll-area-bleed
-   variable; this class only keeps the fixture self-documenting. */
+/* End-only bleed is driven by the explicit .prism-scroll-area--bleed class
+   and the inherited --prism-scroll-area-bleed variable. */
+.scroll-shell__nested {
+  margin-block-start: 8px;
+  border: 1px solid var(--prism-border-1);
+  border-radius: var(--prism-radius-sm);
+}

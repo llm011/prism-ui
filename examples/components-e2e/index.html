@@ -115,6 +115,12 @@
       <div class="e2e-shell">
         <div id="scroll-shell"></div>
       </div>
+      <div class="e2e-shell" id="e2e-shell-short">
+        <div id="scroll-shell-short"></div>
+      </div>
+      <div class="e2e-shell" id="e2e-shell-yoff">
+        <div id="scroll-shell-yoff"></div>
+      </div>
     </section>
     <section data-case="table"><h2>Table</h2>
       <div id="table"></div><output id="table-out"></output>
@@ -523,9 +529,24 @@
   const renderShort = () => { shortOut.textContent = shortEvents.length ? shortEvents.join(' → ') : '(no events yet)'; };
   mountScrollArea(document.getElementById('scroll-shell'), {
     label: 'Padded shell scroll',
-    className: 'e2e-shell__area',
-    style: { blockSize: '180px' },
-    items: Array.from({ length: 18 }, (_, i) => `Shell row ${i + 1}`),
+    className: 'e2e-shell__area prism-scroll-area--bleed',
+    style: { blockSize: '150px' },
+    items: Array.from({ length: 14 }, (_, i) => `Shell row ${i + 1}`),
+    itemClassName: 'e2e-scroll-item',
+  });
+  mountScrollArea(document.getElementById('scroll-shell-short'), {
+    label: 'Bleed short',
+    className: 'e2e-shell__area prism-scroll-area--bleed',
+    style: { blockSize: '90px' },
+    items: ['Only one row'],
+    itemClassName: 'e2e-scroll-item',
+  });
+  mountScrollArea(document.getElementById('scroll-shell-yoff'), {
+    label: 'Bleed y-off',
+    className: 'e2e-shell__area prism-scroll-area--bleed',
+    verticalScrollbar: false,
+    style: { blockSize: '120px' },
+    items: Array.from({ length: 12 }, (_, i) => `No-bar row ${i + 1}`),
     itemClassName: 'e2e-scroll-item',
   });
 

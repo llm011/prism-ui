@@ -168,6 +168,7 @@ test.describe('Browser mount reach-edge parity', () => {
     const shortOut = host.locator('#reach-short-out');
     await expect(shortOut).toHaveText('(no events yet)');
     await host.getByRole('button', { name: 'Grow short list' }).click();
+    await expect.poll(() => short.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true);
     await expect(shortOut).toHaveText('(no events yet)');
     await short.evaluate((el) => { el.scrollTop = el.scrollHeight; });
     await expect(shortOut).toContainText('short-bottom');
@@ -182,7 +183,7 @@ test.describe('Bar hugs padded shell inner edge', () => {
     await gotoReact(page);
     const shell = section(page, 'scroll-area').locator('[data-testid="scroll-padded-shell"]');
     const area = shell.getByLabel('Padded shell scroll');
-    const bar = area.locator('xpath=..').locator('.prism-scroll-area__scrollbar--vertical');
+    const bar = area.locator('xpath=..').locator('xpath=./div[@aria-hidden="true" and contains(@class,"prism-scroll-area__scrollbar--vertical")]');
     await bar.waitFor();
 
     const geometry = await shell.evaluate((el, barEl) => {
@@ -212,7 +213,7 @@ test.describe('Bar hugs padded shell inner edge', () => {
     const shell = section(page, 'scroll-area').locator('[data-testid="scroll-padded-shell"]');
     await shell.evaluate((el) => { el.setAttribute('dir', 'rtl'); });
     const area = shell.getByLabel('Padded shell scroll');
-    const bar = area.locator('xpath=..').locator('.prism-scroll-area__scrollbar--vertical');
+    const bar = area.locator('xpath=..').locator('xpath=./div[@aria-hidden="true" and contains(@class,"prism-scroll-area__scrollbar--vertical")]');
     await bar.waitFor();
     const geometry = await shell.evaluate((el, barEl) => {
       const shellRect = el.getBoundingClientRect();
@@ -231,7 +232,7 @@ test.describe('Bar hugs padded shell inner edge', () => {
     await page.setViewportSize({ width: 390, height: 780 });
     await gotoReact(page);
     const shell = section(page, 'scroll-area').locator('[data-testid="scroll-padded-shell"]');
-    const bar = shell.getByLabel('Padded shell scroll').locator('xpath=..').locator('.prism-scroll-area__scrollbar--vertical');
+    const bar = shell.getByLabel('Padded shell scroll').locator('xpath=..').locator('xpath=./div[contains(@class,"prism-scroll-area__scrollbar--vertical")]');
     await bar.waitFor();
     const delta = await shell.evaluate((el, barEl) => {
       const r = el.getBoundingClientRect();
@@ -246,11 +247,60 @@ test.describe('Bar hugs padded shell inner edge', () => {
     await shell.screenshot({ path: 'test-results/scroll-shell-narrow.png' });
   });
 
+  test('nested area inside a bleed shell does not inherit the outer bleed', async ({ page }) => {
+    await gotoReact(page);
+    const shell = section(page, 'scroll-area').locator('[data-testid="scroll-padded-shell"]');
+    const inner = shell.getByLabel('Nested inside bleed shell');
+    const innerRoot = inner.locator('xpath=..');
+    const innerBar = innerRoot.locator('.prism-scroll-area__scrollbar--vertical');
+    await innerBar.waitFor();
+
+    // 1) The nested bar hugs its OWN root's right edge (no inherited negative
+    //    margin on the nested root).
+    const ownGap = await innerRoot.evaluate((el, barEl) => {
+      const rootRect = el.getBoundingClientRect();
+      const barRect = barEl.getBoundingClientRect();
+      return rootRect.right - barRect.right;
+    }, await innerBar.elementHandle());
+    expect(Math.abs(ownGap)).toBeLessThanOrEqual(1.5);
+
+    // 2) It does NOT reach the shell border edge: the outer viewport reserves
+    //    shell bleed + bar track as content end padding (~22px here).
+    const shellGap = await shell.evaluate((el, barEl) => {
+      const shellRect = el.getBoundingClientRect();
+      const shellCs = getComputedStyle(el);
+      const barRect = barEl.getBoundingClientRect();
+      return shellRect.right - parseFloat(shellCs.borderRightWidth) - barRect.right;
+    }, await innerBar.elementHandle());
+    expect(shellGap).toBeGreaterThan(15);
+  });
+
+  test('text inset is preserved for short list and disabled bar in a bleed shell', async ({ page }) => {
+    await gotoReact(page);
+    for (const [testid, label] of [
+      ['scroll-padded-shell-short', 'Bleed short'],
+      ['scroll-padded-shell-yoff', 'Bleed y-off'],
+    ] as const) {
+      const shell = section(page, 'scroll-area').locator(`[data-testid="${testid}"]`);
+      const area = shell.getByLabel(label);
+      const firstRow = area.locator('li').first();
+      const inset = await shell.evaluate((el, rowEl) => {
+        const shellRect = el.getBoundingClientRect();
+        const cs = getComputedStyle(el);
+        const rowRect = rowEl.getBoundingClientRect();
+        return rowRect.left - (shellRect.left + parseFloat(cs.borderLeftWidth) + parseFloat(cs.paddingLeft));
+      }, await firstRow.elementHandle());
+      // First row aligns with the shell's 12px content inset (±1px).
+      expect(inset).toBeGreaterThanOrEqual(-1);
+      expect(inset).toBeLessThanOrEqual(1);
+    }
+  });
+
   test('browser mount shell parity aligns the bar and keeps a hit area', async ({ page }) => {
     await gotoMounts(page);
     const host = section(page, 'scroll-area');
-    const shell = host.locator('.e2e-shell');
-    const bar = shell.getByLabel('Padded shell scroll').locator('xpath=..').locator('.prism-scroll-area__scrollbar--vertical');
+    const shell = host.locator('.e2e-shell').first();
+    const bar = shell.getByLabel('Padded shell scroll').locator('xpath=..').locator('xpath=./div[contains(@class,"prism-scroll-area__scrollbar--vertical")]');
     await bar.waitFor();
     const delta = await shell.evaluate((el, barEl) => {
       const r = el.getBoundingClientRect();

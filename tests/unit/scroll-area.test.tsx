@@ -398,3 +398,104 @@ describe('reach edge callbacks', () => {
     host.remove();
   });
 });
+
+describe('edge observers are opt-in', () => {
+  function installObserverMocks() {
+    const observe = vi.fn();
+    const unobserve = vi.fn();
+    const disconnect = vi.fn();
+    class ResizeObserverMock {
+      observe = observe;
+      unobserve = unobserve;
+      disconnect = disconnect;
+      constructor(_cb: unknown) {}
+    }
+    const mutationObserve = vi.fn();
+    let mutationCallback: MutationCallback | undefined;
+    class MutationObserverMock {
+      observe = mutationObserve;
+      disconnect = vi.fn();
+      constructor(cb: MutationCallback) { mutationCallback = cb; }
+    }
+    const prevRO = (globalThis as { ResizeObserver?: unknown }).ResizeObserver;
+    const prevMO = (globalThis as { MutationObserver?: unknown }).MutationObserver;
+    (globalThis as { ResizeObserver?: unknown }).ResizeObserver = ResizeObserverMock;
+    (globalThis as { MutationObserver?: unknown }).MutationObserver = MutationObserverMock;
+    return {
+      observe, unobserve, mutationObserve,
+      fireMutations: (records: MutationRecord[]) => mutationCallback?.(records, {} as MutationObserver),
+      restore: () => {
+        if (prevRO === undefined) delete (globalThis as { ResizeObserver?: unknown }).ResizeObserver;
+        else (globalThis as { ResizeObserver?: unknown }).ResizeObserver = prevRO;
+        if (prevMO === undefined) delete (globalThis as { MutationObserver?: unknown }).MutationObserver;
+        else (globalThis as { MutationObserver?: unknown }).MutationObserver = prevMO;
+      },
+    };
+  }
+
+  it('installs no edge MutationObserver without callbacks and default scroll works', () => {
+    // jsdom has no ResizeObserver, so only the MutationObserver spy matters.
+    const mutationObserve = vi.fn();
+    class MOMock {
+      observe = mutationObserve;
+      disconnect = vi.fn();
+      constructor(_cb: unknown) {}
+    }
+    const prevMO = (globalThis as { MutationObserver?: unknown }).MutationObserver;
+    (globalThis as { MutationObserver?: unknown }).MutationObserver = MOMock;
+    try {
+      render(
+        <ScrollArea aria-label="Default only">
+          <div style={{ height: 1000 }}>Long</div>
+        </ScrollArea>,
+      );
+      expect(mutationObserve).not.toHaveBeenCalled();
+      const viewport = screen.getByLabelText('Default only');
+      expect(() => fireEvent.scroll(viewport)).not.toThrow();
+    } finally {
+      if (prevMO === undefined) delete (globalThis as { MutationObserver?: unknown }).MutationObserver;
+      else (globalThis as { MutationObserver?: unknown }).MutationObserver = prevMO;
+    }
+  });
+
+  it('observes viewport and direct children only when a callback is provided', () => {
+    const mocks = installObserverMocks();
+    try {
+      render(
+        <ScrollArea aria-label="With callback" onReachBottom={() => {}}>
+          <ul><li>A</li><li>B</li></ul>
+        </ScrollArea>,
+      );
+      const viewport = screen.getByLabelText('With callback');
+      // ResizeObserver receives the viewport plus its direct <ul> child; the
+      // nested <li> elements are NOT individually observed.
+      const observed = mocks.observe.mock.calls.map(([node]) => node as Element);
+      expect(observed).toContain(viewport);
+      expect(observed.some((node) => node.tagName === 'UL')).toBe(true);
+      expect(observed.some((node) => node.tagName === 'LI')).toBe(false);
+      expect(mocks.mutationObserve).toHaveBeenCalledTimes(1);
+    } finally {
+      mocks.restore();
+    }
+  });
+
+  it('unobserves removed nodes from mutation records', () => {
+    const mocks = installObserverMocks();
+    try {
+      render(
+        <ScrollArea aria-label="Removal" onReachBottom={() => {}}>
+          <ul><li key="a">A</li></ul>
+        </ScrollArea>,
+      );
+      const removed = document.createElement('li');
+      const record = {
+        addedNodes: [],
+        removedNodes: [removed],
+      } as unknown as MutationRecord;
+      mocks.fireMutations([record]);
+      expect(mocks.unobserve).toHaveBeenCalledWith(removed);
+    } finally {
+      mocks.restore();
+    }
+  });
+});

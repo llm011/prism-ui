@@ -58,6 +58,9 @@ function useReachEdges(
   onReachTop: ScrollAreaReachEdgeHandler | undefined,
   onReachBottom: ScrollAreaReachEdgeHandler | undefined,
 ) {
+  const enabled = Boolean(onReachTop || onReachBottom);
+  const enabledRef = useRef(enabled);
+  enabledRef.current = enabled;
   const stateRef = useRef<EdgeState>({ top: false, bottom: false, primed: false, overflowing: false });
   // Always invoke the latest callbacks/threshold without re-creating observers.
   const configRef = useRef({ threshold, onReachTop, onReachBottom });
@@ -119,12 +122,16 @@ function useReachEdges(
       return;
     }
 
-    // Transitioning from fitted content to overflow is a geometry change;
-    // rebase silently so the next real scroll entry fires.
-    if (!state.overflowing) {
-      syncGeometry(el);
-      return;
+    // A scroll event is a real user/programmatic action, so evaluate it even
+    // when content just transitioned from fitted to overflowing (for example
+    // a host appended rows and the user scrolls immediately). A fitted state
+    // marks both edges "entered"; clear those stale flags so the first scroll
+    // after growth can notify. Geometry observers still rebase silently.
+    if (!state.overflowing && max > EDGE_EPSILON) {
+      state.top = false;
+      state.bottom = false;
     }
+    state.overflowing = max > EDGE_EPSILON;
 
     if (atTop && !state.top) {
       state.top = true;
@@ -142,40 +149,48 @@ function useReachEdges(
     }
   }, [syncGeometry]);
 
-  // Geometry changes are silent syncs. ResizeObserver/Mutation callbacks are
-  // observation-only: the component never writes scroll position, so content
-  // growth can never cause a layout/scroll feedback loop. Every descendant is
-  // observed so nested list wrappers, images and lazy media still re-check;
-  // mutations re-observe newly inserted subtrees.
+  // Geometry observation is installed ONLY while at least one edge callback is
+  // present, so default ScrollArea usage keeps its existing behavior and
+  // adds no observers or mutation work. The viewport and its direct content
+  // children are the stable nodes that determine scroll geometry; direct
+  // child-list replacement (the common append/prepend case) is covered by the
+  // childList observer. ResizeObserver/Mutation callbacks are observation-only:
+  // the component never writes scroll position, so content growth cannot cause
+  // a layout/scroll feedback loop.
   useEffect(() => {
+    if (!enabled) return undefined;
     const el = viewportRef.current;
-    if (!el) return;
+    if (!el) return undefined;
 
     let observer: ResizeObserver | undefined;
     if (typeof ResizeObserver !== 'undefined') {
       observer = new ResizeObserver(() => syncGeometry(el));
-      const observeTree = (root: Element) => {
-        observer?.observe(root);
-        root.querySelectorAll('*').forEach((node) => observer?.observe(node));
-      };
-      observeTree(el);
+      observer.observe(el);
+      for (const child of Array.from(el.children)) observer.observe(child);
     }
 
     let mutations: MutationObserver | undefined;
     if (typeof MutationObserver !== 'undefined') {
       mutations = new MutationObserver((records) => {
         for (const record of records) {
+          // New top-level content nodes can change geometry; observe them and
+          // drop removed nodes so the observer set cannot grow unbounded.
           for (const node of Array.from(record.addedNodes)) {
+            if (node.nodeType === 1) observer?.observe(node as Element);
+          }
+          for (const node of Array.from(record.removedNodes)) {
             if (node.nodeType === 1) {
               const element = node as Element;
-              observer?.observe(element);
-              element.querySelectorAll('*').forEach((child) => observer?.observe(child));
+              observer?.unobserve(element);
+              element.querySelectorAll?.('*').forEach((child) => observer?.unobserve(child));
             }
           }
         }
         syncGeometry(el);
       });
-      mutations.observe(el, { childList: true, subtree: true });
+      // Direct children only: nested list updates are covered by ResizeObserver
+      // on the observed content container; subtree childList would over-observe.
+      mutations.observe(el, { childList: true });
     }
 
     // Prime silently after commit so mounting at an edge never notifies.
@@ -185,9 +200,14 @@ function useReachEdges(
       observer?.disconnect();
       mutations?.disconnect();
     };
-  }, [syncGeometry, viewportRef]);
+  }, [enabled, syncGeometry, viewportRef]);
 
-  return evaluateScroll;
+  // Without callbacks, scroll events must not run edge bookkeeping at all.
+  const handleScroll = useCallback((event: UIEvent<HTMLDivElement>) => {
+    if (enabledRef.current) evaluateScroll(event.currentTarget);
+  }, [evaluateScroll]);
+
+  return enabled ? handleScroll : undefined;
 }
 
 /* -------------------------------------------------------------------------- */
@@ -346,7 +366,7 @@ function ScrollAreaImpl(
     }
   }, [userViewportRef]);
 
-  const evaluateEdges = useReachEdges(
+  const edgeScrollHandler = useReachEdges(
     innerViewportRef as RefObject<HTMLDivElement | null>,
     reachThreshold,
     onReachTop,
@@ -355,8 +375,8 @@ function ScrollAreaImpl(
 
   const handleScroll = useCallback((event: UIEvent<HTMLDivElement>) => {
     onScroll?.(event);
-    evaluateEdges(event.currentTarget);
-  }, [onScroll, evaluateEdges]);
+    edgeScrollHandler?.(event);
+  }, [onScroll, edgeScrollHandler]);
 
   return (
     <Primitive.Root

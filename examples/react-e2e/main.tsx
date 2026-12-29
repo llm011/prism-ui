@@ -703,13 +703,49 @@ function App() {
               <p className="status">Padded shell (12px padding + 1px border); bar hugs the inner right edge:</p>
               <ScrollArea
                 aria-label="Padded shell scroll"
-                className="scroll-shell__area scroll-shell__bleed"
-                style={{ blockSize: 180 }}
+                className="scroll-shell__area prism-scroll-area--bleed"
+                style={{ blockSize: 150 }}
                 reachThreshold={0}
                 onReachBottom={() => record('scroll-reach:padded-bottom')}
               >
                 <ul className="scroll-case__list">
-                  {Array.from({ length: 18 }, (_, index) => <li key={index}>Shell row {index + 1}</li>)}
+                  {Array.from({ length: 14 }, (_, index) => <li key={index}>Shell row {index + 1}</li>)}
+                </ul>
+                <ScrollArea
+                  aria-label="Nested inside bleed shell"
+                  className="scroll-case scroll-shell__nested"
+                  style={{ blockSize: 54, marginInlineEnd: 0 }}
+                >
+                  <ul className="scroll-case__list">
+                    {Array.from({ length: 8 }, (_, index) => <li key={index}>Nested row {index + 1}</li>)}
+                  </ul>
+                </ScrollArea>
+              </ScrollArea>
+            </div>
+
+            <div data-testid="scroll-padded-shell-short" className="scroll-shell">
+              <p className="status">Bleed area, short list: text inset stays at shell padding:</p>
+              <ScrollArea
+                aria-label="Bleed short"
+                className="prism-scroll-area--bleed scroll-shell__area"
+                style={{ blockSize: 90 }}
+              >
+                <ul className="scroll-case__list">
+                  <li>Only one row</li>
+                </ul>
+              </ScrollArea>
+            </div>
+
+            <div data-testid="scroll-padded-shell-yoff" className="scroll-shell">
+              <p className="status">Bleed area, vertical bar disabled: text inset unchanged:</p>
+              <ScrollArea
+                aria-label="Bleed y-off"
+                className="prism-scroll-area--bleed scroll-shell__area"
+                verticalScrollbar={false}
+                style={{ blockSize: 120 }}
+              >
+                <ul className="scroll-case__list">
+                  {Array.from({ length: 12 }, (_, index) => <li key={index}>No-bar row {index + 1}</li>)}
                 </ul>
               </ScrollArea>
             </div>
