@@ -499,3 +499,60 @@ describe('edge observers are opt-in', () => {
     }
   });
 });
+
+describe('reach threshold updates', () => {
+  let scrollTopValue = 0;
+  const descriptors: Record<string, PropertyDescriptor | undefined> = {};
+  const defineMetric = (prop: string, value: number | (() => number)) => {
+    if (!(prop in descriptors)) descriptors[prop] = Object.getOwnPropertyDescriptor(HTMLElement.prototype, prop);
+    Object.defineProperty(HTMLElement.prototype, prop, {
+      configurable: true,
+      get: typeof value === 'function' ? value : () => value,
+    });
+  };
+
+  beforeEach(() => {
+    scrollTopValue = 0;
+    Object.defineProperty(HTMLElement.prototype, 'scrollTop', {
+      configurable: true,
+      get() { return scrollTopValue; },
+      set(v: number) { scrollTopValue = v; },
+    });
+    defineMetric('clientHeight', 120);
+    defineMetric('scrollHeight', 600);
+  });
+
+  afterEach(() => {
+    for (const [prop, descriptor] of Object.entries(descriptors)) {
+      if (descriptor) Object.defineProperty(HTMLElement.prototype, prop, descriptor);
+      else delete (HTMLElement.prototype as unknown as Record<string, unknown>)[prop];
+    }
+    for (const key of Object.keys(descriptors)) delete descriptors[key];
+  });
+
+  it('applies a changed threshold on the next scroll without emitting on prop change', async () => {
+    const onReachBottom = vi.fn();
+    const { rerender } = render(
+      <ScrollArea aria-label="Threshold" reachThreshold={0} onReachBottom={onReachBottom}>
+        <div style={{ height: 1000 }}>Long</div>
+      </ScrollArea>,
+    );
+    const viewport = await screen.findByLabelText('Threshold');
+    await act(async () => { await new Promise((r) => setTimeout(r, 0)); });
+    // max=480; at 400 with threshold 0, not at bottom.
+    scrollTopValue = 400;
+    fireEvent.scroll(viewport);
+    expect(onReachBottom).not.toHaveBeenCalled();
+
+    rerender(
+      <ScrollArea aria-label="Threshold" reachThreshold={100} onReachBottom={onReachBottom}>
+        <div style={{ height: 1000 }}>Long</div>
+      </ScrollArea>,
+    );
+    // Prop change alone does not evaluate/notify.
+    expect(onReachBottom).not.toHaveBeenCalled();
+    fireEvent.scroll(viewport);
+    expect(onReachBottom).toHaveBeenCalledTimes(1);
+    expect(onReachBottom.mock.calls[0]?.[0].threshold).toBe(100);
+  });
+});
