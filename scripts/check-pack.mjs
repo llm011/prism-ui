@@ -44,6 +44,8 @@ for (const required of [
   'LICENSE',
   'dist/react/index.js',
   'dist/react/index.d.ts',
+  'dist/react/i18n.js',
+  'dist/react/i18n.d.ts',
   'dist/elements/index.js',
   'dist/elements/index.d.ts',
   'dist/styles.css',

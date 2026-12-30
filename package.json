@@ -1,6 +1,6 @@
 {
   "name": "@llm011/prism-ui",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "Prism-themed Base UI components for React and prebundled browser ESM.",
   "type": "module",
   "license": "MIT",
@@ -56,6 +56,10 @@
     "./react/toast": {
       "types": "./dist/react/toast.d.ts",
       "import": "./dist/react/toast.js"
+    },
+    "./react/i18n": {
+      "types": "./dist/react/i18n.d.ts",
+      "import": "./dist/react/i18n.js"
     },
     "./react/pagination": {
       "types": "./dist/react/pagination.d.ts",

@@ -1,6 +1,7 @@
 import { createRoot } from 'react-dom/client';
 import type { ReactNode } from 'react';
 import { Panel, type PanelBodyPadding, type PanelSize, type PanelVariant } from '../kit/panel.js';
+import { I18nProvider, type PartialPrismMessages, type PrismLocale } from '../kit/i18n.js';
 
 export interface BrowserPanelOptions {
   title?: string;
@@ -30,13 +31,15 @@ export interface BrowserPanelOptions {
   loading?: boolean;
   empty?: ReactNode;
   className?: string;
+  locale?: PrismLocale;
+  messages?: PartialPrismMessages;
 }
 
 /** Mount a Prism Panel into an application-owned container. */
 export function mountPanel(container: HTMLElement, options: BrowserPanelOptions = {}) {
   const root = createRoot(container);
   const content = options.body ?? options.children;
-  root.render(
+  const tree = (
     <Panel
       variant={options.variant}
       size={options.size}
@@ -63,7 +66,12 @@ export function mountPanel(container: HTMLElement, options: BrowserPanelOptions 
       )}
       {(content != null || options.loading || options.empty != null) && <Panel.Body>{content}</Panel.Body>}
       {options.footer != null && <Panel.Footer>{options.footer}</Panel.Footer>}
-    </Panel>,
+    </Panel>
+  );
+  root.render(
+    options.locale != null || options.messages != null
+      ? <I18nProvider locale={options.locale} messages={options.messages}>{tree}</I18nProvider>
+      : tree,
   );
   return () => root.unmount();
 }

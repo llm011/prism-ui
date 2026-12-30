@@ -2,6 +2,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { useState } from 'react';
 import { Badge, type BadgeVariant } from '../kit/badge.js';
 import { DataTable, type DataTableColumn, type TableSortState } from '../kit/table.js';
+import { I18nProvider, type PartialPrismMessages, type PrismLocale } from '../kit/i18n.js';
 
 export type BrowserTableRow = Record<string, unknown>;
 export type BrowserTableSortDirection = 'asc' | 'desc';
@@ -37,6 +38,10 @@ export interface BrowserTableOptions {
   defaultSelectedKeys?: Array<string | number>;
   onSelectionChange?: (keys: Array<string | number>) => void;
   onRowClick?: (row: BrowserTableRow, index: number) => void;
+  /** Optional locale override for built-in table labels and empty text. */
+  locale?: PrismLocale;
+  /** Optional partial message overrides for built-in table labels. */
+  messages?: PartialPrismMessages;
 }
 
 export interface BrowserTableSortState {
@@ -108,7 +113,7 @@ export function mountTable(container: HTMLElement, options: BrowserTableOptions)
       render: (row) => renderCell(column, row[column.key], row),
     }));
 
-    return (
+    const table = (
       <DataTable<BrowserTableRow>
         columns={columns}
         rows={current.rows ?? current.data ?? []}
@@ -135,6 +140,9 @@ export function mountTable(container: HTMLElement, options: BrowserTableOptions)
         }}
       />
     );
+    return current.locale != null || current.messages != null
+      ? <I18nProvider locale={current.locale} messages={current.messages}>{table}</I18nProvider>
+      : table;
   }
 
   function Versioned() {

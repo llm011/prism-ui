@@ -9,6 +9,7 @@ import {
   type ReactNode,
 } from 'react';
 import { useOptionalTheme } from '../react/theme.js';
+import { usePrismMessages } from './i18n.js';
 
 export type ToastVariant = 'default' | 'info' | 'success' | 'warning' | 'danger';
 export type ToastPosition =
@@ -32,7 +33,7 @@ export interface ToastOptions {
   duration?: number;
   /** Optional action button / link rendered inside the toast. */
   action?: ReactNode;
-  /** Accessible label for the close button (default `'Dismiss notification'`). */
+  /** Accessible label for the close button (defaults to active i18n `toast.dismiss`). */
   closeLabel?: string;
 }
 
@@ -71,7 +72,7 @@ export interface ToastProviderProps {
   defaultDuration?: number;
   /** Screen corner / edge where toasts stack (default `'bottom-right'`). */
   position?: ToastPosition;
-  /** Accessible label for the viewport region (default `'Notifications'`). */
+  /** Accessible label for the viewport region (defaults to active i18n `toast.regionLabel`). */
   ariaLabel?: string;
   /** Additional class names on the toast viewport. */
   className?: string;
@@ -154,10 +155,11 @@ const ToastContext = createContext<ToastContextValue | null>(null);
 
 interface ToastItemProps {
   record: ToastRecord;
+  dismissLabel: string;
   onDismiss: (id: string) => void;
 }
 
-function ToastItem({ record, onDismiss }: ToastItemProps) {
+function ToastItem({ record, dismissLabel, onDismiss }: ToastItemProps) {
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
   const paused = hovered || focused;
@@ -227,7 +229,7 @@ function ToastItem({ record, onDismiss }: ToastItemProps) {
         type="button"
         className="prism-button prism-toast__close"
         data-size="sm"
-        aria-label={record.closeLabel ?? 'Dismiss notification'}
+        aria-label={record.closeLabel ?? dismissLabel}
         onClick={() => onDismiss(record.id)}
       >
         ×
@@ -245,11 +247,12 @@ export function ToastProvider({
   maxToasts = DEFAULT_MAX_TOASTS,
   defaultDuration = DEFAULT_DURATION,
   position = 'bottom-right',
-  ariaLabel = 'Notifications',
+  ariaLabel,
   className,
   registerGlobal = true,
 }: ToastProviderProps) {
   const theme = useOptionalTheme();
+  const messages = usePrismMessages();
   const [toasts, setToasts] = useState<ToastRecord[]>([]);
 
   const dismiss = useCallback((id: string) => {
@@ -300,10 +303,10 @@ export function ToastProvider({
         data-position={position}
         data-prism-theme={theme?.resolved}
         role="region"
-        aria-label={ariaLabel}
+        aria-label={ariaLabel ?? messages.toast.regionLabel}
       >
         {toasts.map((record) => (
-          <ToastItem key={record.id} record={record} onDismiss={dismiss} />
+          <ToastItem key={record.id} record={record} dismissLabel={messages.toast.dismiss} onDismiss={dismiss} />
         ))}
       </div>
     </ToastContext.Provider>

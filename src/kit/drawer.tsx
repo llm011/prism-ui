@@ -1,6 +1,7 @@
 import { Dialog as Primitive } from '@base-ui/react/dialog';
 import { forwardRef, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react';
 import { useOptionalTheme } from '../react/theme.js';
+import { usePrismMessages } from './i18n.js';
 
 export type DrawerSide = 'right' | 'left' | 'bottom' | 'top';
 export type DrawerSize = 'sm' | 'md' | 'lg' | 'xl' | 'full';
@@ -30,7 +31,7 @@ export interface DrawerContentProps {
   footer?: ReactNode;
   /** Show the close button in the shorthand header (default `true` when `title` is set). */
   showClose?: boolean;
-  /** Accessible label for the shorthand close button (default `'Close'`). */
+  /** Accessible label for the shorthand close button (defaults to active i18n `drawer.close`). */
   closeLabel?: string;
   children?: ReactNode;
 }
@@ -48,10 +49,11 @@ function DrawerContent({
   description,
   footer,
   showClose = true,
-  closeLabel = 'Close',
+  closeLabel,
   children,
 }: DrawerContentProps) {
   const theme = useOptionalTheme();
+  const messages = usePrismMessages();
   const hasShorthandHeader = title != null || description != null;
 
   return (
@@ -73,7 +75,7 @@ function DrawerContent({
                 {description != null && <DrawerDescription>{description}</DrawerDescription>}
               </div>
               {showClose && (
-                <Primitive.Close className="prism-button prism-drawer__close" data-size="sm" aria-label={closeLabel}>
+                <Primitive.Close className="prism-button prism-drawer__close" data-size="sm" aria-label={closeLabel ?? messages.drawer.close}>
                   ×
                 </Primitive.Close>
               )}

@@ -391,6 +391,54 @@ function ActivityList() {
 
 The `ScrollArea` namespace also exposes the raw `Root`, `Viewport`, `Scrollbar` (same class contract, with a default thumb), `Thumb`, `Corner` and `Content` for custom compositions. The browser mount `mountScrollArea(container, options)` returns a callable unmount handle that also exposes `.viewport` and `.scrollTo({ top, left, behavior })`; `content`/`children` accept React nodes, and `items` accepts plain strings or `{ label }` rows rendered as escaped text (there is no HTML-string injection option — build markup as nodes in the host if needed).
 
+## Internationalization (i18n)
+
+Prism UI includes a zero-dependency i18n layer exported from `.`, `@llm011/prism-ui/react`, and `@llm011/prism-ui/react/i18n`. It ships two built-in locale packs:
+
+- `en` (`enMessages`, default) — 100% backwards-compatible with 0.5.0.
+- `zh-CN` (`zhCNMessages`) — concise Chinese labels and ARIA strings.
+
+### React
+
+Wrap your app (or any subtree) in `<I18nProvider>`. Providers can be nested: omitting `locale` inherits the parent provider's locale and overrides, while passing `locale` switches the base pack for that subtree. Explicit component props always take precedence over provider `messages`, `locale`, and `enMessages`.
+
+```tsx
+import { I18nProvider, Pagination, Dialog, Drawer, ToastProvider, DataTable, Panel, Spinner } from '@llm011/prism-ui/react';
+
+export function App() {
+  return (
+    <I18nProvider
+      locale="zh-CN"
+      messages={{
+        pagination: { rangeSummary: (start, end, total) => `第 ${start}-${end} 条，共 ${total} 条` },
+      }}
+    >
+      <ToastProvider>
+        <Pagination page={1} total={95} pageSize={10} showSummary />
+        <DataTable columns={[{ key: 'name', header: '名称' }]} rows={[]} selectable />
+        <Spinner />
+      </ToastProvider>
+    </I18nProvider>
+  );
+}
+```
+
+### Browser mounts
+
+Standalone browser mounts fall back to `enMessages` by default. Call `setPrismLocale('zh-CN')` to switch the global fallback, or pass `locale` / `messages` per mount:
+
+```js
+import { mountPagination } from '@llm011/prism-ui/browser/pagination';
+
+mountPagination(document.querySelector('#pager'), {
+  page: 1,
+  total: 42,
+  pageSize: 10,
+  showSummary: true,
+  locale: 'zh-CN',
+});
+```
+
 ## Coverage and design
 
 See [component coverage](COVERAGE.md) for the reference inventory and entry matrix. Base UI 1.10.0 is MIT. [Base Nova's registry](https://ui.shadcn.com/r/styles/base-nova/registry.json) is a composition reference; no registry implementation or assets are copied. Browser runtime notices (including React and the bundled transitive packages) are shipped in `dist/THIRD-PARTY-NOTICES.txt`.

@@ -23,6 +23,7 @@ import {
   Dialog,
   Drawer,
   DropdownMenu,
+  I18nProvider,
   Input,
   Kbd,
   Pagination,
@@ -48,6 +49,7 @@ import {
   ToggleGroup,
   Tooltip,
   useTheme,
+  useToast,
   type ThemePreference,
 } from '../../src/react/index.js';
 
@@ -917,6 +919,46 @@ function App() {
             </ToastProvider>
           </Case>
 
+          <Case id="i18n-zh" title="i18n zh-CN" column>
+            <I18nProvider locale="zh-CN">
+              <ToastProvider position="bottom-left" registerGlobal={false}>
+                <div className="row" style={{ gap: '0.5rem', flexWrap: 'wrap' }}>
+                  <Dialog>
+                    <Dialog.Trigger className="prism-button">打开中文弹窗</Dialog.Trigger>
+                    <Dialog.Content title="中文弹窗">弹窗内容</Dialog.Content>
+                  </Dialog>
+                  <Drawer>
+                    <Drawer.Trigger className="prism-button">打开中文抽屉</Drawer.Trigger>
+                    <Drawer.Content title="中文抽屉">抽屉内容</Drawer.Content>
+                  </Drawer>
+                  <ZhToastTrigger />
+                </div>
+                <Pagination page={2} total={45} pageSize={20} showSummary />
+                <Panel loading data-testid="i18n-zh-panel">
+                  <Panel.Header><Panel.Title>中文面板</Panel.Title></Panel.Header>
+                  <Panel.Body>内容</Panel.Body>
+                </Panel>
+                <DataTable
+                  columns={[
+                    { key: 'name', header: '名称' },
+                    { key: 'active', header: '启用' },
+                  ]}
+                  rows={[]}
+                  selectable
+                />
+                <DataTable
+                  columns={[
+                    { key: 'name', header: '名称' },
+                    { key: 'active', header: '启用' },
+                  ]}
+                  rows={[{ id: 1, name: '节点 A', active: true }]}
+                  selectable
+                />
+                <Spinner />
+              </ToastProvider>
+            </I18nProvider>
+          </Case>
+
           <Case id="display" title="Display" column>
             <Avatar.Root aria-hidden="true"><Avatar.Fallback>AU</Avatar.Fallback></Avatar.Root>
             <Avatar.Root>
@@ -940,6 +982,13 @@ function App() {
         </main>
       </ThemeProvider>
     </div>
+  );
+}
+
+function ZhToastTrigger() {
+  const { toast: localToast } = useToast();
+  return (
+    <Button onClick={() => localToast.success('已保存')}>触发中文通知</Button>
   );
 }
 

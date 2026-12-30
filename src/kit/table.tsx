@@ -11,6 +11,7 @@ import {
   type ThHTMLAttributes,
 } from 'react';
 import { Checkbox as BaseCheckbox } from '@base-ui/react/checkbox';
+import { usePrismMessages } from './i18n.js';
 
 /* -------------------------------------------------------------------------- */
 /* Shared types                                                               */
@@ -406,12 +407,14 @@ export function DataTable<T extends TableRowData = Record<string, unknown>>({
   hover = true,
   dividers = 'rows',
   loading,
-  empty = 'No rows.',
+  empty,
   caption,
   edge = true,
   className,
   ...rest
 }: DataTableProps<T>) {
+  const messages = usePrismMessages();
+  const resolvedEmpty = empty === undefined ? messages.table.empty : empty;
   const items = rows ?? data ?? [];
   const [sortState, setSortState] = useState<TableSortState | null>(() => {
     if (defaultSortProp === null) return null;
@@ -529,7 +532,7 @@ export function DataTable<T extends TableRowData = Record<string, unknown>>({
             <Table.Head className="prism-table__select-cell" width={size === 'compact' ? 34 : 40}>
               {showSelectAll && (
                 <BaseCheckbox.Root
-                  aria-label={selection?.selectAllLabel ?? 'Select all'}
+                  aria-label={selection?.selectAllLabel ?? messages.table.selectAll}
                   checked={allSelected}
                   indeterminate={someSelected}
                   disabled={loading || selectableKeys.length === 0}
@@ -595,7 +598,7 @@ export function DataTable<T extends TableRowData = Record<string, unknown>>({
                   {showCheckbox && (
                     <Table.Cell className="prism-table__select-cell">
                       <BaseCheckbox.Root
-                        aria-label={selection?.rowLabel?.(row, index) ?? `Select row ${index + 1}`}
+                        aria-label={selection?.rowLabel?.(row, index) ?? messages.table.selectRow(index + 1)}
                         checked={checkedRow}
                         disabled={loading}
                         onCheckedChange={() => toggleRow(row, index)}
@@ -614,7 +617,7 @@ export function DataTable<T extends TableRowData = Record<string, unknown>>({
                         hideBelow={column.hideBelow}
                         className={column.sticky ? 'prism-table__col--sticky' : undefined}
                       >
-                        {column.render ? column.render(row, index) : formatCell(value)}
+                        {column.render ? column.render(row, index) : formatCell(value, messages.common.yes, messages.common.no)}
                       </Table.Cell>
                     );
                   })}
@@ -626,7 +629,7 @@ export function DataTable<T extends TableRowData = Record<string, unknown>>({
         <Table.Body>
           <Table.Row>
             <Table.Cell colSpan={colCount} className="prism-table__empty-cell">
-              {empty}
+              {resolvedEmpty}
             </Table.Cell>
           </Table.Row>
         </Table.Body>
@@ -635,9 +638,9 @@ export function DataTable<T extends TableRowData = Record<string, unknown>>({
   );
 }
 
-function formatCell(value: unknown): ReactNode {
+function formatCell(value: unknown, yesLabel: string, noLabel: string): ReactNode {
   if (value == null) return '';
   if (value instanceof Date) return value.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
-  if (typeof value === 'boolean') return value ? 'Yes' : 'No';
+  if (typeof value === 'boolean') return value ? yesLabel : noLabel;
   return String(value);
 }

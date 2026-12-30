@@ -8,12 +8,17 @@ import {
   type ToastPosition,
   type ToastProviderProps,
 } from '../kit/toast.js';
+import { I18nProvider, type PartialPrismMessages, type PrismLocale } from '../kit/i18n.js';
 
 export interface BrowserToastOptions extends Omit<ToastProviderProps, 'children'> {
   /** Initial toasts to display immediately after mounting. */
   initialToasts?: ToastOptions[];
   /** Called with the mounted imperative toast controller once ready. */
   onReady?: (api: ToastFn) => void;
+  /** Optional locale override for toast labels and ARIA strings. */
+  locale?: PrismLocale;
+  /** Optional partial message overrides for toast labels and ARIA strings. */
+  messages?: PartialPrismMessages;
 }
 
 export type BrowserToastHandle = (() => void) & {
@@ -112,7 +117,7 @@ export function mountToast(container: HTMLElement, options: BrowserToastOptions 
     options.onReady?.(ready);
   };
 
-  root.render(
+  const tree = (
     <ToastProvider
       maxToasts={options.maxToasts}
       defaultDuration={options.defaultDuration}
@@ -122,7 +127,12 @@ export function mountToast(container: HTMLElement, options: BrowserToastOptions 
       registerGlobal={options.registerGlobal}
     >
       <ToastBootstrap initialToasts={options.initialToasts} onReady={handleReady} />
-    </ToastProvider>,
+    </ToastProvider>
+  );
+  root.render(
+    options.locale != null || options.messages != null
+      ? <I18nProvider locale={options.locale} messages={options.messages}>{tree}</I18nProvider>
+      : tree,
   );
 
   const unmount = (() => {

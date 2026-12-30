@@ -1,4 +1,5 @@
 import { forwardRef, type HTMLAttributes, type ReactNode } from 'react';
+import { usePrismMessages } from './i18n.js';
 
 export type PaginationSize = 'sm' | 'md';
 
@@ -33,11 +34,11 @@ export interface PaginationProps extends Omit<HTMLAttributes<HTMLElement>, 'onCh
   disabled?: boolean;
   /** Control density: `'sm'` or `'md'` (default `'md'`). */
   size?: PaginationSize;
-  /** Text / node for the Previous button (default `'Previous'`). */
+  /** Text / node for the Previous button (defaults to active i18n `pagination.previous`). */
   prevLabel?: ReactNode;
-  /** Text / node for the Next button (default `'Next'`). */
+  /** Text / node for the Next button (defaults to active i18n `pagination.next`). */
   nextLabel?: ReactNode;
-  /** Accessible name for the `<nav>` landmark (default `'Pagination'`). */
+  /** Accessible name for the `<nav>` landmark (defaults to active i18n `pagination.ariaLabel`). */
   'aria-label'?: string;
 }
 
@@ -129,14 +130,15 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(function Pagi
     showSummary = false,
     disabled = false,
     size = 'md',
-    prevLabel = 'Previous',
-    nextLabel = 'Next',
-    'aria-label': ariaLabel = 'Pagination',
+    prevLabel,
+    nextLabel,
+    'aria-label': ariaLabel,
     className,
     ...props
   },
   ref,
 ) {
+  const messages = usePrismMessages();
   const safeTotal = total != null && Number.isFinite(total) ? Math.max(0, Math.floor(total)) : undefined;
   const safePageSize = Number.isFinite(pageSize) && pageSize > 0 ? Math.floor(pageSize) : 20;
   const rawTotalPages =
@@ -180,11 +182,11 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(function Pagi
   let resolvedSummary: ReactNode = summary;
   if (resolvedSummary == null && showSummary && safeTotal != null) {
     if (safeTotal === 0) {
-      resolvedSummary = '0 items';
+      resolvedSummary = messages.pagination.emptySummary;
     } else {
       const start = (safePage - 1) * safePageSize + 1;
       const end = Math.min(safePage * safePageSize, safeTotal);
-      resolvedSummary = `${start}–${end} of ${safeTotal}`;
+      resolvedSummary = messages.pagination.rangeSummary(start, end, safeTotal);
     }
   }
 
@@ -192,7 +194,7 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(function Pagi
     <nav
       {...props}
       ref={ref}
-      aria-label={ariaLabel}
+      aria-label={ariaLabel ?? messages.pagination.ariaLabel}
       className={cx('prism-pagination', 'prism-root', className)}
       data-size={size}
       data-mode={isNumberedMode ? 'pages' : 'cursor'}
@@ -207,10 +209,10 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(function Pagi
           className="prism-button prism-pagination__prev"
           data-size={size === 'sm' ? 'sm' : undefined}
           disabled={disabled || !canPrev}
-          aria-label="Previous page"
+          aria-label={messages.pagination.previousPage}
           onClick={handlePrev}
         >
-          {prevLabel}
+          {prevLabel ?? messages.pagination.previous}
         </button>
 
         {isNumberedMode && (
@@ -232,7 +234,7 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(function Pagi
                     data-size={size === 'sm' ? 'sm' : undefined}
                     data-current={isCurrent || undefined}
                     aria-current={isCurrent ? 'page' : undefined}
-                    aria-label={`Page ${item}`}
+                    aria-label={messages.pagination.pageLabel(item)}
                     disabled={disabled}
                     onClick={() => handlePage(item)}
                   >
@@ -249,10 +251,10 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(function Pagi
           className="prism-button prism-pagination__next"
           data-size={size === 'sm' ? 'sm' : undefined}
           disabled={disabled || !canNext}
-          aria-label="Next page"
+          aria-label={messages.pagination.nextPage}
           onClick={handleNext}
         >
-          {nextLabel}
+          {nextLabel ?? messages.pagination.next}
         </button>
       </div>
     </nav>
