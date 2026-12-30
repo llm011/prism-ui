@@ -77,8 +77,8 @@ const Content = forwardRef<HTMLDivElement, TooltipContentProps>(function Tooltip
           data-prism-theme={theme?.resolved}
         >
           {children}
+          {arrow && <Arrow />}
         </P.Popup>
-        {arrow && <Arrow />}
       </P.Positioner>
     </P.Portal>
   );

@@ -20,7 +20,7 @@ test.describe('Tooltip and DropdownMenu upstream APIs', () => {
     const pos = tip.locator('..');
     await expect(pos).toHaveAttribute('data-side', 'right');
     await expect(pos).toHaveClass(/tip-pos-extra/);
-    await expect(tip.locator('..').locator('.prism-arrow')).toHaveCount(1);
+    await expect(tip.locator('.prism-arrow')).toHaveCount(1);
 
     // sideOffset=16: popup left edge settles ~16px to the right of trigger right edge (after entry animation).
     await expect

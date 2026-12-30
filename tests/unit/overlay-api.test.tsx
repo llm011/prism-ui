@@ -35,8 +35,9 @@ describe('Tooltip upstream API', () => {
     expect(popup).toHaveClass('prism-tooltip', 'custom-tip');
     expect(popup).toHaveAttribute('data-testid', 'tip-popup');
     expect(ref.current).toBe(popup);
-    const arrow = popup.parentElement?.querySelector('.prism-arrow');
+    const arrow = popup.querySelector('.prism-arrow');
     expect(arrow).not.toBeNull();
+    expect(popup.contains(arrow)).toBe(true);
     expect(popup.parentElement).toHaveClass('prism-float-positioner', 'custom-pos');
     await waitFor(() =>
       expect(screen.getByRole('tooltip').parentElement).toHaveAttribute('data-side', 'right'),
