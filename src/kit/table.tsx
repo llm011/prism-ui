@@ -135,6 +135,7 @@ const TableHeadCell = forwardRef<HTMLTableCellElement, TableHeadProps>(function 
   { className, sortable, sortDirection, onSortChange, align, width, hideBelow, scope, children, style, onClick, ...props },
   ref,
 ) {
+  const messages = usePrismMessages();
   const direction = toDirection(sortDirection);
   const cellStyle: CSSProperties = { textAlign: align, width: toWidth(width), ...style };
   const sortHandler = sortable ? () => onSortChange?.() : undefined;
@@ -157,7 +158,7 @@ const TableHeadCell = forwardRef<HTMLTableCellElement, TableHeadProps>(function 
       onClick={onClick}
     >
       {sortable ? (
-        <button type="button" className="prism-table__sort" onClick={sortHandler}>
+        <button type="button" className="prism-table__sort" title={messages.table.sort} onClick={sortHandler}>
           <span className="prism-table__sort-label">{children}</span>
           <span className="prism-table__sort-icon" aria-hidden="true" data-direction={direction ?? 'none'}>
             <svg viewBox="0 0 16 16" width="12" height="12" focusable="false">

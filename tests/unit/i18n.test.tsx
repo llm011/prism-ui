@@ -12,19 +12,24 @@ import {
   enMessages,
   getPrismLocale,
   getPrismMessages,
+  mergePrismMessages,
   resolvePrismMessages,
   setPrismLocale,
   toast,
   usePrismI18n,
   usePrismMessages,
   zhCNMessages,
+  type PrismLocale,
 } from '../../src/react/index.js';
 import { Dialog as LegacyDialog } from '../../src/react/dialog.js';
 import { mountAlertDialog } from '../../src/browser/alert-dialog.js';
 import { mountDialog } from '../../src/browser/dialog.js';
 import { mountDrawer } from '../../src/browser/drawer.js';
+import { setPrismLocale as setBrowserPrismLocale, getPrismLocale as getBrowserPrismLocale } from '../../src/browser/i18n.js';
 import { mountPagination } from '../../src/browser/pagination.js';
 import { mountPanel } from '../../src/browser/panel.js';
+import { mountPopover } from '../../src/browser/popover.js';
+import { mountSelect } from '../../src/browser/select.js';
 import { mountSpinner } from '../../src/browser/spinner.js';
 import { mountTable } from '../../src/browser/table.js';
 import { mountToast } from '../../src/browser/toast.js';
@@ -299,8 +304,56 @@ describe('global locale helper & browser mounts', () => {
     expect(custom.dialog.close).toBe('Close');
   });
 
+  it('ignores explicit undefined overrides in mergePrismMessages', () => {
+    const merged = mergePrismMessages(zhCNMessages, {
+      dialog: { close: undefined },
+      pagination: { previous: undefined, next: '下页' },
+    });
+    expect(merged.dialog.close).toBe('关闭');
+    expect(merged.pagination.previous).toBe('上一页');
+    expect(merged.pagination.next).toBe('下页');
+  });
+
+  it('normalizes unknown locale and prototype keys to en in I18nProvider and helpers', () => {
+    render(
+      <>
+        <I18nProvider locale={'fr-FR' as PrismLocale}>
+          <div data-testid="unknown-locale"><Probe /></div>
+        </I18nProvider>
+        <I18nProvider locale={'toString' as PrismLocale}>
+          <div data-testid="proto-locale"><Probe /></div>
+        </I18nProvider>
+      </>,
+    );
+    expect(screen.getByTestId('unknown-locale')).toHaveTextContent('en:Close:Previous');
+    expect(screen.getByTestId('proto-locale')).toHaveTextContent('en:Close:Previous');
+    expect(resolvePrismMessages('toString' as PrismLocale).dialog.close).toBe('Close');
+    setBrowserPrismLocale('constructor' as PrismLocale);
+    expect(getBrowserPrismLocale()).toBe('en');
+  });
+
+  it('localizes Panel collapse/expand title and DataTable sort button title', () => {
+    render(
+      <I18nProvider locale="zh-CN">
+        <Panel collapsible defaultOpen>
+          <Panel.Header><Panel.Title>折叠面板</Panel.Title></Panel.Header>
+          <Panel.Body>内容</Panel.Body>
+        </Panel>
+        <DataTable
+          columns={[{ key: 'name', header: '名称', sortable: true }]}
+          rows={[{ id: 1, name: '甲' }]}
+        />
+      </I18nProvider>,
+    );
+    const collapseBtn = screen.getByRole('button', { name: '折叠面板' });
+    expect(collapseBtn).toHaveAttribute('title', '收起');
+    fireEvent.click(collapseBtn);
+    expect(collapseBtn).toHaveAttribute('title', '展开');
+    expect(screen.getByRole('button', { name: '名称' })).toHaveAttribute('title', '排序');
+  });
+
   it('browser mounts honor locale: "zh-CN"', () => {
-    const containers = Array.from({ length: 8 }, () => {
+    const containers = Array.from({ length: 10 }, () => {
       const el = document.createElement('div');
       document.body.appendChild(el);
       return el;
@@ -317,7 +370,19 @@ describe('global locale helper & browser mounts', () => {
         mountPanel(containers[5]!, { title: '面板', loading: true, locale: 'zh-CN' }),
         mountSpinner(containers[6]!, { locale: 'zh-CN' }),
         mountTable(containers[7]!, { columns: [{ key: 'name', header: '名称' }], rows: [], selectable: true, locale: 'zh-CN' }),
+        mountSelect(containers[8]!, { items: [{ value: 'a', label: '甲' }], locale: 'zh-CN' }),
+        mountPopover(containers[9]!, { trigger: '气泡', title: '气泡标题', locale: 'zh-CN' }),
       ];
+    });
+
+    expect(screen.getByText('请选择…')).toBeInTheDocument();
+
+    act(() => {
+      fireEvent.click(screen.getByRole('button', { name: '气泡' }));
+    });
+    expect(screen.getByRole('button', { name: '关闭' })).toBeInTheDocument();
+    act(() => {
+      fireEvent.click(screen.getByRole('button', { name: '关闭' }));
     });
 
     act(() => {

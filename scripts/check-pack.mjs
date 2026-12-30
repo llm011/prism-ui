@@ -51,6 +51,7 @@ for (const required of [
   'dist/styles.css',
   'dist/tokens.css',
   'dist/browser/button.js',
+  'dist/browser/i18n.js',
   'dist/browser/dialog.js',
   'dist/browser/drawer.js',
   'dist/react/drawer.js',

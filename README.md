@@ -425,17 +425,19 @@ export function App() {
 
 ### Browser mounts
 
-Standalone browser mounts fall back to `enMessages` by default. Call `setPrismLocale('zh-CN')` to switch the global fallback, or pass `locale` / `messages` per mount:
+Standalone browser mounts fall back to `enMessages` by default. Import `setPrismLocale` from `@llm011/prism-ui/browser/i18n` (shared chunk with the other browser mounts) to switch the global fallback, or pass `locale` / `messages` per mount:
 
 ```js
+import { setPrismLocale } from '@llm011/prism-ui/browser/i18n';
 import { mountPagination } from '@llm011/prism-ui/browser/pagination';
+
+setPrismLocale('zh-CN');
 
 mountPagination(document.querySelector('#pager'), {
   page: 1,
   total: 42,
   pageSize: 10,
   showSummary: true,
-  locale: 'zh-CN',
 });
 ```
 

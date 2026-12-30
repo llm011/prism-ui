@@ -22,9 +22,16 @@ export interface PrismMessages {
     done: string;
   };
   alertDialog: {
+    /** Reserved for custom alert dialog close buttons. */
     close: string;
     cancel: string;
     confirm: string;
+  };
+  popover: {
+    close: string;
+  };
+  select: {
+    placeholder: string;
   };
   toast: {
     regionLabel: string;
@@ -42,6 +49,7 @@ export interface PrismMessages {
   };
   table: {
     empty: string;
+    /** Reserved for custom table loading indicators. */
     loading: string;
     selectAll: string;
     selectRow: (rowNumber: number) => string;
@@ -81,6 +89,12 @@ export const enMessages: PrismMessages = {
     close: 'Close',
     cancel: 'Cancel',
     confirm: 'Confirm',
+  },
+  popover: {
+    close: 'Close',
+  },
+  select: {
+    placeholder: 'Select…',
   },
   toast: {
     regionLabel: 'Notifications',
@@ -134,6 +148,12 @@ export const zhCNMessages: PrismMessages = {
     cancel: '取消',
     confirm: '确认',
   },
+  popover: {
+    close: '关闭',
+  },
+  select: {
+    placeholder: '请选择…',
+  },
   toast: {
     regionLabel: '通知',
     dismiss: '关闭通知',
@@ -167,17 +187,35 @@ export const prismLocales: Record<PrismLocale, PrismMessages> = {
   'zh-CN': zhCNMessages,
 };
 
+function mergeSection<T extends object>(base: T, overrides?: Partial<T>): T {
+  if (!overrides) return base;
+  const next = { ...base };
+  for (const key of Object.keys(overrides) as Array<keyof T>) {
+    const value = overrides[key];
+    if (value !== undefined) next[key] = value as T[keyof T];
+  }
+  return next;
+}
+
+function normalizeLocale(locale: unknown): PrismLocale {
+  return typeof locale === 'string' && Object.hasOwn(prismLocales, locale)
+    ? (locale as PrismLocale)
+    : 'en';
+}
+
 export function mergePrismMessages(base: PrismMessages, overrides?: PartialPrismMessages): PrismMessages {
   if (!overrides) return base;
   return {
-    common: overrides.common ? { ...base.common, ...overrides.common } : base.common,
-    dialog: overrides.dialog ? { ...base.dialog, ...overrides.dialog } : base.dialog,
-    drawer: overrides.drawer ? { ...base.drawer, ...overrides.drawer } : base.drawer,
-    alertDialog: overrides.alertDialog ? { ...base.alertDialog, ...overrides.alertDialog } : base.alertDialog,
-    toast: overrides.toast ? { ...base.toast, ...overrides.toast } : base.toast,
-    pagination: overrides.pagination ? { ...base.pagination, ...overrides.pagination } : base.pagination,
-    table: overrides.table ? { ...base.table, ...overrides.table } : base.table,
-    panel: overrides.panel ? { ...base.panel, ...overrides.panel } : base.panel,
+    common: mergeSection(base.common, overrides.common),
+    dialog: mergeSection(base.dialog, overrides.dialog),
+    drawer: mergeSection(base.drawer, overrides.drawer),
+    alertDialog: mergeSection(base.alertDialog, overrides.alertDialog),
+    popover: mergeSection(base.popover, overrides.popover),
+    select: mergeSection(base.select, overrides.select),
+    toast: mergeSection(base.toast, overrides.toast),
+    pagination: mergeSection(base.pagination, overrides.pagination),
+    table: mergeSection(base.table, overrides.table),
+    panel: mergeSection(base.panel, overrides.panel),
   };
 }
 
@@ -189,7 +227,7 @@ let globalMessages: PrismMessages = enMessages;
  * `<I18nProvider>` wraps a component, and by standalone browser mounts.
  */
 export function setPrismLocale(locale: PrismLocale, messages?: PartialPrismMessages): void {
-  globalLocale = prismLocales[locale] ? locale : 'en';
+  globalLocale = normalizeLocale(locale);
   globalMessages = mergePrismMessages(prismLocales[globalLocale], messages);
 }
 
@@ -205,7 +243,7 @@ export function getPrismMessages(): PrismMessages {
 
 /** Resolves messages for a specific locale/override pair without mutating global state. */
 export function resolvePrismMessages(locale?: PrismLocale, messages?: PartialPrismMessages): PrismMessages {
-  const base = locale ? (prismLocales[locale] ?? enMessages) : globalMessages;
+  const base = locale != null ? prismLocales[normalizeLocale(locale)] : globalMessages;
   return mergePrismMessages(base, messages);
 }
 
@@ -232,8 +270,8 @@ export interface I18nProviderProps {
 export function I18nProvider({ locale, messages, children }: I18nProviderProps) {
   const parent = useContext(I18nContext);
   const value = useMemo<PrismI18nContextValue>(() => {
-    const resolvedLocale: PrismLocale = locale ?? parent?.locale ?? globalLocale;
-    const base = locale != null ? (prismLocales[locale] ?? enMessages) : (parent?.messages ?? globalMessages);
+    const resolvedLocale: PrismLocale = locale != null ? normalizeLocale(locale) : (parent?.locale ?? globalLocale);
+    const base = locale != null ? prismLocales[resolvedLocale] : (parent?.messages ?? globalMessages);
     return {
       locale: resolvedLocale,
       messages: mergePrismMessages(base, messages),

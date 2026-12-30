@@ -145,6 +145,7 @@ const Title = forwardRef<HTMLHeadingElement, PanelTitleProps>(function PanelTitl
   ref,
 ) {
   const ctx = useContext(PanelContext);
+  const messages = usePrismMessages();
   const content = (
     <>
       {icon != null && (
@@ -164,6 +165,7 @@ const Title = forwardRef<HTMLHeadingElement, PanelTitleProps>(function PanelTitl
           className="prism-panel__collapse-trigger"
           aria-expanded={ctx.isOpen}
           aria-controls={ctx.bodyId}
+          title={ctx.isOpen ? messages.panel.collapse : messages.panel.expand}
           onClick={ctx.toggle}
         >
           <span className="prism-panel__chevron" aria-hidden="true" data-open={ctx.isOpen ? 'true' : 'false'}>

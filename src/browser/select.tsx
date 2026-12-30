@@ -1,6 +1,7 @@
 import { createRoot } from 'react-dom/client';
 import { useState } from 'react';
 import { Select } from '../kit/select.js';
+import { I18nProvider, resolvePrismMessages, type PartialPrismMessages, type PrismLocale } from '../kit/i18n.js';
 
 export interface BrowserSelectItem {
   value: string;
@@ -24,6 +25,8 @@ export interface BrowserSelectOptions {
   defaultValue?: string;
   value?: string;
   disabled?: boolean;
+  locale?: PrismLocale;
+  messages?: PartialPrismMessages;
   onValueChange?: (value: string | null) => void;
 }
 
@@ -36,7 +39,8 @@ export function mountSelect(container: HTMLElement, options: BrowserSelectOption
   // `defaultValue`; a controlled one passes `value` and updates it from
   // `onValueChange` (or `update`), without re-mounting the whole tree.
   function Mounted() {
-    return (
+    const messages = resolvePrismMessages(current.locale, current.messages);
+    const tree = (
       <Select.Root
         items={current.items}
         name={current.name}
@@ -47,7 +51,7 @@ export function mountSelect(container: HTMLElement, options: BrowserSelectOption
       >
         {current.label != null && <Select.Label>{current.label}</Select.Label>}
         <Select.Trigger aria-label={current.label ?? current.placeholder} disabled={current.disabled}>
-          <Select.Value placeholder={current.placeholder ?? 'Select…'} />
+          <Select.Value placeholder={current.placeholder ?? messages.select.placeholder} />
         </Select.Trigger>
         <Select.Content container={container.closest<HTMLElement>('[data-prism-theme]') ?? undefined}>
           {current.items.map((item) => (
@@ -56,6 +60,9 @@ export function mountSelect(container: HTMLElement, options: BrowserSelectOption
         </Select.Content>
       </Select.Root>
     );
+    return current.locale != null || current.messages != null
+      ? <I18nProvider locale={current.locale} messages={current.messages}>{tree}</I18nProvider>
+      : tree;
   }
 
   // A version state forces the inner tree to re-render when `update` is called.

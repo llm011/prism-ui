@@ -74,6 +74,7 @@
       "import": "./dist/elements/dialog.js"
     },
     "./browser/button": "./dist/browser/button.js",
+    "./browser/i18n": "./dist/browser/i18n.js",
     "./browser/dialog": "./dist/browser/dialog.js",
     "./browser/drawer": "./dist/browser/drawer.js",
     "./browser/toast": "./dist/browser/toast.js",
