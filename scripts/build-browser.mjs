@@ -29,6 +29,7 @@ const result = await build({
     panel: 'src/browser/panel.tsx',
     checkbox: 'src/browser/checkbox.tsx',
     'dropdown-menu': 'src/browser/dropdown-menu.tsx',
+    i18n: 'src/browser/i18n.ts',
     input: 'src/browser/input.tsx',
     kbd: 'src/browser/kbd.tsx',
     pagination: 'src/browser/pagination.tsx',

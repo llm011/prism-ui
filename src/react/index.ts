@@ -12,6 +12,24 @@ export { Pagination, type PaginationProps, type PaginationSize } from '../kit/pa
 export { Switch, type SwitchProps } from './switch.js';
 export { TextField, type TextFieldProps } from './field.js';
 export { ThemeProvider, useTheme, type ThemeContextValue, type ThemePreference, type ThemePreferenceInput } from './theme.js';
+export {
+  I18nProvider,
+  usePrismI18n,
+  usePrismMessages,
+  enMessages,
+  zhCNMessages,
+  prismLocales,
+  mergePrismMessages,
+  setPrismLocale,
+  getPrismLocale,
+  getPrismMessages,
+  resolvePrismMessages,
+  type PrismLocale,
+  type PrismMessages,
+  type PartialPrismMessages,
+  type PrismI18nContextValue,
+  type I18nProviderProps,
+} from '../kit/i18n.js';
 export { Checkbox } from '../kit/checkbox.js';
 export { Tabs } from '../kit/tabs.js';
 export { Accordion } from '../kit/accordion.js';

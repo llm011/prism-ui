@@ -104,7 +104,7 @@ test.describe('v0.5.0 overlays, toast, pagination, panel, table empty', () => {
     await host.getByRole('button', { name: 'Toast info' }).click();
     await host.getByRole('button', { name: 'Toast danger' }).click();
 
-    const viewport = page.locator('.prism-toast-viewport');
+    const viewport = page.getByRole('region', { name: 'Notifications' });
     const zToast = Number(await viewport.evaluate((el) => getComputedStyle(el).zIndex));
     expect(zToast).toBe(130);
 

@@ -16,6 +16,7 @@ import {
   type ReactNode,
 } from 'react';
 import { DialogController, type DialogTriggerSource } from '../core/dialog.js';
+import { usePrismMessages } from '../kit/i18n.js';
 
 const useClientLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
@@ -46,6 +47,8 @@ export interface DialogContentProps {
   children?: ReactNode;
   /** Right-aligned actions. */
   footer?: ReactNode;
+  /** Accessible label for the close button (defaults to active i18n `dialog.close`). */
+  closeLabel?: string;
 }
 
 export interface DialogContextValue {
@@ -136,9 +139,10 @@ Dialog.Trigger = function DialogTrigger({ children }: DialogTriggerProps) {
   });
 };
 
-Dialog.Content = function DialogContent({ title, description, children, footer }: DialogContentProps) {
+Dialog.Content = function DialogContent({ title, description, children, footer, closeLabel }: DialogContentProps) {
   const ctx = useContext(DialogContext);
   if (!ctx) throw new Error('<Dialog.Content> must be rendered inside <Dialog>.');
+  const messages = usePrismMessages();
 
   const titleId = useId();
   const descId = useId();
@@ -197,7 +201,7 @@ Dialog.Content = function DialogContent({ title, description, children, footer }
             type="button"
             data-size="sm"
             className="prism-button prism-dialog__close"
-            aria-label="Close"
+            aria-label={closeLabel ?? messages.dialog.close}
             onClick={() => close('close-button')}
           >
             ×

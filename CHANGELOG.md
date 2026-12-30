@@ -4,6 +4,14 @@ All notable changes to `@llm011/prism-ui`. Entries are keyed by the released ver
 
 ## Unreleased
 
+## 0.6.0 — 2026-12-30
+
+- Added unified lightweight, zero-dependency i18n (`I18nProvider`, `usePrismI18n`, `usePrismMessages`, `enMessages`, `zhCNMessages`, `prismLocales`, `mergePrismMessages`, `setPrismLocale`, `getPrismLocale`, `getPrismMessages`, `resolvePrismMessages`) exported from `.`, `/react`, and `/react/i18n`, with full TypeScript types (`PrismLocale`, `PrismMessages`, `PartialPrismMessages`).
+- Default locale remains `en` (`enMessages`) for 100% backwards compatibility with 0.5.0. Opt into Chinese with `<I18nProvider locale="zh-CN">` (supporting deep-merged `messages` overrides and nested providers) or globally via `setPrismLocale('zh-CN')` (`@llm011/prism-ui/browser/i18n` for standalone browser mounts).
+- Wired built-in user-facing labels and ARIA strings across `Dialog`, legacy `react/dialog`, `Drawer`, `AlertDialog` (browser defaults), `Popover` (`mountPopover`), `Select` (`mountSelect`), `Toast` (including imperative `toast()` calls inside `ToastProvider`), `Pagination` (summary, range, page/prev/next ARIA labels), `Panel` (loading indicator and collapse/expand trigger titles), `Spinner`, and `Table` / `DataTable` (`empty`, `selectAll`, `selectRow`, `sort` button title, boolean `yes`/`no`), preserving prop > Provider `messages` > `locale` > `enMessages` precedence.
+- Added `./browser/i18n` entry sharing the browser chunk with standalone browser mounts, and added optional `locale` and `messages` options to `mountDialog`, `mountDrawer`, `mountAlertDialog`, `mountPopover`, `mountSelect`, `mountToast`, `mountPagination`, `mountPanel`, `mountSpinner`, and `mountTable`.
+- Added unit tests (`tests/unit/i18n.test.tsx`) and Playwright E2E coverage (`tests/e2e/i18n.spec.ts`) for `zh-CN` labels, ARIA attributes, deep-merge overrides, nesting, and pagination edge cases.
+
 ## 0.5.0 — 2026-12-30
 
 - Added `Drawer` (`/react/drawer`, re-exported from `/react`, browser mount `/browser/drawer`, lazy loader entry `drawer`): built on `@base-ui/react/dialog` with `side="right" | "left" | "bottom" | "top"`, preset sizes `sm` / `md` / `lg` / `xl` / `full` (plus `--prism-drawer-width` / `--prism-drawer-height` overrides), `open` / `defaultOpen` / `onOpenChange`, compound `Header` / `Title` / `Description` / `Body` / `Footer` / `Close` subcomponents and shorthand props, Esc and backdrop dismissal, focus trap + focus return, scroll lock, and Portal `data-prism-theme` sync.

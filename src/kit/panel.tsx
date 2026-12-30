@@ -10,6 +10,7 @@ import {
   type ReactNode,
 } from 'react';
 import { Spinner } from './spinner.js';
+import { usePrismMessages } from './i18n.js';
 
 export type PanelVariant = 'default' | 'accent' | 'inset';
 export type PanelSize = 'sm' | 'md' | 'lg';
@@ -144,6 +145,7 @@ const Title = forwardRef<HTMLHeadingElement, PanelTitleProps>(function PanelTitl
   ref,
 ) {
   const ctx = useContext(PanelContext);
+  const messages = usePrismMessages();
   const content = (
     <>
       {icon != null && (
@@ -163,6 +165,7 @@ const Title = forwardRef<HTMLHeadingElement, PanelTitleProps>(function PanelTitl
           className="prism-panel__collapse-trigger"
           aria-expanded={ctx.isOpen}
           aria-controls={ctx.bodyId}
+          title={ctx.isOpen ? messages.panel.collapse : messages.panel.expand}
           onClick={ctx.toggle}
         >
           <span className="prism-panel__chevron" aria-hidden="true" data-open={ctx.isOpen ? 'true' : 'false'}>
@@ -200,11 +203,12 @@ const Body = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(function
   ref,
 ) {
   const ctx = useContext(PanelContext);
+  const messages = usePrismMessages();
   const isHidden = hidden ?? (ctx?.collapsible ? !ctx.isOpen : false);
   const bodyContent = ctx?.loading ? (
     <div className="prism-panel__state prism-panel__loading" role="status" aria-live="polite">
       <Spinner size="sm" role={undefined} aria-label={undefined} aria-hidden="true" />
-      <span>Loading…</span>
+      <span>{messages.panel.loading}</span>
     </div>
   ) : ctx?.empty != null ? (
     <div className="prism-panel__state prism-panel__empty" role="status">
