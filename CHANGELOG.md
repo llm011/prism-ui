@@ -4,6 +4,16 @@ All notable changes to `@llm011/prism-ui`. Entries are keyed by the released ver
 
 ## Unreleased
 
+## 0.6.2 — 2027-01-01
+
+- Added the `.prism-page` aurora background utility class in `styles/prism.css` so hosts can opt into the theme-aware `--prism-surface-app` + `--prism-app-aurora` backdrop with a single class.
+- Redesigned the Playground landing page (`deploy/pages/index.html`) and Browser ESM playground (`examples/browser/`) to match the `Prism UI · Panels` visual benchmark:
+  - Unified `.toolbar` with 4-theme (`Light` / `Dark` / `棱镜` / `日光棱镜`) + `System` switcher, aurora backdrop, `.section-title` hierarchy, and 12-column `.prism-panel.prism-edge` grid.
+  - Landing page now features the three main entry cards (`React catalog`, `Browser ESM`, `Light tag shell`), a live glass surface preview, and a shareable direct component links matrix.
+  - `/browser/` keeps a pill-styled native `<select id="theme">` synced with the 4-button palette strip (preserving `tests/e2e/browser.spec.ts`), upgrades the 4 core mounts (`button`, `dialog`, `select`, `tabs`) into glass cards, adds an on-demand directory of all 33 `mount*` functions with `?part=<id>` deep links, and renders copyable ESM usage snippets without static imports from `./components/`.
+- Fixed the Table `grid` dividers screenshot (`assets/screenshots/table-dividers-grid-prism-light.png`).
+- Reorganized `README.md` with a 4-theme 2×2 preview grid and component playground catalog.
+
 ## 0.6.1 — 2026-12-31
 
 - Re-tuned both opt-in prism themes to a violet-free glacier cyan-blue / deep-ocean titanium-cyan palette (leaving `light` and charcoal-gold `dark` untouched):

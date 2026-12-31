@@ -1,17 +1,175 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Prism UI · Browser modules</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y1='1'%3E%3Cstop offset='0' stop-color='%238fb8d8'/%3E%3Cstop offset='1' stop-color='%23d8b48f'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='16' height='16' rx='3' fill='%23f6f8fa'/%3E%3Cpath d='M8 3 14 13H2Z' fill='url(%23g)'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="./styles.css">
-<style>
-  body { background-color: var(--prism-surface-app); background-image: var(--prism-app-aurora, none); background-repeat: no-repeat; background-size: 100% 100%; margin: 0; }
-  main.prism-root { min-height: 100vh; }
-  #button, #dialog, #select, #tabs { margin: .75rem 0; }
-</style>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Prism UI · Browser modules</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%238fb8d8'/%3E%3Cstop offset='1' stop-color='%23d8b48f'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='16' height='16' rx='3' fill='%23f6f8fa'/%3E%3Cpath d='M8 3 14 13H2Z' fill='url(%23g)'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./playground.css">
 </head>
-<body><main class="prism-root" style="max-width:44rem;margin:3rem auto;padding:1rem">
-<h1>Prism UI · Browser modules</h1><p>Same-origin modules, no host framework or bundler.</p>
-<label>Theme <select id="theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option><option value="prism">Prism (棱镜)</option><option value="prism-light">Prism Light (日光棱镜)</option></select></label>
-<p><a href="?part=button">Button only</a> · <a href="?part=dialog">Dialog only</a> · <a href="?part=select">Select only</a> · <a href="?part=tabs">Tabs only</a> · <a href="./">All</a></p>
-<div id="button"></div><div id="dialog"></div><div id="select"></div><div id="tabs"></div><p id="result" role="status"></p><p id="select-result" role="status"></p><p id="tabs-result" role="status"></p>
-</main><script type="module" src="./main.js"></script></body></html>
+<body>
+  <main class="prism-root">
+    <header class="toolbar">
+      <div class="toolbar__meta">
+        <div class="toolbar__crumb">
+          <a class="nav-link" href="../">← Home</a>
+          <span class="crumb-sep">/</span>
+          <a class="nav-link" href="../react-catalog/">React catalog →</a>
+        </div>
+        <h1>Prism UI · Browser modules</h1>
+        <p class="lede">Same-origin prebundled ESM <code>mount*</code> functions — no host framework or bundler.</p>
+      </div>
+
+      <div class="toolbar__controls">
+        <fieldset class="themes" aria-label="Palette">
+          <legend style="display:none">Palette</legend>
+          <button class="prism-button" data-size="sm" data-theme-btn="light" type="button">Light</button>
+          <button class="prism-button" data-size="sm" data-theme-btn="dark" type="button">Dark</button>
+          <button class="prism-button" data-size="sm" data-theme-btn="prism" type="button">棱镜</button>
+          <button class="prism-button" data-size="sm" data-theme-btn="prism-light" type="button">日光棱镜</button>
+        </fieldset>
+        <label class="theme-select-wrap" for="theme">
+          Theme
+          <select id="theme" class="theme-select">
+            <option value="system">System</option>
+            <option value="light">Light</option>
+            <option value="dark">Dark</option>
+            <option value="prism">Prism (棱镜)</option>
+            <option value="prism-light">Prism Light (日光棱镜)</option>
+          </select>
+        </label>
+      </div>
+    </header>
+
+    <nav class="part-bar" aria-label="Core browser modules">
+      <a class="part-chip" href="./" data-part-link="all">All core</a>
+      <a class="part-chip" href="?part=button" data-part-link="button">Button</a>
+      <a class="part-chip" href="?part=dialog" data-part-link="dialog">Dialog</a>
+      <a class="part-chip" href="?part=select" data-part-link="select">Select</a>
+      <a class="part-chip" href="?part=tabs" data-part-link="tabs">Tabs</a>
+    </nav>
+
+    <p class="section-title" id="core-title">Core interactive mounts · Featured</p>
+    <div class="grid" id="core-grid">
+      <section class="prism-panel prism-root prism-edge span-6" data-variant="default" data-size="md" id="card-button" aria-labelledby="title-button">
+        <header class="prism-panel__header">
+          <h2 class="prism-panel__title" id="title-button">Button<span class="prism-badge" data-variant="secondary">Actions</span></h2>
+          <p class="prism-panel__description"><code>./components/button.js</code> · <code>mountButton</code></p>
+          <div class="prism-panel__actions">
+            <a class="card-link" href="?part=button">Share ↗</a>
+          </div>
+        </header>
+        <div class="prism-panel__body">
+          <div class="mount-stage">
+            <div id="button"></div>
+          </div>
+        </div>
+        <footer class="prism-panel__footer">
+          <p id="result" class="mount-status" role="status"></p>
+        </footer>
+      </section>
+
+      <section class="prism-panel prism-root prism-edge span-6" data-variant="default" data-size="md" id="card-dialog" aria-labelledby="title-dialog">
+        <header class="prism-panel__header">
+          <h2 class="prism-panel__title" id="title-dialog">Dialog<span class="prism-badge" data-variant="secondary">Overlays</span></h2>
+          <p class="prism-panel__description"><code>./components/dialog.js</code> · <code>mountDialog</code></p>
+          <div class="prism-panel__actions">
+            <a class="card-link" href="?part=dialog">Share ↗</a>
+          </div>
+        </header>
+        <div class="prism-panel__body">
+          <div class="mount-stage">
+            <div id="dialog"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="prism-panel prism-root prism-edge span-6" data-variant="default" data-size="md" id="card-select" aria-labelledby="title-select">
+        <header class="prism-panel__header">
+          <h2 class="prism-panel__title" id="title-select">Select<span class="prism-badge" data-variant="secondary">Forms</span></h2>
+          <p class="prism-panel__description"><code>./components/select.js</code> · <code>mountSelect</code></p>
+          <div class="prism-panel__actions">
+            <a class="card-link" href="?part=select">Share ↗</a>
+          </div>
+        </header>
+        <div class="prism-panel__body">
+          <div class="mount-stage">
+            <div id="select"></div>
+          </div>
+        </div>
+        <footer class="prism-panel__footer">
+          <p id="select-result" class="mount-status" role="status"></p>
+        </footer>
+      </section>
+
+      <section class="prism-panel prism-root prism-edge span-6" data-variant="default" data-size="md" id="card-tabs" aria-labelledby="title-tabs">
+        <header class="prism-panel__header">
+          <h2 class="prism-panel__title" id="title-tabs">Tabs<span class="prism-badge" data-variant="secondary">Navigation</span></h2>
+          <p class="prism-panel__description"><code>./components/tabs.js</code> · <code>mountTabs</code></p>
+          <div class="prism-panel__actions">
+            <a class="card-link" href="?part=tabs">Share ↗</a>
+          </div>
+        </header>
+        <div class="prism-panel__body">
+          <div class="mount-stage">
+            <div id="tabs"></div>
+          </div>
+        </div>
+        <footer class="prism-panel__footer">
+          <p id="tabs-result" class="mount-status" role="status"></p>
+        </footer>
+      </section>
+    </div>
+
+    <div id="detail-section" hidden>
+      <p class="section-title" id="detail-title">Module preview · On demand</p>
+      <div class="grid">
+        <section class="prism-panel prism-root prism-edge span-12" data-variant="accent" data-size="md" aria-labelledby="detail-name">
+          <header class="prism-panel__header">
+            <h2 class="prism-panel__title" id="detail-name">Component</h2>
+            <p class="prism-panel__description" id="detail-meta"></p>
+            <div class="prism-panel__actions">
+              <button class="prism-button" data-size="sm" id="copy-share-url" type="button">Copy URL</button>
+              <a class="prism-button" data-size="sm" href="./">All modules</a>
+            </div>
+          </header>
+          <div class="prism-panel__body">
+            <div class="mount-stage mount-stage--center">
+              <div id="detail-mount"></div>
+            </div>
+          </div>
+          <footer class="prism-panel__footer">
+            <p id="detail-result" class="mount-status" role="status"></p>
+          </footer>
+        </section>
+      </div>
+    </div>
+
+    <div id="snippet-section" hidden>
+      <p class="section-title">Usage snippet · Copy &amp; paste ESM</p>
+      <div class="grid">
+        <section class="prism-panel prism-root span-12" data-variant="inset" data-size="md" aria-label="Module usage snippet">
+          <div class="prism-panel__body">
+            <pre class="code-block" id="snippet-code"></pre>
+            <div class="detail-footer-row">
+              <span class="card-link" id="snippet-note">Dynamic import keeps the initial bundle small.</span>
+              <button class="prism-button" data-size="sm" id="copy-snippet" type="button">Copy snippet</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <div id="directory-section">
+      <p class="section-title">All 33 browser mounts · On demand</p>
+      <div id="directory-root"></div>
+    </div>
+
+    <p class="hint">
+      Each <code>?part=&lt;name&gt;</code> view dynamically imports only its own module from <code>./components/</code> and shares one runtime chunk.
+    </p>
+  </main>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>
