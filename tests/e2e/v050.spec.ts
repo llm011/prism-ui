@@ -215,8 +215,8 @@ test.describe('v0.5.0 overlays, toast, pagination, panel, table empty', () => {
     const toastBorder = await toastEl.evaluate((el) => getComputedStyle(el).borderTopColor);
     const drawerBorder = await drawerEl.evaluate((el) => getComputedStyle(el).borderTopColor);
     expect(toastFilter).toBe('none');
-    // Under prefers-contrast: more, both use --prism-text-1 (#eef1ff = rgb(238, 241, 255))
-    expect(toastBorder).toBe('rgb(238, 241, 255)');
-    expect(drawerBorder).toBe('rgb(238, 241, 255)');
+    // Under prefers-contrast: more, both use --prism-text-1 (#e8f3f8 = rgb(232, 243, 248))
+    expect(toastBorder).toBe('rgb(232, 243, 248)');
+    expect(drawerBorder).toBe('rgb(232, 243, 248)');
   });
 });

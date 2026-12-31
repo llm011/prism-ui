@@ -59,7 +59,7 @@ test('prism-light is an explicit theme button and persists in the no-framework p
   await expect(html).toHaveAttribute('data-prism-theme', 'prism-light');
   // The daylight glass primary button is the light accent, not charcoal gold.
   const primary = page.locator('.card prism-button[variant="primary"] button').first();
-  await expect(primary).toHaveCSS('background-color', 'rgb(74, 88, 200)');
+  await expect(primary).toHaveCSS('background-color', 'rgb(15, 95, 140)');
 });
 
 test('legacy charcoal-gold storage maps to dark and shares the charcoal palette', async ({ page }) => {
