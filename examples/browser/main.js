@@ -381,7 +381,21 @@ async function mountExtra(id, target, report) {
     }
     case 'pagination': {
       const { mountPagination } = await import('./components/pagination.js');
-      mountPagination(target, { page: 2, totalPages: 8, onPageChange: (p) => report(`Page: ${p}`) });
+      let currentPage = 2;
+      let dispose = () => {};
+      const render = () => {
+        dispose();
+        dispose = mountPagination(target, {
+          page: currentPage,
+          totalPages: 8,
+          onPageChange: (p) => {
+            currentPage = p;
+            report(`Page: ${p}`);
+            render();
+          },
+        });
+      };
+      render();
       break;
     }
     case 'panel': {
@@ -485,19 +499,20 @@ async function mountExtra(id, target, report) {
     }
     case 'toast': {
       const { mountToast } = await import('./components/toast.js');
-      const handle = mountToast(target, {
-        initialToasts: [{ title: 'Theme updated', description: 'Glass surfaces are active.', variant: 'success' }],
-      });
+      const host = document.createElement('div');
       const trigger = document.createElement('button');
       trigger.type = 'button';
       trigger.className = 'prism-button';
       trigger.dataset.variant = 'primary';
       trigger.textContent = 'Show toast';
+      target.append(trigger, host);
+      const handle = mountToast(host, {
+        initialToasts: [{ title: 'Theme updated', description: 'Glass surfaces are active.', variant: 'success' }],
+      });
       trigger.addEventListener('click', () => {
         handle.toast.info('Saved snapshot', { description: 'Mounted via browser/toast.js' });
         report('Toast dispatched');
       });
-      target.prepend(trigger);
       break;
     }
     case 'toggle': {
