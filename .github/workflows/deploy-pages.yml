@@ -58,6 +58,7 @@ jobs:
             react-catalog/prism/styles.css \
             browser/index.html \
             browser/main.js \
+            browser/playground.css \
             browser/styles.css \
             browser/components/button.js \
             prism-tags/index.html \

@@ -3,91 +3,367 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Prism UI — demo</title>
+    <title>Prism UI — Playground</title>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%238fb8d8'/%3E%3Cstop offset='1' stop-color='%23d8b48f'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='16' height='16' rx='3' fill='%23f6f8fa'/%3E%3Cpath d='M8 3 14 13H2Z' fill='url(%23g)'/%3E%3C/svg%3E">
     <link rel="stylesheet" href="./react-catalog/prism/styles.css">
     <style>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
       body {
         background-color: var(--prism-surface-app);
         background-image: var(--prism-app-aurora, none);
         background-repeat: no-repeat;
         background-size: 100% 100%;
+        color: var(--prism-text-1);
         margin: 0;
+        min-height: 100vh;
+        transition: background-color 180ms;
       }
       main {
-        max-width: 52rem;
-        margin: 4rem auto;
-        padding: 0 1.25rem;
+        margin: 0 auto;
+        max-width: 1040px;
+        padding: 32px 20px 56px;
+      }
+      .toolbar {
+        align-items: center;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        justify-content: space-between;
+        margin-bottom: 24px;
+      }
+      .brand {
+        align-items: center;
+        display: flex;
+        gap: 10px;
+        margin-bottom: 4px;
+      }
+      .brand-mark {
+        background: linear-gradient(135deg, var(--prism-edge-cool), var(--prism-edge-warm));
+        border-radius: 4px;
+        flex: none;
+        height: 20px;
+        width: 20px;
+      }
+      h1 {
+        font-size: 20px;
+        font-weight: 600;
+        margin: 0;
       }
       .lede {
         color: var(--prism-text-2);
-        margin: .5rem 0 2rem;
+        font-size: var(--prism-type-size-sm);
+        margin: 0;
       }
-      .cards {
+      .themes {
+        border: 0;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin: 0;
+        padding: 0;
+      }
+      .section-title {
+        color: var(--prism-text-3);
+        font-size: var(--prism-type-size-xs);
+        font-weight: 600;
+        letter-spacing: 0.05em;
+        margin: 28px 0 10px;
+        text-transform: uppercase;
+      }
+      .section-title:first-of-type {
+        margin-top: 8px;
+      }
+      .grid {
+        align-items: start;
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
-        gap: 1rem;
+        gap: 12px;
+        grid-template-columns: repeat(12, minmax(0, 1fr));
       }
-      a.card {
-        display: block;
-        padding: 1.125rem 1.25rem;
-        border: 1px solid var(--prism-border-2);
-        border-radius: var(--prism-radius-lg);
-        text-decoration: none;
+      .span-7 { grid-column: span 7; }
+      .span-5 { grid-column: span 5; }
+      .span-4 { grid-column: span 4; }
+      .span-12 { grid-column: 1 / -1; }
+      @media (max-width: 860px) {
+        .span-7, .span-5, .span-4 { grid-column: 1 / -1; }
+      }
+      a.entry-card {
         color: inherit;
-        background: var(--prism-surface-1);
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        text-decoration: none;
       }
-      a.card:hover { border-color: var(--prism-accent); }
-      a.card h2 { font-size: var(--prism-type-size-md); margin: 0 0 .35rem; }
-      a.card p { color: var(--prism-text-2); margin: 0; font-size: var(--prism-type-size-sm); }
-      .themes { margin: 2rem 0 0; color: var(--prism-text-2); font-size: var(--prism-type-size-sm); }
+      a.entry-card:focus-visible {
+        outline: 2px solid var(--prism-focus-ring);
+        outline-offset: 2px;
+      }
+      .entry-card .prism-panel__footer {
+        color: var(--prism-text-2);
+        font-size: var(--prism-type-size-xs);
+        justify-content: space-between;
+        margin-top: auto;
+      }
+      .entry-card:hover .entry-go {
+        color: var(--prism-accent);
+      }
+      .entry-go {
+        font-weight: 600;
+        transition: color 140ms;
+      }
+      .list {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+      .list li {
+        align-items: center;
+        display: flex;
+        gap: 8px;
+        justify-content: space-between;
+      }
+      .list .meta {
+        color: var(--prism-text-3);
+        font-family: var(--prism-font-mono);
+        font-size: var(--prism-type-size-xs);
+        white-space: nowrap;
+      }
+      .pill-grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .link-pill {
+        align-items: center;
+        background: var(--prism-surface-1);
+        border: 1px solid var(--prism-border-2);
+        border-radius: var(--prism-radius-md);
+        color: var(--prism-text-1);
+        display: inline-flex;
+        font-size: var(--prism-type-size-sm);
+        gap: 6px;
+        padding: 6px 10px;
+        text-decoration: none;
+        transition: border-color 140ms, background-color 140ms, color 140ms;
+      }
+      .link-pill:hover {
+        background: var(--prism-surface-2);
+        border-color: var(--prism-accent);
+        color: var(--prism-text-1);
+      }
+      .link-pill:focus-visible {
+        outline: 2px solid var(--prism-focus-ring);
+        outline-offset: 2px;
+      }
+      .link-pill__tag {
+        color: var(--prism-text-3);
+        font-family: var(--prism-font-mono);
+        font-size: var(--prism-type-size-xs);
+      }
+      .page-footer {
+        align-items: center;
+        border-top: 1px solid var(--prism-border-1);
+        color: var(--prism-text-3);
+        display: flex;
+        flex-wrap: wrap;
+        font-size: var(--prism-type-size-xs);
+        gap: 8px 16px;
+        justify-content: space-between;
+        margin-top: 28px;
+        padding-top: 16px;
+      }
+      .page-footer a {
+        color: var(--prism-text-2);
+        text-decoration: none;
+        transition: color 140ms;
+      }
+      .page-footer a:hover {
+        color: var(--prism-accent);
+      }
+      .page-footer a:focus-visible {
+        outline: 2px solid var(--prism-focus-ring);
+        outline-offset: 2px;
+      }
     </style>
   </head>
   <body>
     <main class="prism-root">
-      <h1>Prism UI</h1>
-      <p class="lede">
-        A multi-theme UI component library for React, browser ESM and plain HTML — light, dark
-        (charcoal &amp; gold), prism (night glass) and prism-light (day glass).
-      </p>
+      <header class="toolbar">
+        <div>
+          <div class="brand">
+            <span class="brand-mark" aria-hidden="true"></span>
+            <h1>Prism UI</h1>
+            <span class="prism-badge" data-variant="secondary">v0.6.2</span>
+          </div>
+          <p class="lede">
+            Multi-theme UI components for React, prebundled browser ESM, and plain HTML.
+          </p>
+        </div>
+        <fieldset class="themes" aria-label="Theme">
+          <legend style="display:none">Theme</legend>
+          <button class="prism-button" data-size="sm" data-theme="light" type="button">Light</button>
+          <button class="prism-button" data-size="sm" data-theme="dark" type="button">Dark</button>
+          <button class="prism-button" data-size="sm" data-theme="prism" type="button">棱镜</button>
+          <button class="prism-button" data-size="sm" data-theme="prism-light" type="button">日光棱镜</button>
+          <button class="prism-button" data-size="sm" data-theme="system" type="button">System</button>
+        </fieldset>
+      </header>
 
-      <div class="cards">
-        <a class="card" href="./react-catalog/">
-          <h2>React catalog</h2>
-          <p>The interactive component catalog. Switch themes in the header, then scroll through every component.</p>
+      <p class="section-title">Playground entries · Three ways in</p>
+      <div class="grid">
+        <a class="prism-panel prism-root prism-edge span-4 entry-card" data-variant="accent" data-size="md" data-interactive href="./react-catalog/">
+          <header class="prism-panel__header">
+            <h2 class="prism-panel__title">React catalog<span class="prism-badge" data-variant="primary">30+</span></h2>
+            <p class="prism-panel__description">Full interactive catalog with sidebar navigation, live states, and theme controls.</p>
+          </header>
+          <footer class="prism-panel__footer">
+            <code>@llm011/prism-ui/react</code>
+            <span class="entry-go">Open →</span>
+          </footer>
         </a>
-        <a class="card" href="./browser/">
-          <h2>Browser modules</h2>
-          <p>Every <code>mount*</code> function from the prebundled browser ESM — no framework, no bundler.</p>
+
+        <a class="prism-panel prism-root prism-edge span-4 entry-card" data-variant="default" data-size="md" data-interactive href="./browser/">
+          <header class="prism-panel__header">
+            <h2 class="prism-panel__title">Browser ESM<span class="prism-badge" data-variant="secondary">33</span></h2>
+            <p class="prism-panel__description">Every <code>mount*</code> function loaded on demand from flat prebundled ESM — zero bundler.</p>
+          </header>
+          <footer class="prism-panel__footer">
+            <code>./browser/</code>
+            <span class="entry-go">Open →</span>
+          </footer>
         </a>
-        <a class="card" href="./prism-tags/">
-          <h2>Light tag shell</h2>
-          <p>Plain static HTML using the <code>&lt;prism-x-*&gt;</code> tags, no bundler and no Shadow DOM.</p>
-        </a>
-        <a class="card" href="./browser-parity/">
-          <h2>Browser mounts</h2>
-          <p>Every browser mount on one static page, side by side.</p>
-        </a>
-        <a class="card" href="./lazy-imports/">
-          <h2>Lazy imports</h2>
-          <p>The small loader: a component module is fetched only when the page asks for it.</p>
-        </a>
-        <a class="card" href="./panels/">
-          <h2>Panels</h2>
-          <p>Dashboard panel compositions with the plain classes, <code>mountPanel</code> and <code>&lt;prism-x-panel&gt;</code>.</p>
-        </a>
-        <a class="card" href="./vanilla-html/">
-          <h2>Vanilla HTML</h2>
-          <p>The frozen earlier no-framework draft, served from copied library files.</p>
+
+        <a class="prism-panel prism-root prism-edge span-4 entry-card" data-variant="default" data-size="md" data-interactive href="./prism-tags/">
+          <header class="prism-panel__header">
+            <h2 class="prism-panel__title">Light tag shell<span class="prism-badge" data-variant="secondary">10</span></h2>
+            <p class="prism-panel__description">Plain static HTML using <code>&lt;prism-x-*&gt;</code> tags with no Shadow DOM.</p>
+          </header>
+          <footer class="prism-panel__footer">
+            <code>./prism-tags/</code>
+            <span class="entry-go">Open →</span>
+          </footer>
         </a>
       </div>
 
-      <p class="themes">
-        Themes: <code>data-prism-theme="light|dark|prism|prism-light"</code> — System resolves to light or dark only.
-      </p>
-      <p class="themes">
-        Source: <a href="https://github.com/llm011/prism-ui">github.com/llm011/prism-ui</a>
-      </p>
+      <p class="section-title">Live preview · Surfaces &amp; variants</p>
+      <div class="grid">
+        <section class="prism-panel prism-root prism-edge span-7" data-variant="default" data-size="md" aria-labelledby="preview-surface-title">
+          <header class="prism-panel__header">
+            <h2 class="prism-panel__title" id="preview-surface-title">Glass workspace<span class="prism-badge" data-variant="secondary">4 themes</span></h2>
+            <p class="prism-panel__description">Toggle themes in the header to compare daylight, charcoal gold, night glass, and glacier cyan.</p>
+            <div class="prism-panel__actions">
+              <a class="prism-button" data-size="sm" href="./panels/">Panels</a>
+            </div>
+          </header>
+          <div class="prism-panel__body">
+            <ul class="list">
+              <li><span><code>prism-light</code> · Glacier cyan glass</span><span class="meta">Day</span></li>
+              <li><span><code>prism</code> · Deep-sea titanium glass</span><span class="meta">Night</span></li>
+              <li><span><code>dark</code> · Charcoal &amp; gold surface</span><span class="meta">Dark</span></li>
+              <li><span><code>light</code> · Crisp neutral surface</span><span class="meta">Light</span></li>
+            </ul>
+          </div>
+          <footer class="prism-panel__footer">
+            <a class="prism-button" data-size="sm" href="./browser/">Explore mounts</a>
+            <a class="prism-button" data-size="sm" data-variant="primary" href="./react-catalog/">Open React catalog</a>
+          </footer>
+        </section>
+
+        <section class="prism-panel prism-root prism-edge span-5" data-variant="accent" data-size="md" aria-labelledby="preview-accent-title">
+          <header class="prism-panel__header">
+            <h2 class="prism-panel__title" id="preview-accent-title">Prism edge</h2>
+            <p class="prism-panel__description">Accent panel with a spectral hairline and nested inset well.</p>
+            <div class="prism-panel__actions">
+              <span class="prism-badge" data-variant="success">Ready</span>
+            </div>
+          </header>
+          <div class="prism-panel__body">
+            <section class="prism-panel prism-root" data-variant="inset" data-size="sm" aria-label="Theme attribute">
+              <div class="prism-panel__body">
+                <code>data-prism-theme="light | dark | prism | prism-light"</code>
+              </div>
+            </section>
+            <ul class="list" style="margin-top: 10px">
+              <li><span>Shared runtime chunks</span><span class="meta">ESM</span></li>
+              <li><span>One CSS stylesheet</span><span class="meta">styles.css</span></li>
+            </ul>
+          </div>
+        </section>
+      </div>
+
+      <p class="section-title">Direct component links · Shareable URLs</p>
+      <div class="grid">
+        <section class="prism-panel prism-root span-12" data-variant="inset" data-size="md" aria-label="Direct component links">
+          <div class="prism-panel__body">
+            <div class="pill-grid">
+              <a class="link-pill" href="./panels/">Panels <span class="link-pill__tag">showcase</span></a>
+              <a class="link-pill" href="./browser/?part=button">Button <span class="link-pill__tag">browser</span></a>
+              <a class="link-pill" href="./browser/?part=dialog">Dialog <span class="link-pill__tag">browser</span></a>
+              <a class="link-pill" href="./browser/?part=select">Select <span class="link-pill__tag">browser</span></a>
+              <a class="link-pill" href="./browser/?part=tabs">Tabs <span class="link-pill__tag">browser</span></a>
+              <a class="link-pill" href="./browser/?part=table">Table <span class="link-pill__tag">browser</span></a>
+              <a class="link-pill" href="./browser/?part=drawer">Drawer <span class="link-pill__tag">browser</span></a>
+              <a class="link-pill" href="./browser/?part=toast">Toast <span class="link-pill__tag">browser</span></a>
+              <a class="link-pill" href="./react-catalog/#table">Table <span class="link-pill__tag">react</span></a>
+              <a class="link-pill" href="./react-catalog/#scroll-area">Scroll Area <span class="link-pill__tag">react</span></a>
+              <a class="link-pill" href="./lazy-imports/">Lazy imports <span class="link-pill__tag">loader</span></a>
+              <a class="link-pill" href="./browser-parity/">Browser parity <span class="link-pill__tag">verify</span></a>
+              <a class="link-pill" href="./vanilla-html/">Vanilla HTML <span class="link-pill__tag">legacy</span></a>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <footer class="page-footer">
+        <span>Themes: <code>light</code> · <code>dark</code> · <code>prism</code> · <code>prism-light</code> · System resolves to light or dark.</span>
+        <a href="https://github.com/llm011/prism-ui">github.com/llm011/prism-ui →</a>
+      </footer>
     </main>
+
+    <script type="module">
+      const STORAGE_KEY = 'prism-ui.theme';
+      const themeButtons = [...document.querySelectorAll('[data-theme]')];
+
+      const applyTheme = (preference, persist = true) => {
+        if (preference === 'system') {
+          delete document.documentElement.dataset.prismTheme;
+        } else {
+          document.documentElement.dataset.prismTheme = preference;
+        }
+        if (persist) {
+          try {
+            localStorage.setItem(STORAGE_KEY, preference);
+          } catch {
+            // Ignore storage errors in private browsing modes.
+          }
+        }
+        for (const button of themeButtons) {
+          button.toggleAttribute('data-pressed', button.dataset.theme === preference);
+          button.setAttribute('aria-pressed', String(button.dataset.theme === preference));
+        }
+      };
+
+      let initial = 'prism';
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved === 'charcoal-gold') initial = 'dark';
+        else if (saved === 'light' || saved === 'dark' || saved === 'prism' || saved === 'prism-light' || saved === 'system') {
+          initial = saved;
+        }
+      } catch {
+        // Use default.
+      }
+      applyTheme(initial, false);
+
+      for (const button of themeButtons) {
+        button.addEventListener('click', () => applyTheme(button.dataset.theme));
+      }
+    </script>
   </body>
 </html>
