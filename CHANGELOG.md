@@ -4,6 +4,11 @@ All notable changes to `@llm011/prism-ui`. Entries are keyed by the released ver
 
 ## Unreleased
 
+## 0.6.3 — 2027-01-01
+
+- Fixed vertical wheel/trackpad scroll chaining on `.prism-table__scroll` when `--prism-table-max-height` is `none` (default) and the table overflows horizontally: replaced `overscroll-behavior: contain` with `overscroll-behavior-x: contain; overscroll-behavior-y: auto` so vertical scroll events chain naturally to the page or parent scroller while horizontal overscroll remains contained.
+- Added a Playwright regression test in `tests/e2e/table.spec.ts` verifying computed `overscroll-behavior-x`/`-y` values and vertical `mouse.wheel` chaining through a horizontally overflowing table without `max-height`.
+
 ## 0.6.2 — 2027-01-01
 
 - Added the `.prism-page` aurora background utility class in `styles/prism.css` so hosts can opt into the theme-aware `--prism-surface-app` + `--prism-app-aurora` backdrop with a single class.

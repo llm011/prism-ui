@@ -267,3 +267,46 @@ test('browser-parity page includes the mounted table', async ({ page }) => {
   await table.getByRole('columnheader', { name: 'Requests' }).getByRole('button').click();
   await expect(page.locator('#table-result')).toHaveText('Sort: requests asc');
 });
+
+test('horizontally overflowing table without max-height chains vertical wheel scroll to its parent', async ({ page }) => {
+  await page.setViewportSize({ width: 480, height: 600 });
+  await page.goto('/react-catalog/#table');
+  const scroll = page.locator('#table .prism-table__scroll').first();
+  await expect(scroll).toBeVisible();
+
+  await expect(scroll).toHaveCSS('overscroll-behavior-x', 'contain');
+  await expect(scroll).toHaveCSS('overscroll-behavior-y', 'auto');
+
+  // Wrap the table inside a dedicated vertical scroller while forcing
+  // horizontal overflow with no max-height on .prism-table__scroll.
+  const box = await page.evaluate(() => {
+    const scroller = document.querySelector<HTMLElement>('#table .prism-table__scroll');
+    const tableEl = scroller?.closest<HTMLElement>('.prism-table');
+    if (!scroller || !tableEl) throw new Error('missing table scroll container');
+    scroller.style.setProperty('--prism-table-max-height', 'none');
+    scroller.style.maxHeight = 'none';
+    const inner = scroller.querySelector<HTMLElement>('table');
+    if (inner) inner.style.minWidth = '1200px';
+
+    const outer = document.createElement('div');
+    outer.id = 'wheel-parent-test';
+    outer.style.cssText = 'position:fixed;inset:0;height:360px;width:360px;overflow-y:auto;z-index:9999;background:var(--prism-surface-app);';
+    const filler = document.createElement('div');
+    filler.style.height = '1200px';
+    outer.append(tableEl, filler);
+    document.body.append(outer);
+    const rect = scroller.getBoundingClientRect();
+    return {
+      overflowsX: scroller.scrollWidth > scroller.clientWidth,
+      x: rect.left + rect.width / 2,
+      y: rect.top + Math.min(rect.height / 2, 120),
+    };
+  });
+
+  expect(box.overflowsX).toBe(true);
+  await page.mouse.move(box.x, box.y);
+  await page.mouse.wheel(0, 300);
+  await expect.poll(() =>
+    page.evaluate(() => document.getElementById('wheel-parent-test')?.scrollTop ?? 0),
+  ).toBeGreaterThan(0);
+});
