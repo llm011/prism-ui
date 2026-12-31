@@ -31,9 +31,9 @@ test('Popover opens in every theme with a readable popup surface', async ({ page
   await expect(popup).toBeVisible();
   // Prism uses translucent glass over the aurora; still opaque enough to read.
   const prismBg = await popup.evaluate((el) => getComputedStyle(el).backgroundColor);
-  expect(prismBg).toMatch(/^rgba\(30, 37, 84, 0\.88\)$/);
+  expect(prismBg).toMatch(/^rgba\(18, 38, 52, 0\.86\)$/);
   const prismText = await popup.evaluate((el) => getComputedStyle(el).color);
-  expect(prismText).toBe('rgb(238, 241, 255)');
+  expect(prismText).toBe('rgb(232, 243, 248)');
   await page.keyboard.press('Escape');
 });
 

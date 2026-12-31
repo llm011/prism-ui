@@ -6,8 +6,8 @@ import { expect, test } from '@playwright/test';
 // while text keeps AA contrast over the composited surfaces, and the
 // accessibility fallbacks collapse the glass when transparency is reduced.
 
-const PRISM_ACCENT = 'rgb(139, 140, 245)';
-const PRISM_PRIMARY_INK = 'rgb(18, 20, 47)';
+const PRISM_ACCENT = 'rgb(75, 184, 219)';
+const PRISM_PRIMARY_INK = 'rgb(7, 24, 34)';
 
 /** WCAG contrast between two opaque `rgb()`/`rgba()` colour strings. */
 function ratioOf(a: string, b: string): number {
@@ -62,7 +62,7 @@ test('prism buttons, dialog and popups use glass tokens with readable ink', asyn
   await expect(dialog).toBeVisible();
   // The Base UI popup itself carries .prism-dialog__panel and is the strong
   // glass layer; it applies backdrop blur.
-  await expect(dialog).toHaveCSS('background-color', /rgba\(30, 37, 84, 0\.88\)/);
+  await expect(dialog).toHaveCSS('background-color', /rgba\(18, 38, 52, 0\.86\)/);
   const backdropFilter = await dialog.evaluate((el) => {
     const cs = getComputedStyle(el) as CSSStyleDeclaration & { webkitBackdropFilter?: string };
     return cs.backdropFilter || cs.webkitBackdropFilter || '';
@@ -134,7 +134,7 @@ test('reduced transparency collapses prism glass to opaque surfaces', async ({ p
   await expect(root).toHaveAttribute('data-prism-theme', 'prism');
 
   const secondary = page.locator('#button').getByRole('button', { name: 'Secondary', exact: true });
-  await expect(secondary).toHaveCSS('background-color', 'rgb(21, 27, 61)');
+  await expect(secondary).toHaveCSS('background-color', 'rgb(14, 30, 40)');
 
   const demo = page.locator('.demo').first();
   await expect.poll(() => demo.evaluate((el) => getComputedStyle(el, '::before').display)).toBe('none');
@@ -143,7 +143,7 @@ test('reduced transparency collapses prism glass to opaque surfaces', async ({ p
   await page.getByRole('button', { name: 'Open dialog' }).click();
   const dialog = page.getByRole('dialog');
   await expect(dialog).toBeVisible();
-  await expect(dialog).toHaveCSS('background-color', 'rgb(21, 27, 61)');
+  await expect(dialog).toHaveCSS('background-color', 'rgb(14, 30, 40)');
   await expect.poll(() => dialog.evaluate((el) => {
     const cs = getComputedStyle(el) as CSSStyleDeclaration & { webkitBackdropFilter?: string };
     return cs.backdropFilter || cs.webkitBackdropFilter || '';
@@ -175,12 +175,12 @@ test('the active theme button is visibly pressed inside the vanilla shadow root'
   // Document styles cannot reach the shadow button directly; the example
   // styles the exposed ::part(button). The soft accent fill proves it applied.
   const activeButton = prismHost.locator('button');
-  await expect(activeButton).toHaveCSS('background-color', 'rgb(38, 45, 97)');
-  await expect(activeButton).toHaveCSS('border-top-color', 'rgb(139, 140, 245)');
+  await expect(activeButton).toHaveCSS('background-color', 'rgb(21, 54, 71)');
+  await expect(activeButton).toHaveCSS('border-top-color', 'rgb(75, 184, 219)');
 
   // Inactive theme buttons keep the normal translucent control fill.
   const darkButton = page.locator('prism-button[data-theme="dark"] button');
-  await expect(darkButton).toHaveCSS('background-color', 'rgba(28, 34, 74, 0.66)');
+  await expect(darkButton).toHaveCSS('background-color', 'rgba(18, 38, 52, 0.66)');
 });
 
 test('reduced transparency scrim follows the prism theme in React and the vanilla dialog', async ({ page }) => {
@@ -198,7 +198,7 @@ test('reduced transparency scrim follows the prism theme in React and the vanill
   await expect(page.getByRole('dialog')).toBeVisible();
   await expect(page.locator('.prism-dialog-backdrop')).toHaveCSS(
     'background-color',
-    'rgba(5, 8, 22, 0.92)',
+    'rgba(4, 12, 18, 0.92)',
   );
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog')).not.toBeVisible();
@@ -211,7 +211,7 @@ test('reduced transparency scrim follows the prism theme in React and the vanill
   const backdrop = await page
     .locator('prism-dialog dialog')
     .evaluate((el) => getComputedStyle(el, '::backdrop').backgroundColor);
-  expect(backdrop).toBe('rgba(5, 8, 22, 0.92)');
+  expect(backdrop).toBe('rgba(4, 12, 18, 0.92)');
 });
 
 test('reduced transparency scrim keeps the original value for Light and Dark', async ({ page }) => {
@@ -240,7 +240,7 @@ test('reduced transparency scrim keeps the original value for Light and Dark', a
 // top, aurora behind, spectral edge), but on a bright indigo-tinted paper.
 // ---------------------------------------------------------------------------
 
-const PRISM_LIGHT_ACCENT = 'rgb(74, 88, 200)';
+const PRISM_LIGHT_ACCENT = 'rgb(15, 95, 140)';
 const PRISM_LIGHT_PRIMARY_INK = 'rgb(255, 255, 255)';
 
 test('prism-light is an explicit preference, persists, and is never chosen by System', async ({ page }) => {
@@ -283,7 +283,7 @@ test('prism-light uses translucent white glass with readable ink', async ({ page
   // The dialog panel is the strong glass layer: a translucent white sheet,
   // not the opaque surface-1 token and not the night indigo.
   const dialogBg = await dialog.evaluate((el) => getComputedStyle(el).backgroundColor);
-  expect(dialogBg).toMatch(/^rgba\(255, 255, 255, 0\.88\)$/);
+  expect(dialogBg).toMatch(/^rgba\(255, 255, 255, 0\.74\)$/);
   const backdropFilter = await dialog.evaluate((el) => {
     const cs = getComputedStyle(el) as CSSStyleDeclaration & { webkitBackdropFilter?: string };
     return cs.backdropFilter || cs.webkitBackdropFilter || '';
@@ -297,7 +297,7 @@ test('prism-light uses translucent white glass with readable ink', async ({ page
   const popup = page.locator('.prism-select-popup');
   await expect(popup).toBeVisible();
   const popupBg = await popup.evaluate((el) => getComputedStyle(el).backgroundColor);
-  expect(popupBg).toMatch(/^rgba\(255, 255, 255, 0\.88\)$/);
+  expect(popupBg).toMatch(/^rgba\(255, 255, 255, 0\.74\)$/);
   await page.keyboard.press('Escape');
 
   // A daylight palette keeps native controls and scrollbars light.
@@ -456,7 +456,7 @@ test('prism-light reduced transparency scrim is the light veil, never the night 
   // A light indigo veil (the theme's own --prism-scrim-strong), not the
   // near-opaque night scrim.
   const backdrop = await page.locator('.prism-dialog-backdrop').evaluate((el) => getComputedStyle(el).backgroundColor);
-  expect(backdrop).toBe('rgba(232, 237, 248, 0.92)');
+  expect(backdrop).toBe('rgba(227, 237, 243, 0.92)');
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog')).not.toBeVisible();
 });

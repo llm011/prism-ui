@@ -43,7 +43,7 @@ test('light DOM prism-x-select dispatches prism-change and follows the theme', a
   await page.keyboard.press('Escape');
   await theme.selectOption('prism');
   await trigger.click();
-  await expect(popup).toHaveCSS('background-color', /^rgba\(30, 37, 84, 0\.88\)$/);
+  await expect(popup).toHaveCSS('background-color', /^rgba\(18, 38, 52, 0\.86\)$/);
   await page.keyboard.press('Escape');
 });
 

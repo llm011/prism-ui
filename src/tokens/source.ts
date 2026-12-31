@@ -196,104 +196,105 @@ const dark = {
 } as const satisfies SemanticTokens;
 
 // Prism (棱镜) — the third, opt-in theme. An original interpretation of the
-// "liquid glass / refraction" reference language: a deep indigo night,
-// layered translucent surfaces and a restrained cyan→violet→amber spectral
-// edge. Every text/control colour is chosen for contrast on the *opaque*
-// semantic surfaces; the glass fills below are a decorative layer that never
-// carries essential text on its own, and collapse to solid under
+// "liquid glass / refraction" reference language: a deep ocean midnight
+// canvas, layered translucent titanium-cyan surfaces and a restrained
+// ice-cyan -> ocean-blue -> champagne-amber spectral edge (no violet/purple).
+// Every text/control colour is chosen for contrast on the *opaque* semantic
+// surfaces; the glass fills below are a decorative layer that never carries
+// essential text on its own, and collapse to solid under
 // reduced-transparency/forced-colors fallbacks in prism.css.
 const prism = {
-  'surface-app': '#0a0e24',
-  'surface-1': '#151b3d',
-  'surface-2': '#1c2350',
-  'surface-3': '#272f63',
-  'surface-inverse': '#e9edff',
-  'text-1': '#eef1ff',
-  'text-2': '#b6c0e6',
-  'text-3': '#a8b2e2',
-  'text-inverse': '#151b3d',
-  'text-link': '#86dcff',
-  'border-1': '#333c72',
-  'border-2': '#8b95c9',
-  'edge-cool': '#67e8f9',
-  'edge-mid': '#a78bfa',
-  'edge-warm': '#f0b47a',
-  // Translucent indigo glass over the app background. At 72-88% alpha the
-  // composited result stays dark enough for all text tokens to keep AA.
-  'glass-surface': 'rgba(24, 30, 70, 0.72)',
-  'glass-surface-strong': 'rgba(30, 37, 84, 0.88)',
-  'glass-border': 'rgba(178, 190, 255, 0.28)',
+  'surface-app': '#07131a',
+  'surface-1': '#0e1e28',
+  'surface-2': '#142836',
+  'surface-3': '#1c3647',
+  'surface-inverse': '#e6f2f7',
+  'text-1': '#e8f3f8',
+  'text-2': '#b2cad6',
+  'text-3': '#98b6c7',
+  'text-inverse': '#0e1e28',
+  'text-link': '#67d4ef',
+  'border-1': '#284556',
+  'border-2': '#6a8fa3',
+  'edge-cool': '#4fd8eb',
+  'edge-mid': '#4a9ed8',
+  'edge-warm': '#e5b978',
+  // Translucent titanium-cyan glass over the deep ocean backdrop.
+  'glass-surface': 'rgba(14, 30, 42, 0.72)',
+  'glass-surface-strong': 'rgba(18, 38, 52, 0.86)',
+  'glass-border': 'rgba(128, 198, 224, 0.26)',
   // Translucent control fill; still dark enough at 66% alpha over the aurora.
-  'control-surface': 'rgba(28, 34, 74, 0.66)',
-  'control-surface-hover': 'rgba(44, 52, 104, 0.82)',
-  'scrim': 'rgba(5, 8, 22, 0.62)',
-  'accent': '#8b8cf5',
-  'accent-hover': '#a3a4ff',
-  'accent-active': '#7c7fe6',
-  'accent-contrast': '#12142f',
-  'accent-soft': '#262d61',
-  'accent-ring': '#b3b6ff',
-  'success': '#5fd3a0',
-  'success-soft': '#102c24',
-  'warning': '#f2c45c',
-  'warning-soft': '#312717',
-  'danger': '#ff8f98',
-  'danger-soft': '#381b25',
-  'info': '#86dcff',
-  'info-soft': '#10283f',
-  'focus-ring': '#b3b6ff',
+  'control-surface': 'rgba(18, 38, 52, 0.66)',
+  'control-surface-hover': 'rgba(28, 56, 74, 0.82)',
+  'scrim': 'rgba(4, 12, 18, 0.62)',
+  'accent': '#4bb8db',
+  'accent-hover': '#69c9e8',
+  'accent-active': '#3aa4c7',
+  'accent-contrast': '#071822',
+  'accent-soft': '#153647',
+  'accent-ring': '#7cd3ee',
+  'success': '#5bd3a4',
+  'success-soft': '#0f2e26',
+  'warning': '#edc268',
+  'warning-soft': '#2e2616',
+  'danger': '#f48a94',
+  'danger-soft': '#341d23',
+  'info': '#67d4ef',
+  'info-soft': '#0e2c3e',
+  'focus-ring': '#7cd3ee',
 } as const satisfies SemanticTokens;
 
-// Prism Light (day glass) — the daylight counterpart to prism. It keeps the
-// same layered-glass construction (translucent fills, backdrop blur, aurora,
-// spectral edge) but over a bright indigo-tinted paper. Like prism it is
-// explicit only: System never resolves to it.
+// Prism Light (glacier day glass) — the daylight counterpart to prism. It
+// keeps the same layered-glass construction (translucent fills, backdrop blur,
+// aurora, spectral edge) over a cool ice-cyan paper with zero violet/purple.
 //
 // The opaque surfaces are the contrast guarantee: every ink below is verified
 // WCAG AA against surface-app/1/2/3. The glass fills sit on top of those
 // opaque surfaces, so the worst case is the translucent white sheet over an
 // aurora peak — still AA (see tests/e2e/prism-theme.spec.ts).
 const prismLight = {
-  'surface-app': '#edf2fb',
+  'surface-app': '#e5eff4',
   'surface-1': '#ffffff',
-  'surface-2': '#f5f7fd',
-  'surface-3': '#e8edf8',
-  'surface-inverse': '#1b2238',
-  'text-1': '#151c2f',
-  'text-2': '#3b4863',
-  'text-3': '#4d5b78',
+  'surface-2': '#f2f7fa',
+  'surface-3': '#e3edf3',
+  'surface-inverse': '#12232f',
+  'text-1': '#10212c',
+  'text-2': '#334d5e',
+  'text-3': '#466173',
   'text-inverse': '#ffffff',
-  'text-link': '#3a4ec4',
-  'border-1': '#d3dcee',
-  'border-2': '#b4c0dd',
-  'edge-cool': '#4ea9cf',
-  'edge-mid': '#8a7de0',
-  'edge-warm': '#d99a5e',
-  // Translucent white glass over the tinted app surface. At 72-88% alpha the
-  // composited sheet stays bright enough for the dark inks above.
-  'glass-surface': 'rgba(255, 255, 255, 0.72)',
-  'glass-surface-strong': 'rgba(255, 255, 255, 0.88)',
-  'glass-border': 'rgba(70, 90, 160, 0.18)',
-  // Translucent control fill; still bright enough at 62% alpha over the aurora.
-  'control-surface': 'rgba(255, 255, 255, 0.62)',
-  'control-surface-hover': 'rgba(255, 255, 255, 0.82)',
-  // A cool indigo veil rather than a night scrim.
-  'scrim': 'rgba(30, 41, 82, 0.28)',
-  'accent': '#4a58c8',
-  'accent-hover': '#3f4cb5',
-  'accent-active': '#35419e',
+  'text-link': '#0b5b85',
+  'border-1': '#cbdbe4',
+  'border-2': '#a2bccb',
+  'edge-cool': '#38a8c7',
+  'edge-mid': '#2f7cb3',
+  'edge-warm': '#d29b58',
+  // Two distinct translucent white glass layers over the cooler ice paper.
+  // Regular containers (Panel/Card/Table) sit on glass-surface (0.58) so the
+  // aurora and backdrop blur read clearly; floating overlays sit on
+  // glass-surface-strong (0.74) for crisp separation and AA text contrast.
+  'glass-surface': 'rgba(255, 255, 255, 0.58)',
+  'glass-surface-strong': 'rgba(255, 255, 255, 0.74)',
+  'glass-border': 'rgba(24, 96, 134, 0.22)',
+  // Translucent control fill; still bright enough at 52% alpha over the aurora.
+  'control-surface': 'rgba(255, 255, 255, 0.52)',
+  'control-surface-hover': 'rgba(255, 255, 255, 0.76)',
+  // A cool deep-ocean veil rather than a purple/indigo scrim.
+  'scrim': 'rgba(14, 34, 48, 0.28)',
+  'accent': '#0f5f8c',
+  'accent-hover': '#0d5279',
+  'accent-active': '#0a4566',
   'accent-contrast': '#ffffff',
-  'accent-soft': '#e6eafb',
-  'accent-ring': 'rgba(74, 88, 200, 0.55)',
-  'success': '#1c6b47',
-  'success-soft': '#e3f3ea',
-  'warning': '#7c530d',
+  'accent-soft': '#dfeff7',
+  'accent-ring': 'rgba(15, 95, 140, 0.45)',
+  'success': '#1a6a4d',
+  'success-soft': '#e1f2eb',
+  'warning': '#7e530e',
   'warning-soft': '#f6eedc',
-  'danger': '#ad2c2c',
-  'danger-soft': '#f8e6e6',
-  'info': '#2b5cb8',
-  'info-soft': '#e4ecf8',
-  'focus-ring': '#4a58c8',
+  'danger': '#a92e32',
+  'danger-soft': '#f7e6e7',
+  'info': '#0e5f87',
+  'info-soft': '#e0eff7',
+  'focus-ring': '#0f5f8c',
 } as const satisfies SemanticTokens;
 
 export const themes: Record<ThemeName, Readonly<SemanticTokens>> = { light, dark, prism, 'prism-light': prismLight };
@@ -311,6 +312,8 @@ const defaultEdgeGradient =
 export const themeEffects = {
   light: {
     'glass-sheen': 'none',
+    'glass-highlight': 'none',
+    'panel-shadow': 'none',
     'app-aurora': 'none',
     'backdrop-filter': 'none',
     'edge-opacity': '0.55',
@@ -322,6 +325,8 @@ export const themeEffects = {
   },
   dark: {
     'glass-sheen': 'none',
+    'glass-highlight': 'none',
+    'panel-shadow': 'none',
     'app-aurora': 'none',
     'backdrop-filter': 'none',
     'edge-opacity': '0.55',
@@ -332,50 +337,52 @@ export const themeEffects = {
   prism: {
     // `none` in the other themes so no backdrop filtering is created unless
     // the prism theme is active.
-    'backdrop-filter': 'blur(18px) saturate(1.25)',
-    // Specular top-light of a sheet of glass, masked to the top of a surface.
+    'backdrop-filter': 'blur(18px) saturate(1.3)',
+    // Subtle cool-cyan specular top-light of a sheet of glass.
     'glass-sheen':
-      'linear-gradient(160deg, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0.04) 30%, rgba(255,255,255,0) 58%)',
-    // Ambient night aurora behind the layered glass. Alpha stays low enough
-    // that translucent surfaces over it keep AA contrast; the base
-    // surface-app colour is painted underneath by the consuming rule.
+      'linear-gradient(160deg, rgba(205, 240, 255, 0.14) 0%, rgba(180, 226, 245, 0.04) 30%, rgba(255, 255, 255, 0) 58%)',
+    'glass-highlight': 'none',
+    'panel-shadow': 'none',
+    // Ambient deep-ocean aurora behind the layered glass (no violet/purple).
     'app-aurora': [
-      'radial-gradient(42rem 26rem at 12% -8%, rgba(86, 124, 255, 0.28), transparent 62%)',
-      'radial-gradient(38rem 24rem at 92% 4%, rgba(124, 92, 255, 0.24), transparent 60%)',
-      'radial-gradient(46rem 30rem at 78% 108%, rgba(46, 202, 224, 0.16), transparent 62%)',
-      'radial-gradient(30rem 20rem at 0% 100%, rgba(240, 180, 122, 0.10), transparent 60%)',
+      'radial-gradient(42rem 26rem at 12% -8%, rgba(28, 138, 192, 0.26), transparent 62%)',
+      'radial-gradient(38rem 24rem at 92% 4%, rgba(36, 174, 182, 0.20), transparent 60%)',
+      'radial-gradient(46rem 30rem at 78% 108%, rgba(52, 196, 214, 0.15), transparent 62%)',
+      'radial-gradient(30rem 20rem at 0% 100%, rgba(229, 185, 120, 0.10), transparent 60%)',
     ].join(', '),
-    // Deeper indigo elevation for glass layers.
-    'shadow-lg': '0 18px 50px rgba(3, 6, 22, 0.55), 0 2px 10px rgba(3, 6, 22, 0.35)',
-    // Near-opaque night veil when transparency is reduced / contrast raised.
-    'scrim-strong': 'rgba(5, 8, 22, 0.92)',
-    // The signature refraction edge: a restrained cyan → violet → amber
-    // spectral line, slightly stronger than the other themes.
-    'edge-opacity': '0.8',
+    // Deep ocean elevation for glass layers.
+    'shadow-lg': '0 18px 50px rgba(2, 10, 16, 0.58), 0 2px 10px rgba(2, 10, 16, 0.36)',
+    // Near-opaque ocean veil when transparency is reduced / contrast raised.
+    'scrim-strong': 'rgba(4, 12, 18, 0.92)',
+    // The signature refraction edge: ice-cyan -> ocean-blue -> champagne-amber.
+    'edge-opacity': '0.82',
     'edge-gradient':
       'linear-gradient(90deg, transparent 0%, var(--prism-edge-cool) 22%, var(--prism-edge-mid) 50%, var(--prism-edge-warm) 78%, transparent 100%)',
   },
-  // The daylight twin: same glass construction, light values. Kept slightly
-  // lower than the night edge because the same gauge reads heavier on paper.
+  // The glacier daylight twin: same glass construction, cool cyan-blue values,
+  // zero violet/purple.
   'prism-light': {
-    'backdrop-filter': 'blur(18px) saturate(1.25)',
+    'backdrop-filter': 'blur(18px) saturate(1.4)',
+    // Subtle ice-cyan -> white -> pale champagne diagonal sheen so glass reads
+    // clearly on a bright surface without any lavender cast.
     'glass-sheen':
-      'linear-gradient(160deg, rgba(255,255,255,0.55) 0%, rgba(255,255,255,0.18) 30%, rgba(255,255,255,0) 58%)',
-    // Low-alpha daylight aurora behind the light glass. Kept subtle so the
-    // app surface is not tinted muddy; the white sheet over any peak still
-    // composites to a bright, AA-readable backdrop.
+      'linear-gradient(155deg, rgba(255, 255, 255, 0.72) 0%, rgba(214, 240, 248, 0.30) 30%, rgba(248, 242, 228, 0.14) 54%, rgba(255, 255, 255, 0) 76%)',
+    // Crisp 1px top inner specular edge + soft bottom ocean-slate lip.
+    'glass-highlight': 'inset 0 1px 0 rgba(255, 255, 255, 0.85), inset 0 -1px 0 rgba(24, 96, 134, 0.06)',
+    // Soft ocean-slate ambient elevation for glass panels on daylight paper.
+    'panel-shadow': '0 4px 18px rgba(14, 38, 56, 0.08), 0 1px 2px rgba(14, 38, 56, 0.05)',
+    // Diffused daylight glacier aurora (sky cyan-blue + ice mint + champagne).
     'app-aurora': [
-      'radial-gradient(42rem 26rem at 12% -8%, rgba(86, 124, 255, 0.18), transparent 62%)',
-      'radial-gradient(38rem 24rem at 92% 4%, rgba(124, 92, 255, 0.14), transparent 60%)',
-      'radial-gradient(46rem 30rem at 78% 108%, rgba(46, 202, 224, 0.10), transparent 62%)',
-      'radial-gradient(30rem 20rem at 0% 100%, rgba(240, 180, 122, 0.08), transparent 60%)',
+      'radial-gradient(42rem 26rem at 12% -8%, rgba(56, 168, 214, 0.26), transparent 62%)',
+      'radial-gradient(38rem 24rem at 92% 4%, rgba(44, 184, 180, 0.20), transparent 60%)',
+      'radial-gradient(46rem 30rem at 78% 108%, rgba(92, 188, 222, 0.17), transparent 62%)',
+      'radial-gradient(30rem 20rem at 0% 100%, rgba(226, 182, 120, 0.13), transparent 60%)',
     ].join(', '),
     // Cool, soft elevation for glass on paper.
-    'shadow-lg': '0 18px 48px rgba(30, 41, 82, 0.14), 0 2px 8px rgba(30, 41, 82, 0.06)',
-    // A light indigo veil when transparency is reduced or contrast raised —
-    // never the night scrim.
-    'scrim-strong': 'rgba(232, 237, 248, 0.92)',
-    'edge-opacity': '0.7',
+    'shadow-lg': '0 18px 48px rgba(14, 38, 56, 0.14), 0 2px 8px rgba(14, 38, 56, 0.06)',
+    // A light ocean-tinted veil when transparency is reduced or contrast raised.
+    'scrim-strong': 'rgba(227, 237, 243, 0.92)',
+    'edge-opacity': '0.86',
     'edge-gradient':
       'linear-gradient(90deg, transparent 0%, var(--prism-edge-cool) 22%, var(--prism-edge-mid) 50%, var(--prism-edge-warm) 78%, transparent 100%)',
   },

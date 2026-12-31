@@ -4,6 +4,16 @@ All notable changes to `@llm011/prism-ui`. Entries are keyed by the released ver
 
 ## Unreleased
 
+## 0.6.1 — 2026-12-31
+
+- Re-tuned both opt-in prism themes to a violet-free glacier cyan-blue / deep-ocean titanium-cyan palette (leaving `light` and charcoal-gold `dark` untouched):
+  - **`prism-light` (冰川日光棱镜)**: `#e5eff4` cool ice-cyan app surface, cyan/mint/champagne aurora, `#0f5f8c` ocean-blue accent (`#0b5b85` links), ice-cyan → ocean-blue → champagne-amber spectral edge, cool cyan→white→champagne diagonal `--prism-glass-sheen`, and `blur(18px) saturate(1.4)`.
+  - **`prism` (深海暗黑棱镜)**: `#07131a` / `#0e1e28` / `#142836` / `#1c3647` deep-ocean surfaces, titanium-cyan glass fills, ocean/teal/cyan + subtle amber aurora, `#4bb8db` accent (`#67d4ef` links), matching ice-cyan → ocean-blue → champagne-amber spectral edge, and `blur(18px) saturate(1.3)`.
+- Enhanced daylight glass depth and layering in `prism-light`: separated `glass-surface` (`0.58`) for containers (`Panel`, `Card`, `Table`) from `glass-surface-strong` (`0.74`) for overlays (`Dialog`, `Drawer`, `Popover`, `Select` popup, `Toast`, `PreviewCard`), added non-color `--prism-glass-highlight` (1px inner top specular edge) and `--prism-panel-shadow` tokens in `themeEffects` (`none` in `light`/`dark`), unified floating popup borders to `--prism-glass-border`, and made `Table` headers and `Panel[data-variant="inset"]` translucent.
+- Added frosted tracks and restrained `edge-cool → accent → edge-mid` spectral indicator fills with a 1px top highlight to `Progress` and `Slider` in `prism` and `prism-light`; wired `Tabs`, `Accordion`, `ToggleGroup`, `Checkbox`, and `Select` trigger to `control-surface` / `glass-border` in prism themes (keeping unchecked `Checkbox` borders crisp via `--prism-border-2`).
+- Fixed two `prefers-contrast: more` fallbacks in `styles/prism.css`: `.prism-dialog::backdrop` now uses `var(--prism-scrim-strong, rgb(10 13 18 / 0.92))`, and `:host-context` resets `--prism-control-surface-hover`.
+- Updated hardcoded prism RGB assertions in `tests/e2e/prism-theme.spec.ts`, `tests/e2e/new-components.spec.ts`, `tests/e2e/prism-tags.spec.ts`, and `tests/e2e/vanilla.spec.ts`.
+
 ## 0.6.0 — 2026-12-30
 
 - Added unified lightweight, zero-dependency i18n (`I18nProvider`, `usePrismI18n`, `usePrismMessages`, `enMessages`, `zhCNMessages`, `prismLocales`, `mergePrismMessages`, `setPrismLocale`, `getPrismLocale`, `getPrismMessages`, `resolvePrismMessages`) exported from `.`, `/react`, and `/react/i18n`, with full TypeScript types (`PrismLocale`, `PrismMessages`, `PartialPrismMessages`).
