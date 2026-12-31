@@ -38,6 +38,18 @@
   color-scheme: light;
 }
 
+/*
+ * Optional page-level backdrop helper so hosts can opt into the prism aurora
+ * without touching global `body` rules. Collapses to solid `surface-app` when
+ * `--prism-app-aurora` is `none` (light/dark, reduced-transparency, high contrast).
+ */
+.prism-page {
+  background-color: var(--prism-surface-app);
+  background-image: var(--prism-app-aurora, none);
+  background-attachment: fixed;
+  color: var(--prism-text-1);
+}
+
 /* -------------------------------------------------------------------------- */
 /* Prism edge                                                                 */
 /* -------------------------------------------------------------------------- */

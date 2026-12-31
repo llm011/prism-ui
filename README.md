@@ -21,6 +21,16 @@ Switch themes via `ThemeProvider` / `useTheme` in React or `data-prism-theme="li
 
 Both glass themes guarantee **WCAG AA contrast (≥ 4.5)** on opaque semantic surfaces and over the brightest aurora stop, and collapse cleanly to solid surfaces under `prefers-reduced-transparency` / `prefers-contrast: more` (including shadow roots via `:host-context`).
 
+To get the exact aurora + frosted-glass backdrop shown above in your own app, add the opt-in `.prism-page` class to `<body>` or your root wrapper (it is not applied globally, so existing host styles stay untouched):
+
+```html
+<body class="prism-page">
+  ...
+</body>
+```
+
+Or copy its four declarations directly: `background-color: var(--prism-surface-app); background-image: var(--prism-app-aurora, none); background-attachment: fixed; color: var(--prism-text-1);`. In `light`/`dark` and under `prefers-reduced-transparency` / `prefers-contrast: more`, `--prism-app-aurora` resolves to `none` and it collapses cleanly to a solid background.
+
 ## Component Catalog
 
 Every UI component ships as both a React subpath (`@llm011/prism-ui/react/<name>`) and a prebundled browser mount (`browser/<name>.js`). Click **Playground** to jump straight to the live section.
@@ -133,7 +143,7 @@ npm ci && npm run check && mkdir -p .probe/local-pack && npm pack --pack-destina
 
 ### React (`/react/*`)
 
-Load `@llm011/prism-ui/styles.css` once, then import from `@llm011/prism-ui/react` or individual subpaths:
+Load `@llm011/prism-ui/styles.css` once, add `class="prism-page"` to `<body>` (or your app shell) for the prism aurora backdrop, then import from `@llm011/prism-ui/react` or individual subpaths:
 
 ```tsx
 import { Button, Dialog, Select, ThemeProvider } from '@llm011/prism-ui/react';
@@ -201,7 +211,7 @@ Default locale is `en`. Wrap React apps in `<I18nProvider locale="zh-CN">` (supp
 ## Development & Verification
 
 ```sh
-npm run playground      # Build and serve examples on http://127.0.0.1:4173
+npm run playground      # Build and serve examples on port 4173
 npm run build           # Tokens, React/elements/browser bundles, styles, examples
 npm run typecheck       # TypeScript check
 npm test                # Vitest unit tests
